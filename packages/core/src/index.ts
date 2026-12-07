@@ -33,3 +33,4 @@ export {
   type ObligationStatus,
   type RiskRating,
 } from './obligation';
+export * from './deadlines';
