@@ -4,6 +4,9 @@ Decision and trade-offs: [ADR 0001](adr/0001-supabase-and-vercel-for-prototype.m
 
 ## 1. Supabase project (database, auth, storage)
 
+Status: `rcms-dev` was created on 7 December 2026 in organization TheWay, region Singapore (project ref `fptyxayqmeoiskjrgmwk`), with pgvector 0.8.2 enabled. Only steps 2 (reset the database password, since Supabase generated one nobody saw), 4, 5 and 6 remain. The S1.1 migration repeats `create extension if not exists vector` so a fresh project matches.
+
+
 1. Sign up at [supabase.com](https://supabase.com) and create an organization (Free plan is enough for the prototype).
 2. Create a project named `rcms-dev`, region **Southeast Asia (Singapore)**. Save the database password in a password manager.
 3. Database > Extensions: enable **vector**.
