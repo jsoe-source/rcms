@@ -1,0 +1,25 @@
+# Optional local services. Day-to-day development uses the Supabase rcms-dev
+# project (docs/adr/0001); this file gives an offline database for tests and
+# matches the CI service container.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: rcms
+      POSTGRES_PASSWORD: rcms
+      POSTGRES_DB: rcms
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rcms']
+      interval: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+volumes:
+  pgdata:

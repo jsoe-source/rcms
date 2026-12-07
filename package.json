@@ -12,7 +12,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:check": "pnpm --filter @rcms/db check"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
