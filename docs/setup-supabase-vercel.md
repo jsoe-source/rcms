@@ -27,15 +27,24 @@ Never paste keys or passwords into chat, issues or commits. Put them only in Ver
 
 The free Hobby plan is for personal, non-commercial use; move to Pro before design-partner users rely on it.
 
-## 3. Scheduled jobs (from S3)
+## 3. Database migrations (from S1.1)
+
+Migrations in `packages/db/migrations` are applied to `rcms-dev` automatically after a merge to `main` by `.github/workflows/migrate.yml`. One-time setup in GitHub (repository Settings):
+
+1. Environments > New environment, name `rcms-dev`.
+2. In that environment, Add environment secret `RCMS_DEV_DATABASE_URL_DIRECT` = your session pooler string (port 5432) with the password filled in.
+
+Without the secret the workflow skips with a warning, and Claude applies the migration through the Supabase connector instead.
+
+## 4. Scheduled jobs (from S3)
 
 Supabase > Integrations > Cron: a job every 5 minutes that sends `POST https://<your-app>.vercel.app/api/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`. Not needed until reminders exist.
 
-## 4. Claude Code cloud sessions
+## 5. Claude Code cloud sessions
 
 In the Claude Code environment settings for this repository, add `DATABASE_URL`, `DATABASE_URL_DIRECT`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` pointing at `rcms-dev` only, never at staging or production.
 
-## 5. Local development (optional)
+## 6. Local development (optional)
 
 ```
 cp .env.example .env.local   # fill in rcms-dev values

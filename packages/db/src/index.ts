@@ -1,6 +1,8 @@
 /**
- * @rcms/db: database access. Schema, migrations, RLS policies and seed
- * scripts arrive from S1.1. Hosting decision: docs/adr/0001.
+ * @rcms/db: database access. Hosting decision: docs/adr/0001.
+ * Tenant isolation design: docs/adr/0002.
  */
 export { createDb } from './client';
 export { isTransactionPooler, readDbEnv, type DbEnv } from './env';
+export * as schema from './schema';
+export { withSystem, withTenant, type Db, type Tx } from './tenant';
