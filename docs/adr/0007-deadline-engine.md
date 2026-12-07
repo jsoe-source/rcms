@@ -14,6 +14,6 @@
 ## Consequences
 
 - Each year's SKB (usually published in September) must be added to `indonesia-holidays.ts` with its source, and any amending decree applied, before deadlines for that year move under a business-day rule. Until then those occurrences show "calendar_missing". The 2028 list is the next one due.
-- S2.4 must decide where the cuti bersama choice is stored (a tenant setting is the likely place) and must surface `calendar_missing` occurrences to Compliance instead of hiding them.
+- The cuti bersama choice is a company (tenant) setting with no default (decided 7 December 2026). An admin sets it once in S2.4; until then, that company's obligations with a business-day rule cannot generate due dates. S2.4 must also show `calendar_missing` occurrences to Compliance instead of hiding them.
 - Month-end intent is not modeled. An obligation first due on 30 April repeats on the 30th, giving May 30 rather than May 31. If design partner data shows "last day of the month" deadlines, add an explicit end-of-month option rather than inferring it.
 - Regional holidays and one-off holidays declared during the year (for example, election days) are not in the list. Add them as entries with their own source when needed.
