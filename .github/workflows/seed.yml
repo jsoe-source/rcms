@@ -1,0 +1,47 @@
+name: Seed demo company in rcms-dev
+
+# Run by hand (Actions > Seed demo company in rcms-dev > Run workflow).
+# Creates the fictional demo company (apps/worker/src/setup/demo.ts) and,
+# optionally, adds you as its admin so you can sign in to it. Safe to re-run.
+on:
+  workflow_dispatch:
+    inputs:
+      admin_email:
+        description: 'Optional: your sign-in email, to become admin of the demo company'
+        required: false
+        default: ''
+      admin_name:
+        description: 'Optional: your full name'
+        required: false
+        default: ''
+
+concurrency:
+  group: migrate-rcms-dev
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: rcms-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Seed
+        # Inputs go through env, never inline in the script, so they cannot inject shell code.
+        env:
+          DATABASE_URL: ${{ secrets.RCMS_DEV_DATABASE_URL_DIRECT }}
+          DATABASE_URL_DIRECT: ${{ secrets.RCMS_DEV_DATABASE_URL_DIRECT }}
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+          ADMIN_NAME: ${{ inputs.admin_name }}
+        run: |
+          if [ -n "$ADMIN_EMAIL" ]; then
+            pnpm db:seed --admin-email "$ADMIN_EMAIL" --admin-name "$ADMIN_NAME"
+          else
+            pnpm db:seed
+          fi
