@@ -1,0 +1,37 @@
+{
+  "app": { "name": "RCMS", "tagline": "Regulatory Compliance Management System" },
+  "login": {
+    "title": "Sign in",
+    "intro": "Enter your work email and we will send you a sign-in link.",
+    "email": "Work email",
+    "submit": "Send sign-in link",
+    "sent": "If this email is registered for RCMS, a sign-in link is on its way. It expires in one hour.",
+    "invalidEmail": "Enter a valid email address.",
+    "linkFailed": "That sign-in link is invalid or has expired. Request a new one.",
+    "rateLimited": "Too many requests. Wait a minute and try again."
+  },
+  "home": {
+    "signedInAs": "Signed in as",
+    "company": "Company",
+    "role": "Your role",
+    "switchCompany": "Switch company",
+    "permissions": "What you can do",
+    "scaffold": "Modules arrive in the next tasks (see docs/plan.md).",
+    "signOut": "Sign out"
+  },
+  "selectTenant": {
+    "title": "Choose a company",
+    "intro": "Your account belongs to several companies."
+  },
+  "noAccess": {
+    "title": "No access yet",
+    "body": "You are signed in, but this account is not a member of any company in RCMS. Ask your RCMS administrator to add you."
+  },
+  "roles": {
+    "admin": "Administrator",
+    "compliance": "Compliance",
+    "pic": "PIC",
+    "viewer": "Viewer",
+    "auditor": "Auditor"
+  }
+}

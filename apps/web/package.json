@@ -11,11 +11,15 @@
   },
   "dependencies": {
     "@rcms/core": "workspace:*",
+    "@rcms/db": "workspace:*",
     "@rcms/ui": "workspace:*",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@rcms/db": "workspace:*"
+    "server-only": "^0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
