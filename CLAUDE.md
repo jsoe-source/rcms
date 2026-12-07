@@ -20,7 +20,7 @@ Hosting (prototype): Supabase project `rcms-dev` in Singapore, web app on Vercel
 ## Commands
 - `pnpm dev` — web + worker (reads `.env.local`; see `.env.example`)
 - `pnpm db:check` — confirms the database connection and pgvector
-- `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:seed`
+- `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:provision` / `pnpm db:seed`
 - `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
 - `pnpm --filter @rcms/ai eval` — score extraction against `packages/ai/evals`
 
@@ -30,7 +30,9 @@ Hosting (prototype): Supabase project `rcms-dev` in Singapore, web app on Vercel
 - Spelling: US English in code, UI copy and docs (license, organization). Keep Indonesian terms as-is (UU, PP, POJK, OSS, PIC).
 - Do not invent regulation numbers, articles or SLAs in seed data, prompts or UI copy; use clearly labeled placeholders.
 - UI strings go in `packages/ui/messages/{en,id}.json`, never hard-coded.
-- Server actions validate input with Zod and check role permissions via `packages/core/permissions`.
+- Server actions validate input with Zod, call `requirePermission()` (apps/web/src/lib/authorize.ts, backed by `packages/core/permissions`), then query through `withTenant(db, session.tenantId, …)`.
+- `withSystem()` bypasses RLS: only for provisioning, identity lookup before a tenant is chosen, seeds and scripts, with a comment saying why.
+- DB integration tests use `createTestDb()` and `TEST_DATABASE_URL` (a disposable Postgres; never Supabase).
 
 ## Workflow for each task
 1. Read the relevant `docs/modules/*.md` spec and existing code first. If the spec is unclear, stop and ask.

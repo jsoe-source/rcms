@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "db:check": "pnpm --filter @rcms/db check",
     "db:generate": "pnpm --filter @rcms/db generate",
-    "db:migrate": "pnpm --filter @rcms/db migrate"
+    "db:migrate": "pnpm --filter @rcms/db migrate",
+    "db:provision": "pnpm --filter @rcms/db provision"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

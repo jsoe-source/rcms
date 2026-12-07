@@ -4,3 +4,15 @@
  * ESLint enforces this.
  */
 export { APP_TIME_ZONE } from './time-zone';
+export {
+  assertCan,
+  can,
+  isRole,
+  PERMISSIONS,
+  PermissionDeniedError,
+  permissionsFor,
+  ROLES,
+  type Permission,
+  type Role,
+} from './permissions';
+export { chooseActiveTenant, safeNextPath, type MembershipSummary } from './session';

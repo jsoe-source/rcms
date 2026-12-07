@@ -36,15 +36,30 @@ Migrations in `packages/db/migrations` are applied to `rcms-dev` automatically a
 
 Without the secret the workflow skips with a warning, and Claude applies the migration through the Supabase connector instead.
 
-## 4. Scheduled jobs (from S3)
+## 4. Sign-in (from S1.2)
+
+In Supabase > Authentication:
+
+1. **URL Configuration**: Site URL `https://rcms-ten.vercel.app`. Redirect URLs: add `https://rcms-ten.vercel.app/**`, `https://rcms-*-the-way11.vercel.app/**` (pull request previews) and `http://localhost:3000/**`.
+2. **Optional, recommended: Emails > Templates > Magic Link.** Replace the link with `<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Sign in to RCMS</a>`. With the default template the link only works in the browser where it was requested; this version works on any device.
+3. Before real users: **Emails > SMTP Settings** with your own sender, because Supabase's built-in sender allows only a few emails per hour.
+
+Create the first tenant and admin (run locally with `.env.local`, or ask Claude to do it through the Supabase connector):
+
+```
+pnpm db:provision --tenant "PT Contoh Multifinance" --slug contoh --sector multifinance \
+  --entity "PT Contoh Multifinance" --admin-email you@example.com --admin-name "Your Name"
+```
+
+## 5. Scheduled jobs (from S3)
 
 Supabase > Integrations > Cron: a job every 5 minutes that sends `POST https://<your-app>.vercel.app/api/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`. Not needed until reminders exist.
 
-## 5. Claude Code cloud sessions
+## 6. Claude Code cloud sessions
 
 In the Claude Code environment settings for this repository, add `DATABASE_URL`, `DATABASE_URL_DIRECT`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` pointing at `rcms-dev` only, never at staging or production.
 
-## 6. Local development (optional)
+## 7. Local development (optional)
 
 ```
 cp .env.example .env.local   # fill in rcms-dev values

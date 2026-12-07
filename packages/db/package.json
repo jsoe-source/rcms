@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "check": "tsx --env-file-if-exists=../../.env.local src/check.ts",
     "generate": "drizzle-kit generate",
-    "migrate": "tsx --env-file-if-exists=../../.env.local src/migrate.ts"
+    "migrate": "tsx --env-file-if-exists=../../.env.local src/migrate.ts",
+    "provision": "tsx --env-file-if-exists=../../.env.local src/provision.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

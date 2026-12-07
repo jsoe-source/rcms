@@ -1,0 +1,37 @@
+{
+  "app": { "name": "RCMS", "tagline": "Sistem Manajemen Kepatuhan Regulasi" },
+  "login": {
+    "title": "Masuk",
+    "intro": "Masukkan email kerja Anda dan kami akan mengirimkan tautan masuk.",
+    "email": "Email kerja",
+    "submit": "Kirim tautan masuk",
+    "sent": "Jika email ini terdaftar di RCMS, tautan masuk sedang dikirim. Tautan berlaku satu jam.",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "linkFailed": "Tautan masuk tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
+    "rateLimited": "Terlalu banyak permintaan. Tunggu satu menit lalu coba lagi."
+  },
+  "home": {
+    "signedInAs": "Masuk sebagai",
+    "company": "Perusahaan",
+    "role": "Peran Anda",
+    "switchCompany": "Ganti perusahaan",
+    "permissions": "Yang dapat Anda lakukan",
+    "scaffold": "Modul akan hadir pada tugas berikutnya (lihat docs/plan.md).",
+    "signOut": "Keluar"
+  },
+  "selectTenant": {
+    "title": "Pilih perusahaan",
+    "intro": "Akun Anda terdaftar di beberapa perusahaan."
+  },
+  "noAccess": {
+    "title": "Belum ada akses",
+    "body": "Anda sudah masuk, tetapi akun ini belum menjadi anggota perusahaan mana pun di RCMS. Minta administrator RCMS untuk menambahkan Anda."
+  },
+  "roles": {
+    "admin": "Administrator",
+    "compliance": "Kepatuhan",
+    "pic": "PIC",
+    "viewer": "Pengamat",
+    "auditor": "Auditor"
+  }
+}

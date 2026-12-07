@@ -1,33 +1,13 @@
-/**
- * Integration tests for Row-Level Security. They need a disposable Postgres in
- * TEST_DATABASE_URL (CI provides one). They DROP the rcms schema first, so never
- * point TEST_DATABASE_URL at Supabase or any database with real data.
- */
-import { fileURLToPath } from 'node:url';
+/** Integration tests for Row-Level Security (see test-db.ts for requirements). */
 import { eq, sql } from 'drizzle-orm';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb } from './client';
 import { appUser, department, legalEntity, membership, tenant } from './schema';
 import { withSystem, withTenant } from './tenant';
+import { createTestDb, expectDbError, testDatabaseUrl } from './test-db';
 
-const url = process.env.TEST_DATABASE_URL;
-
-/** Drizzle wraps driver errors as "Failed query"; the Postgres message is on `cause`. */
-async function expectDbError(promise: Promise<unknown>, pattern: RegExp) {
-  const error = await promise.then(
-    () => undefined,
-    (e: unknown) => e,
-  );
-  expect(error, 'expected the database to reject the query').toBeInstanceOf(Error);
-  const cause = (error as Error & { cause?: { message?: string; constraint_name?: string } }).cause;
-  expect(`${cause?.message ?? (error as Error).message} ${cause?.constraint_name ?? ''}`).toMatch(
-    pattern,
-  );
-}
-
-describe.skipIf(!url)('tenant isolation (RLS)', () => {
-  const { db, sql: client } = createDb(url);
+describe.skipIf(!testDatabaseUrl)('tenant isolation (RLS)', () => {
+  let db: Awaited<ReturnType<typeof createTestDb>>['db'];
+  let client: Awaited<ReturnType<typeof createTestDb>>['sql'];
   const ids = {
     tenantA: '01970000-0000-7000-8000-00000000000a',
     tenantB: '01970000-0000-7000-8000-00000000000b',
@@ -39,15 +19,7 @@ describe.skipIf(!url)('tenant isolation (RLS)', () => {
   };
 
   beforeAll(async () => {
-    if (/supabase\.(co|com)/.test(url ?? '')) {
-      throw new Error('TEST_DATABASE_URL must be a disposable local or CI database, not Supabase');
-    }
-    await client.unsafe(
-      'drop schema if exists rcms cascade; drop schema if exists drizzle cascade;',
-    );
-    await migrate(db, {
-      migrationsFolder: fileURLToPath(new URL('../migrations', import.meta.url)),
-    });
+    ({ db, sql: client } = await createTestDb());
     // Provisioning bypasses RLS on purpose: tenants are created by the system, not by a tenant.
     await withSystem(db, async (tx) => {
       await tx.insert(tenant).values([
