@@ -1,6 +1,6 @@
 /**
  * Obligation rules (M1). Deterministic, no I/O (CLAUDE.md rule 2). The deadline
- * engine that turns a frequency into due dates arrives in S2.3.
+ * engine that turns a frequency into due dates lives in ./deadlines.
  */
 export const OBLIGATION_STATUSES = ['draft', 'active', 'retired'] as const;
 export type ObligationStatus = (typeof OBLIGATION_STATUSES)[number];
