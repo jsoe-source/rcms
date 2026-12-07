@@ -16,7 +16,7 @@
     "db:check": "pnpm --filter @rcms/db check",
     "db:generate": "pnpm --filter @rcms/db generate",
     "db:migrate": "pnpm --filter @rcms/db migrate",
-    "db:provision": "pnpm --filter @rcms/db provision"
+    "db:provision": "pnpm --filter @rcms/worker provision"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

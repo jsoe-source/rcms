@@ -7,11 +7,11 @@
  *     --admin-email you@example.com --admin-name "Your Name"
  */
 import { parseArgs } from 'node:util';
+import { recordAudit } from '@rcms/audit';
+import { createDb, readDbEnv, schema, withSystem } from '@rcms/db';
 import { and, eq, sql } from 'drizzle-orm';
-import { createDb } from './client';
-import { readDbEnv } from './env';
-import { appUser, legalEntity, membership, sectorEnum, tenant } from './schema';
-import { withSystem } from './tenant';
+
+const { appUser, legalEntity, membership, sectorEnum, tenant } = schema;
 
 const { values } = parseArgs({
   options: {
@@ -44,21 +44,38 @@ const email = values['admin-email']!.trim().toLowerCase();
 try {
   // withSystem: provisioning creates a tenant, which no tenant may do for itself.
   const result = await withSystem(db, async (tx) => {
+    // Provisioning is done by the system, so actorUserId is null on every event.
+    const audit = (
+      action: string,
+      entityType: string,
+      entityId: string,
+      after: Record<string, unknown>,
+    ) =>
+      recordAudit(tx, { tenantId: t.id, actorUserId: null, action, entityType, entityId, after });
+
     const [existingTenant] = await tx.select().from(tenant).where(eq(tenant.slug, values.slug!));
     const t =
       existingTenant ??
       (
         await tx.insert(tenant).values({ name: values.tenant!, slug: values.slug! }).returning()
       )[0]!;
+    if (!existingTenant)
+      await audit('tenant.provisioned', 'tenant', t.id, { name: t.name, slug: t.slug });
 
     const [existingEntity] = await tx
       .select()
       .from(legalEntity)
       .where(and(eq(legalEntity.tenantId, t.id), eq(legalEntity.name, values.entity!)));
     if (!existingEntity) {
-      await tx
+      const [e] = await tx
         .insert(legalEntity)
-        .values({ tenantId: t.id, name: values.entity!, sector, regulators: ['OJK'] });
+        .values({ tenantId: t.id, name: values.entity!, sector, regulators: ['OJK'] })
+        .returning();
+      await audit('legal_entity.created', 'legal_entity', e!.id, {
+        name: e!.name,
+        sector: e!.sector,
+        regulators: e!.regulators,
+      });
     }
 
     const [existingUser] = await tx
@@ -68,12 +85,16 @@ try {
     const u =
       existingUser ??
       (await tx.insert(appUser).values({ email, fullName: values['admin-name']! }).returning())[0]!;
+    if (!existingUser) {
+      await audit('app_user.created', 'app_user', u.id, { email: u.email, fullName: u.fullName });
+    }
 
-    await tx
+    const [m] = await tx
       .insert(membership)
       .values({ tenantId: t.id, userId: u.id, role: 'admin' })
-      .onConflictDoNothing({ target: [membership.tenantId, membership.userId] });
-    // TODO(S1.3): audit events for provisioning.
+      .onConflictDoNothing({ target: [membership.tenantId, membership.userId] })
+      .returning();
+    if (m) await audit('membership.created', 'membership', m.id, { userId: u.id, role: m.role });
     return { tenant: t.slug };
   });
   console.log(`Tenant "${result.tenant}" ready; admin can now request a sign-in link.`);

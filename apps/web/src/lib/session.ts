@@ -1,6 +1,6 @@
 import 'server-only';
 import { chooseActiveTenant, isRole, type MembershipSummary, type Role } from '@rcms/core';
-import { resolveIdentity } from '@rcms/db';
+import { resolveIdentity } from './identity';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { getDb } from './db';

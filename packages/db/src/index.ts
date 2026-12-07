@@ -4,6 +4,5 @@
  */
 export { createDb } from './client';
 export { isTransactionPooler, readDbEnv, type DbEnv } from './env';
-export { isProvisionedEmail, resolveIdentity, type Identity, type MemberRole } from './identity';
 export * as schema from './schema';
 export { withSystem, withTenant, type Db, type Tx } from './tenant';

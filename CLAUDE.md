@@ -30,7 +30,7 @@ Hosting (prototype): Supabase project `rcms-dev` in Singapore, web app on Vercel
 - Spelling: US English in code, UI copy and docs (license, organization). Keep Indonesian terms as-is (UU, PP, POJK, OSS, PIC).
 - Do not invent regulation numbers, articles or SLAs in seed data, prompts or UI copy; use clearly labeled placeholders.
 - UI strings go in `packages/ui/messages/{en,id}.json`, never hard-coded.
-- Server actions validate input with Zod, call `requirePermission()` (apps/web/src/lib/authorize.ts, backed by `packages/core/permissions`), then query through `withTenant(db, session.tenantId, …)`.
+- Server actions validate input with Zod, call `requirePermission()` (apps/web/src/lib/authorize.ts, backed by `packages/core/permissions`), then query through `withTenant(db, session.tenantId, …)` and call `recordAudit(tx, …)` from `@rcms/audit` in the same transaction as the write.
 - `withSystem()` bypasses RLS: only for provisioning, identity lookup before a tenant is chosen, seeds and scripts, with a comment saying why.
 - DB integration tests use `createTestDb()` and `TEST_DATABASE_URL` (a disposable Postgres; never Supabase).
 

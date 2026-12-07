@@ -22,6 +22,13 @@
       "when": 1796646674413,
       "tag": "0002_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796648951926,
+      "tag": "0003_audit_event",
+      "breakpoints": true
     }
   ]
 }

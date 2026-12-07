@@ -1,10 +1,12 @@
 /** Integration tests for identity resolution (see test-db.ts for requirements). */
+import { verifyAuditChain } from '@rcms/audit';
+import { schema, withSystem, withTenant } from '@rcms/db';
+import { createTestDb, testDatabaseUrl } from '@rcms/db/testing';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isProvisionedEmail, resolveIdentity } from './identity';
-import { appUser, membership, tenant } from './schema';
-import { withSystem } from './tenant';
-import { createTestDb, testDatabaseUrl } from './test-db';
+
+const { appUser, auditEvent, membership, tenant } = schema;
 
 describe.skipIf(!testDatabaseUrl)('identity', () => {
   let db: Awaited<ReturnType<typeof createTestDb>>['db'];
@@ -72,12 +74,32 @@ describe.skipIf(!testDatabaseUrl)('identity', () => {
     expect(row?.authUserId).toBe(ids.authMulti);
   });
 
+  it('audits the link in each tenant the user belongs to', async () => {
+    for (const tenantId of [ids.t1, ids.t2]) {
+      const events = await withTenant(db, tenantId, (tx) => tx.select().from(auditEvent));
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        action: 'app_user.auth_linked',
+        actorUserId: ids.multi,
+        entityId: ids.multi,
+        after: { authUserId: ids.authMulti },
+      });
+      expect(await withTenant(db, tenantId, (tx) => verifyAuditChain(tx, tenantId))).toMatchObject({
+        ok: true,
+        checked: 1,
+      });
+    }
+  });
+
   it('finds the user by auth id afterwards, even if the email changed', async () => {
     const identity = await resolveIdentity(db, {
       authUserId: ids.authMulti,
       email: 'new@example.test',
     });
     expect(identity?.user.id).toBe(ids.multi);
+    // Already linked: no second audit event.
+    const events = await withTenant(db, ids.t1, (tx) => tx.select().from(auditEvent));
+    expect(events).toHaveLength(1);
   });
 
   it('never re-links an email that belongs to another auth account', async () => {

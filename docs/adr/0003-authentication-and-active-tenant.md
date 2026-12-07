@@ -15,4 +15,4 @@
 
 - Identity lookup uses `withSystem` (before a tenant is chosen) and reads only the signed-in user's own rows.
 - Supabase's built-in email sender is rate-limited and meant for testing; configure custom SMTP before design-partner users sign in.
-- Audit events for sign-in linking and provisioning arrive with the audit writer in S1.3.
+- Sign-in linking and provisioning write audit events (S1.3, ADR 0004).
