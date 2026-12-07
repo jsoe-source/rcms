@@ -1,6 +1,6 @@
 /**
- * @rcms/db: Drizzle schema, migrations, Row-Level Security policies and seed scripts.
- *
- * Placeholder created in S0.1. Schema work starts in S1.1.
+ * @rcms/db: database access. Schema, migrations, RLS policies and seed
+ * scripts arrive from S1.1. Hosting decision: docs/adr/0001.
  */
-export {};
+export { createDb } from './client';
+export { isTransactionPooler, readDbEnv, type DbEnv } from './env';
