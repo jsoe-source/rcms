@@ -69,5 +69,73 @@
     "ai_review": "Review AI suggestions",
     "audit_read": "View the audit trail",
     "report_export": "Export reports and evidence packs"
+  },
+  "documents": {
+    "title": "Documents",
+    "intro": "Regulations, contracts, licenses and letters that obligations come from.",
+    "upload": "Upload document",
+    "empty": "No documents yet.",
+    "columns": {
+      "title": "Title",
+      "kind": "Type",
+      "reference": "Reference",
+      "issuer": "Issued by",
+      "uploaded": "Uploaded",
+      "size": "Size"
+    },
+    "kinds": {
+      "regulation": "Regulation",
+      "contract": "Contract",
+      "license": "License or permit",
+      "regulator_letter": "Regulator letter",
+      "internal_policy": "Internal policy",
+      "other": "Other"
+    },
+    "form": {
+      "heading": "Upload a document",
+      "file": "File",
+      "fileHint": "PDF, Word, Excel, image or text, up to 50 MB.",
+      "title": "Title",
+      "kind": "Type",
+      "reference": "Document number or reference",
+      "referenceHint": "As written on the document.",
+      "issuer": "Issued by",
+      "issuedOn": "Issue date",
+      "effectiveOn": "Effective date",
+      "legalEntity": "Applies to",
+      "anyEntity": "Whole company",
+      "submit": "Upload",
+      "uploading": "Uploading…",
+      "checking": "Checking and fingerprinting the file…",
+      "cancel": "Cancel"
+    },
+    "problems": {
+      "type": "This file type is not supported.",
+      "extension": "The file name does not match its type.",
+      "size": "The file is larger than 50 MB.",
+      "content": "The file's contents do not match its type, so it was not saved.",
+      "missing": "The upload did not arrive. Try again.",
+      "failed": "The upload failed. Try again."
+    },
+    "detail": {
+      "back": "All documents",
+      "download": "Download",
+      "fingerprint": "Fingerprint (SHA-256)",
+      "fingerprintHint": "Unique to this exact file. Any change to the file gives a different fingerprint.",
+      "uploaded": "Uploaded",
+      "fileName": "File",
+      "duplicate": "This file is already in your library, so the existing document is shown.",
+      "archived": "This document is archived.",
+      "archive": "Archive document",
+      "archiveHint": "Archived documents leave the list but stay in the audit trail.",
+      "clauses": "Clauses",
+      "noClauses": "No clauses yet.",
+      "addClause": "Add a clause",
+      "clauseReference": "Reference",
+      "clauseReferenceHint": "For example Article 5(2) or Pasal 5 ayat (2).",
+      "clauseHeading": "Heading (optional)",
+      "clauseText": "Text",
+      "saveClause": "Add clause"
+    }
   }
 }
