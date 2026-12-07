@@ -1,0 +1,399 @@
+/**
+ * Obligations (M1, S2.2): create, edit, activate and retire. Callers check
+ * permissions first (requirePermission); everything here runs inside
+ * withTenant() and audits its writes in the same transaction.
+ */
+import { recordAudit } from '@rcms/audit';
+import {
+  activationProblems,
+  BUSINESS_DAY_RULES,
+  canTransition,
+  FREQUENCIES,
+  isEditable,
+  type ActivationProblem,
+  type ObligationStatus,
+  RISK_RATINGS,
+} from '@rcms/core';
+import { type Db, schema, type Tx, withTenant } from '@rcms/db';
+import {
+  aliasedTable,
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  max,
+  or,
+  sql,
+} from 'drizzle-orm';
+import { z } from 'zod';
+
+const {
+  appUser,
+  auditEvent,
+  clause,
+  department,
+  legalEntity,
+  membership,
+  obligation,
+  sourceDocument,
+} = schema;
+
+export interface Actor {
+  tenantId: string;
+  userId: string;
+}
+
+export type ObligationProblem =
+  | 'not_found'
+  | 'not_editable'
+  | 'transition'
+  | 'pic_not_member'
+  | 'backup_same_as_pic'
+  | 'entity_required'
+  | ActivationProblem;
+
+export class ObligationError extends Error {
+  constructor(readonly problems: ObligationProblem[]) {
+    super(`Obligation rejected: ${problems.join(', ')}`);
+    this.name = 'ObligationError';
+  }
+}
+
+const optionalId = z
+  .union([z.uuid(), z.literal('')])
+  .optional()
+  .nullable()
+  .transform((v) => v || null);
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .nullable()
+    .transform((v) => v || null);
+
+export const obligationInput = z.object({
+  title: z.string().trim().min(1).max(300),
+  description: optionalText(5000),
+  legalEntityId: optionalId,
+  sourceDocumentId: optionalId,
+  sourceClauseId: optionalId,
+  departmentId: optionalId,
+  picUserId: optionalId,
+  backupPicUserId: optionalId,
+  frequency: z.enum(FREQUENCIES),
+  firstDueOn: z
+    .union([z.iso.date(), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
+  businessDayRule: z
+    .union([z.enum(BUSINESS_DAY_RULES), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
+  riskRating: z.enum(RISK_RATINGS),
+  evidenceRequired: optionalText(2000),
+});
+export type ObligationInput = z.input<typeof obligationInput>;
+type ParsedInput = z.output<typeof obligationInput>;
+
+/** Fields compared for "updated" audit events, in display order. */
+const TRACKED = [
+  'title',
+  'description',
+  'legalEntityId',
+  'sourceDocumentId',
+  'sourceClauseId',
+  'departmentId',
+  'picUserId',
+  'backupPicUserId',
+  'frequency',
+  'firstDueOn',
+  'businessDayRule',
+  'riskRating',
+  'evidenceRequired',
+] as const;
+
+/** Checks that only make sense against this tenant's data. */
+async function validate(tx: Tx, input: ParsedInput): Promise<ParsedInput> {
+  const problems: ObligationProblem[] = [];
+  if (input.backupPicUserId && input.backupPicUserId === input.picUserId) {
+    problems.push('backup_same_as_pic');
+  }
+  const people = [input.picUserId, input.backupPicUserId].filter((v): v is string => !!v);
+  if (people.length) {
+    const members = await tx
+      .select({ userId: membership.userId })
+      .from(membership)
+      .where(and(inArray(membership.userId, people), isNull(membership.archivedAt)));
+    const found = new Set(members.map((m) => m.userId));
+    if (people.some((p) => !found.has(p))) problems.push('pic_not_member');
+  }
+  let legalEntityId = input.legalEntityId;
+  if (!legalEntityId) {
+    // A company with exactly one legal entity does not need to choose.
+    const entities = await tx
+      .select({ id: legalEntity.id })
+      .from(legalEntity)
+      .where(isNull(legalEntity.archivedAt))
+      .limit(2);
+    if (entities.length === 1) legalEntityId = entities[0]!.id;
+    else problems.push('entity_required');
+  }
+  // A clause implies its document.
+  let sourceDocumentId = input.sourceDocumentId;
+  if (input.sourceClauseId && !sourceDocumentId) {
+    const [c] = await tx
+      .select({ documentId: clause.documentId })
+      .from(clause)
+      .where(eq(clause.id, input.sourceClauseId));
+    sourceDocumentId = c?.documentId ?? null;
+  }
+  if (problems.length) throw new ObligationError(problems);
+  return { ...input, legalEntityId, sourceDocumentId };
+}
+
+const snapshot = (o: Record<(typeof TRACKED)[number], unknown>) =>
+  Object.fromEntries(TRACKED.map((k) => [k, o[k] ?? null]));
+
+export async function createObligation(db: Db, actor: Actor, input: ObligationInput) {
+  const parsed = obligationInput.parse(input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const data = await validate(tx, parsed);
+    // Per-tenant numbering: one writer at a time, released at commit.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${'rcms.obligation.number:' + actor.tenantId}, 0))`,
+    );
+    const [last] = await tx.select({ n: max(obligation.number) }).from(obligation);
+    const [row] = await tx
+      .insert(obligation)
+      .values({
+        ...data,
+        legalEntityId: data.legalEntityId!,
+        tenantId: actor.tenantId,
+        number: (last?.n ?? 0) + 1,
+        status: 'draft',
+        origin: 'manual',
+        createdBy: actor.userId,
+      })
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'obligation.created',
+      entityType: 'obligation',
+      entityId: row!.id,
+      after: { number: row!.number, status: row!.status, ...snapshot(row!) },
+    });
+    return row!;
+  });
+}
+
+async function load(tx: Tx, id: string) {
+  if (!z.uuid().safeParse(id).success) throw new ObligationError(['not_found']);
+  const [row] = await tx
+    .select()
+    .from(obligation)
+    .where(and(eq(obligation.id, id), isNull(obligation.archivedAt)))
+    .for('update');
+  if (!row) throw new ObligationError(['not_found']);
+  return row;
+}
+
+export async function updateObligation(db: Db, actor: Actor, id: string, input: ObligationInput) {
+  const parsed = obligationInput.parse(input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await load(tx, id);
+    if (!isEditable(current.status)) throw new ObligationError(['not_editable']);
+    const data = await validate(tx, parsed);
+    if (current.status === 'active') {
+      const missing = activationProblems(data);
+      if (missing.length) throw new ObligationError(missing);
+    }
+    const before = snapshot(current);
+    const after = snapshot({ ...current, ...data });
+    const changed = TRACKED.filter((k) => before[k] !== after[k]);
+    if (changed.length === 0) return current;
+
+    const [row] = await tx
+      .update(obligation)
+      .set({ ...data, legalEntityId: data.legalEntityId! })
+      .where(eq(obligation.id, id))
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'obligation.updated',
+      entityType: 'obligation',
+      entityId: id,
+      before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+      after: Object.fromEntries(changed.map((k) => [k, after[k]])),
+    });
+    return row!;
+  });
+}
+
+export async function changeObligationStatus(
+  db: Db,
+  actor: Actor,
+  id: string,
+  to: Exclude<ObligationStatus, 'draft'>,
+) {
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await load(tx, id);
+    if (!canTransition(current.status, to)) throw new ObligationError(['transition']);
+    if (to === 'active') {
+      const missing = activationProblems(current);
+      if (missing.length) throw new ObligationError(missing);
+    }
+    const [row] = await tx
+      .update(obligation)
+      .set({ status: to })
+      .where(eq(obligation.id, id))
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: to === 'active' ? 'obligation.activated' : 'obligation.retired',
+      entityType: 'obligation',
+      entityId: id,
+      before: { status: current.status },
+      after: { status: to },
+    });
+    return row!;
+  });
+}
+
+const pic = aliasedTable(appUser, 'pic');
+const backup = aliasedTable(appUser, 'backup');
+
+export interface ObligationFilters {
+  status?: ObligationStatus;
+  q?: string;
+  picUserId?: string;
+  departmentId?: string;
+}
+
+export async function listObligations(db: Db, tenantId: string, filters: ObligationFilters = {}) {
+  const conditions = [isNull(obligation.archivedAt)];
+  if (filters.status) conditions.push(eq(obligation.status, filters.status));
+  if (filters.picUserId && z.uuid().safeParse(filters.picUserId).success) {
+    conditions.push(eq(obligation.picUserId, filters.picUserId));
+  }
+  if (filters.departmentId && z.uuid().safeParse(filters.departmentId).success) {
+    conditions.push(eq(obligation.departmentId, filters.departmentId));
+  }
+  const q = filters.q?.trim();
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    conditions.push(or(ilike(obligation.title, like), ilike(obligation.description, like))!);
+  }
+  return withTenant(db, tenantId, (tx) =>
+    tx
+      .select({
+        id: obligation.id,
+        number: obligation.number,
+        title: obligation.title,
+        status: obligation.status,
+        frequency: obligation.frequency,
+        firstDueOn: obligation.firstDueOn,
+        riskRating: obligation.riskRating,
+        picName: pic.fullName,
+        departmentName: department.name,
+      })
+      .from(obligation)
+      .leftJoin(pic, eq(pic.id, obligation.picUserId))
+      .leftJoin(department, eq(department.id, obligation.departmentId))
+      .where(and(...conditions))
+      .orderBy(desc(obligation.number)),
+  );
+}
+
+export async function getObligation(db: Db, tenantId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  return withTenant(db, tenantId, async (tx) => {
+    const [row] = await tx
+      .select({
+        obligation,
+        picName: pic.fullName,
+        backupPicName: backup.fullName,
+        departmentName: department.name,
+        legalEntityName: legalEntity.name,
+        documentTitle: sourceDocument.title,
+        clauseReference: clause.reference,
+        clauseText: clause.text,
+      })
+      .from(obligation)
+      .leftJoin(pic, eq(pic.id, obligation.picUserId))
+      .leftJoin(backup, eq(backup.id, obligation.backupPicUserId))
+      .leftJoin(department, eq(department.id, obligation.departmentId))
+      .leftJoin(legalEntity, eq(legalEntity.id, obligation.legalEntityId))
+      .leftJoin(sourceDocument, eq(sourceDocument.id, obligation.sourceDocumentId))
+      .leftJoin(clause, eq(clause.id, obligation.sourceClauseId))
+      .where(and(eq(obligation.id, id), isNull(obligation.archivedAt)));
+    if (!row) return null;
+    const { obligation: o, ...names } = row;
+    return { ...o, ...names };
+  });
+}
+
+/** Audit trail entries for one obligation, newest first (shown to audit.read roles). */
+export async function obligationHistory(db: Db, tenantId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return [];
+  return withTenant(db, tenantId, (tx) =>
+    tx
+      .select({
+        id: auditEvent.id,
+        occurredAt: auditEvent.occurredAt,
+        action: auditEvent.action,
+        before: auditEvent.before,
+        after: auditEvent.after,
+        actorName: appUser.fullName,
+      })
+      .from(auditEvent)
+      .leftJoin(appUser, eq(appUser.id, auditEvent.actorUserId))
+      .where(and(eq(auditEvent.entityType, 'obligation'), eq(auditEvent.entityId, id)))
+      .orderBy(desc(auditEvent.seq)),
+  );
+}
+
+/** Choices for the obligation form, all from the active tenant. */
+export async function obligationFormOptions(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const [entities, departments, members, documents, clauses] = await Promise.all([
+      tx
+        .select({ id: legalEntity.id, name: legalEntity.name })
+        .from(legalEntity)
+        .where(isNull(legalEntity.archivedAt))
+        .orderBy(asc(legalEntity.name)),
+      tx
+        .select({ id: department.id, name: department.name })
+        .from(department)
+        .where(isNull(department.archivedAt))
+        .orderBy(asc(department.name)),
+      tx
+        .select({ id: appUser.id, name: appUser.fullName })
+        .from(membership)
+        .innerJoin(appUser, eq(appUser.id, membership.userId))
+        .where(and(isNull(membership.archivedAt), isNull(appUser.archivedAt)))
+        .orderBy(asc(appUser.fullName)),
+      tx
+        .select({ id: sourceDocument.id, title: sourceDocument.title })
+        .from(sourceDocument)
+        .where(isNull(sourceDocument.archivedAt))
+        .orderBy(asc(sourceDocument.title)),
+      tx
+        .select({ id: clause.id, documentId: clause.documentId, reference: clause.reference })
+        .from(clause)
+        .innerJoin(sourceDocument, eq(sourceDocument.id, clause.documentId))
+        .where(and(isNull(clause.archivedAt), isNull(sourceDocument.archivedAt)))
+        .orderBy(asc(clause.position)),
+    ]);
+    return { entities, departments, members, documents, clauses };
+  });
+}

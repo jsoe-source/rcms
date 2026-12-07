@@ -15,7 +15,7 @@ export interface NavItem {
 /** Main navigation, in display order. Items a role cannot use are hidden. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'dashboard', href: '/', permission: 'obligation.read' },
-  { key: 'obligations', href: null, permission: 'obligation.read', module: 'M1' },
+  { key: 'obligations', href: '/obligations', permission: 'obligation.read', module: 'M1' },
   { key: 'documents', href: '/documents', permission: 'obligation.read', module: 'M1' },
   { key: 'licenses', href: null, permission: 'obligation.read', module: 'M4' },
   { key: 'people', href: null, permission: 'obligation.read', module: 'M7' },

@@ -1,0 +1,172 @@
+import { can, OBLIGATION_STATUSES, obligationCode, type ObligationStatus } from '@rcms/core';
+import { PageHeading } from '@rcms/ui';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { requirePermission } from '@/lib/authorize';
+import { getDb } from '@/lib/db';
+import { listObligations, obligationFormOptions } from '@/lib/obligations/service';
+import { RiskBadge, StatusBadge } from './badges';
+
+export const dynamic = 'force-dynamic';
+
+const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
+
+export default async function ObligationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; pic?: string; department?: string }>;
+}) {
+  const session = await requirePermission('obligation.read');
+  const params = await searchParams;
+  const status = (OBLIGATION_STATUSES as readonly string[]).includes(params.status ?? '')
+    ? (params.status as ObligationStatus)
+    : undefined;
+  const filtered = Boolean(params.q || status || params.pic || params.department);
+  const db = getDb();
+  const [t, format, rows, options] = await Promise.all([
+    getTranslations('obligations'),
+    getFormatter(),
+    listObligations(db, session.tenantId, {
+      q: params.q,
+      status,
+      picUserId: params.pic,
+      departmentId: params.department,
+    }),
+    obligationFormOptions(db, session.tenantId),
+  ]);
+  const date = (d: string | null) =>
+    d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <PageHeading>{t('title')}</PageHeading>
+          <p className="mt-2 text-slate-600">{t('intro')}</p>
+        </div>
+        {can(session.role, 'obligation.write') ? (
+          <Link
+            href="/obligations/new"
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            {t('new')}
+          </Link>
+        ) : null}
+      </div>
+
+      <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        <input
+          name="q"
+          defaultValue={params.q ?? ''}
+          placeholder={t('filters.search')}
+          aria-label={t('filters.search')}
+          className={`${field} min-w-56 flex-1`}
+        />
+        <select
+          name="status"
+          defaultValue={status ?? ''}
+          aria-label={t('filters.status')}
+          className={field}
+        >
+          <option value="">{`${t('filters.status')}: ${t('filters.any')}`}</option>
+          {OBLIGATION_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`statuses.${s}`)}
+            </option>
+          ))}
+        </select>
+        <select
+          name="pic"
+          defaultValue={params.pic ?? ''}
+          aria-label={t('filters.pic')}
+          className={field}
+        >
+          <option value="">{`${t('filters.pic')}: ${t('filters.any')}`}</option>
+          {options.members.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        {options.departments.length ? (
+          <select
+            name="department"
+            defaultValue={params.department ?? ''}
+            aria-label={t('filters.department')}
+            className={field}
+          >
+            <option value="">{`${t('filters.department')}: ${t('filters.any')}`}</option>
+            {options.departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        <button
+          type="submit"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
+        >
+          {t('filters.apply')}
+        </button>
+        {filtered ? (
+          <Link href="/obligations" className="text-sm text-slate-600 underline">
+            {t('filters.clear')}
+          </Link>
+        ) : null}
+      </form>
+
+      {rows.length === 0 ? (
+        <p className="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+          {filtered ? t('noMatch') : t('empty')}
+        </p>
+      ) : (
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+              <tr>
+                <th className="px-4 py-2 font-medium">{t('columns.code')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.title')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.pic')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.department')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.frequency')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.firstDue')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.risk')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.status')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((r) => (
+                <tr key={r.id} className="hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-4 py-2 font-mono text-xs text-slate-500">
+                    {obligationCode(r.number)}
+                  </td>
+                  <td className="px-4 py-2">
+                    <Link
+                      href={`/obligations/${r.id}`}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {r.title}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-2 text-slate-600">{r.picName ?? '—'}</td>
+                  <td className="px-4 py-2 text-slate-600">{r.departmentName ?? '—'}</td>
+                  <td className="px-4 py-2 text-slate-600">{t(`frequencies.${r.frequency}`)}</td>
+                  <td className="whitespace-nowrap px-4 py-2 text-slate-600">
+                    {date(r.firstDueOn)}
+                  </td>
+                  <td className="px-4 py-2">
+                    <RiskBadge risk={r.riskRating} label={t(`risks.${r.riskRating}`)} />
+                  </td>
+                  <td className="px-4 py-2">
+                    <StatusBadge status={r.status} label={t(`statuses.${r.status}`)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

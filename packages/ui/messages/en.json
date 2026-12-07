@@ -136,6 +136,134 @@
       "clauseHeading": "Heading (optional)",
       "clauseText": "Text",
       "saveClause": "Add clause"
+    },
+    "clauseActions": {
+      "createObligation": "Create obligation",
+      "editClause": "Edit",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "archiveClause": "Archive",
+      "saveClause": "Save",
+      "cancelEdit": "Cancel"
+    }
+  },
+  "obligations": {
+    "title": "Obligations",
+    "intro": "Everything the company must do, who owns it and when it is due.",
+    "new": "New obligation",
+    "empty": "No obligations yet.",
+    "noMatch": "No obligations match these filters.",
+    "filters": {
+      "search": "Search title or description",
+      "status": "Status",
+      "any": "Any",
+      "pic": "PIC",
+      "department": "Department",
+      "apply": "Filter",
+      "clear": "Clear"
+    },
+    "columns": {
+      "code": "No.",
+      "title": "Title",
+      "pic": "PIC",
+      "department": "Department",
+      "frequency": "Frequency",
+      "firstDue": "First due",
+      "risk": "Risk",
+      "status": "Status"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "active": "Active",
+      "retired": "Retired"
+    },
+    "frequencies": {
+      "once": "One-off",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "semiannual": "Every 6 months",
+      "annual": "Yearly"
+    },
+    "businessDayRules": {
+      "keep": "Keep the date",
+      "previous_business_day": "Move to the previous business day",
+      "next_business_day": "Move to the next business day"
+    },
+    "risks": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "origins": {
+      "manual": "Entered by hand",
+      "import": "Imported",
+      "ai_confirmed": "AI suggestion, confirmed by a person"
+    },
+    "form": {
+      "newHeading": "New obligation",
+      "editHeading": "Edit {code}",
+      "title": "Title",
+      "description": "Description",
+      "legalEntity": "Legal entity",
+      "chooseEntity": "Choose…",
+      "document": "Source document",
+      "noDocument": "None",
+      "clause": "Clause",
+      "noClause": "Whole document",
+      "department": "Department",
+      "noDepartment": "None",
+      "pic": "PIC",
+      "backupPic": "Backup PIC",
+      "nobody": "Not assigned",
+      "frequency": "Frequency",
+      "firstDueOn": "First due date",
+      "firstDueHint": "Later due dates follow from the frequency.",
+      "businessDayRule": "If a due date falls on a weekend or public holiday",
+      "chooseRule": "Choose…",
+      "risk": "Risk rating",
+      "evidence": "Evidence required",
+      "evidenceHint": "What the PIC must upload to show it was done.",
+      "save": "Save changes",
+      "create": "Create draft",
+      "cancel": "Cancel",
+      "draftHint": "New obligations start as drafts. Activate one when its PIC, first due date and weekend rule are set."
+    },
+    "problems": {
+      "not_found": "This obligation no longer exists.",
+      "not_editable": "Retired obligations cannot be edited.",
+      "transition": "That status change is not allowed.",
+      "pic_not_member": "The PIC and backup must be members of this company.",
+      "backup_same_as_pic": "The backup PIC must be a different person.",
+      "entity_required": "Choose a legal entity.",
+      "pic": "Assign a PIC.",
+      "first_due": "Set the first due date.",
+      "business_day_rule": "Choose what happens on weekends and public holidays.",
+      "invalid": "Some fields are missing or too long.",
+      "conflict": "The department, document or clause is not valid for this company."
+    },
+    "detail": {
+      "back": "All obligations",
+      "edit": "Edit",
+      "activate": "Activate",
+      "retire": "Retire",
+      "activateHint": "Active obligations will generate deadlines and reminders.",
+      "retireHint": "Retired obligations stop generating deadlines but stay in the history.",
+      "missing": "Before it can be activated:",
+      "source": "Source",
+      "noSource": "No source document",
+      "created": "Created",
+      "origin": "Origin",
+      "history": "History",
+      "noHistory": "No changes recorded.",
+      "changed": "Changed: {fields}",
+      "system": "System"
+    },
+    "actions": {
+      "created": "Created",
+      "updated": "Updated",
+      "activated": "Activated",
+      "retired": "Retired"
     }
   }
 }

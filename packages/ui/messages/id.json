@@ -136,6 +136,134 @@
       "clauseHeading": "Judul (opsional)",
       "clauseText": "Teks",
       "saveClause": "Tambah klausul"
+    },
+    "clauseActions": {
+      "createObligation": "Buat kewajiban",
+      "editClause": "Ubah",
+      "moveUp": "Naikkan",
+      "moveDown": "Turunkan",
+      "archiveClause": "Arsipkan",
+      "saveClause": "Simpan",
+      "cancelEdit": "Batal"
+    }
+  },
+  "obligations": {
+    "title": "Kewajiban",
+    "intro": "Semua yang wajib dilakukan perusahaan, siapa penanggung jawabnya, dan kapan jatuh temponya.",
+    "new": "Kewajiban baru",
+    "empty": "Belum ada kewajiban.",
+    "noMatch": "Tidak ada kewajiban yang cocok dengan filter ini.",
+    "filters": {
+      "search": "Cari judul atau deskripsi",
+      "status": "Status",
+      "any": "Semua",
+      "pic": "PIC",
+      "department": "Departemen",
+      "apply": "Saring",
+      "clear": "Hapus filter"
+    },
+    "columns": {
+      "code": "No.",
+      "title": "Judul",
+      "pic": "PIC",
+      "department": "Departemen",
+      "frequency": "Frekuensi",
+      "firstDue": "Jatuh tempo pertama",
+      "risk": "Risiko",
+      "status": "Status"
+    },
+    "statuses": {
+      "draft": "Draf",
+      "active": "Aktif",
+      "retired": "Dihentikan"
+    },
+    "frequencies": {
+      "once": "Sekali",
+      "monthly": "Bulanan",
+      "quarterly": "Triwulanan",
+      "semiannual": "Semesteran",
+      "annual": "Tahunan"
+    },
+    "businessDayRules": {
+      "keep": "Tetap pada tanggal itu",
+      "previous_business_day": "Maju ke hari kerja sebelumnya",
+      "next_business_day": "Mundur ke hari kerja berikutnya"
+    },
+    "risks": {
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi",
+      "critical": "Kritis"
+    },
+    "origins": {
+      "manual": "Dimasukkan manual",
+      "import": "Diimpor",
+      "ai_confirmed": "Saran AI, dikonfirmasi oleh pengguna"
+    },
+    "form": {
+      "newHeading": "Kewajiban baru",
+      "editHeading": "Ubah {code}",
+      "title": "Judul",
+      "description": "Deskripsi",
+      "legalEntity": "Badan hukum",
+      "chooseEntity": "Pilih…",
+      "document": "Dokumen sumber",
+      "noDocument": "Tidak ada",
+      "clause": "Klausul",
+      "noClause": "Seluruh dokumen",
+      "department": "Departemen",
+      "noDepartment": "Tidak ada",
+      "pic": "PIC",
+      "backupPic": "PIC cadangan",
+      "nobody": "Belum ditentukan",
+      "frequency": "Frekuensi",
+      "firstDueOn": "Jatuh tempo pertama",
+      "firstDueHint": "Jatuh tempo berikutnya mengikuti frekuensi.",
+      "businessDayRule": "Jika jatuh tempo pada akhir pekan atau hari libur nasional",
+      "chooseRule": "Pilih…",
+      "risk": "Tingkat risiko",
+      "evidence": "Bukti yang diperlukan",
+      "evidenceHint": "Apa yang harus diunggah PIC sebagai bukti pemenuhan.",
+      "save": "Simpan perubahan",
+      "create": "Buat draf",
+      "cancel": "Batal",
+      "draftHint": "Kewajiban baru dimulai sebagai draf. Aktifkan setelah PIC, jatuh tempo pertama, dan aturan hari libur ditentukan."
+    },
+    "problems": {
+      "not_found": "Kewajiban ini sudah tidak ada.",
+      "not_editable": "Kewajiban yang dihentikan tidak dapat diubah.",
+      "transition": "Perubahan status tersebut tidak diizinkan.",
+      "pic_not_member": "PIC dan cadangannya harus anggota perusahaan ini.",
+      "backup_same_as_pic": "PIC cadangan harus orang yang berbeda.",
+      "entity_required": "Pilih badan hukum.",
+      "pic": "Tentukan PIC.",
+      "first_due": "Isi jatuh tempo pertama.",
+      "business_day_rule": "Pilih aturan untuk akhir pekan dan hari libur nasional.",
+      "invalid": "Ada isian yang kosong atau terlalu panjang.",
+      "conflict": "Departemen, dokumen, atau klausul tidak valid untuk perusahaan ini."
+    },
+    "detail": {
+      "back": "Semua kewajiban",
+      "edit": "Ubah",
+      "activate": "Aktifkan",
+      "retire": "Hentikan",
+      "activateHint": "Kewajiban aktif akan membuat jatuh tempo dan pengingat.",
+      "retireHint": "Kewajiban yang dihentikan tidak lagi membuat jatuh tempo, tetapi tetap ada di riwayat.",
+      "missing": "Sebelum dapat diaktifkan:",
+      "source": "Sumber",
+      "noSource": "Tanpa dokumen sumber",
+      "created": "Dibuat",
+      "origin": "Asal",
+      "history": "Riwayat",
+      "noHistory": "Belum ada perubahan tercatat.",
+      "changed": "Diubah: {fields}",
+      "system": "Sistem"
+    },
+    "actions": {
+      "created": "Dibuat",
+      "updated": "Diubah",
+      "activated": "Diaktifkan",
+      "retired": "Dihentikan"
     }
   }
 }

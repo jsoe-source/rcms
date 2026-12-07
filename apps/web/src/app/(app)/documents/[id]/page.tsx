@@ -6,7 +6,13 @@ import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { getDocument } from '@/lib/documents/service';
-import { addClauseAction, archiveDocumentAction } from '../actions';
+import {
+  addClauseAction,
+  archiveClauseAction,
+  archiveDocumentAction,
+  moveClauseAction,
+  updateClauseAction,
+} from '../actions';
 import { formatBytes } from '../format';
 
 export const dynamic = 'force-dynamic';
@@ -89,15 +95,103 @@ export default async function DocumentPage({
           <p className="mt-2 text-sm text-slate-500">{t('detail.noClauses')}</p>
         ) : (
           <ol className="mt-3 space-y-3">
-            {doc.clauses.map((c) => (
+            {doc.clauses.map((c, i) => (
               <li key={c.id} className="rounded-lg border border-slate-200 bg-white p-4">
-                <p className="text-sm font-semibold">
-                  {c.reference}
-                  {c.heading ? (
-                    <span className="font-normal text-slate-600"> · {c.heading}</span>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <p className="text-sm font-semibold">
+                    {c.reference}
+                    {c.heading ? (
+                      <span className="font-normal text-slate-600"> · {c.heading}</span>
+                    ) : null}
+                  </p>
+                  {canWrite ? (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <Link
+                        href={`/obligations/new?clause=${c.id}`}
+                        className="rounded border border-slate-300 px-2 py-1 font-medium hover:bg-slate-50"
+                      >
+                        {t('clauseActions.createObligation')}
+                      </Link>
+                      {(['up', 'down'] as const).map((direction) =>
+                        (direction === 'up' ? i > 0 : i < doc.clauses.length - 1) ? (
+                          <form key={direction} action={moveClauseAction}>
+                            <input type="hidden" name="documentId" value={doc.id} />
+                            <input type="hidden" name="clauseId" value={c.id} />
+                            <input type="hidden" name="direction" value={direction} />
+                            <button
+                              type="submit"
+                              className="rounded px-2 py-1 text-slate-600 hover:bg-slate-100"
+                            >
+                              {direction === 'up'
+                                ? `↑ ${t('clauseActions.moveUp')}`
+                                : `↓ ${t('clauseActions.moveDown')}`}
+                            </button>
+                          </form>
+                        ) : null,
+                      )}
+                      <form action={archiveClauseAction}>
+                        <input type="hidden" name="documentId" value={doc.id} />
+                        <input type="hidden" name="clauseId" value={c.id} />
+                        <button
+                          type="submit"
+                          className="rounded px-2 py-1 text-red-700 hover:bg-red-50"
+                        >
+                          {t('clauseActions.archiveClause')}
+                        </button>
+                      </form>
+                    </div>
                   ) : null}
-                </p>
+                </div>
                 <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{c.text}</p>
+                {canWrite ? (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-xs text-slate-600 underline">
+                      {t('clauseActions.editClause')}
+                    </summary>
+                    <form action={updateClauseAction} className="mt-3 space-y-3">
+                      <input type="hidden" name="documentId" value={doc.id} />
+                      <input type="hidden" name="clauseId" value={c.id} />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="text-xs font-medium">{t('detail.clauseReference')}</span>
+                          <input
+                            name="reference"
+                            required
+                            maxLength={100}
+                            defaultValue={c.reference}
+                            className={input}
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-xs font-medium">{t('detail.clauseHeading')}</span>
+                          <input
+                            name="heading"
+                            maxLength={500}
+                            defaultValue={c.heading ?? ''}
+                            className={input}
+                          />
+                        </label>
+                      </div>
+                      <label className="block">
+                        <span className="text-xs font-medium">{t('detail.clauseText')}</span>
+                        <textarea
+                          name="text"
+                          required
+                          rows={4}
+                          maxLength={20000}
+                          defaultValue={c.text}
+                          className={input}
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        className="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
+                      >
+                        {t('clauseActions.saveClause')}
+                      </button>
+                    </form>
+                  </details>
+                ) : null}
               </li>
             ))}
           </ol>

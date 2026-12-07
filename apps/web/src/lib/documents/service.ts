@@ -4,7 +4,7 @@
  * inside withTenant() and audits its writes in the same transaction.
  */
 import { recordAudit } from '@rcms/audit';
-import { type Db, schema, withTenant } from '@rcms/db';
+import { type Db, schema, type Tx, withTenant } from '@rcms/db';
 import {
   contentMatchesType,
   extensionMatchesType,
@@ -307,4 +307,94 @@ export async function documentDownloadUrl(
   const doc = await getDocument(db, tenantId, documentId);
   if (!doc) return null;
   return storage.createDownloadUrl(doc.storageKey, doc.fileName, 60);
+}
+
+export const updateClauseInput = addClauseInput.omit({ documentId: true }).extend({ id: z.uuid() });
+
+async function loadClause(tx: Tx, id: string) {
+  const [c] = await tx
+    .select({ clause, documentArchivedAt: sourceDocument.archivedAt })
+    .from(clause)
+    .innerJoin(sourceDocument, eq(sourceDocument.id, clause.documentId))
+    .where(and(eq(clause.id, id), isNull(clause.archivedAt)))
+    .for('update');
+  return c && !c.documentArchivedAt ? c.clause : null;
+}
+
+/** Edits a clause's reference, heading or text. Returns null if not found. */
+export async function updateClause(db: Db, actor: Actor, input: z.input<typeof updateClauseInput>) {
+  const c = updateClauseInput.parse(input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadClause(tx, c.id);
+    if (!current) return null;
+    const fields = ['reference', 'heading', 'text'] as const;
+    const changed = fields.filter((k) => current[k] !== c[k]);
+    if (changed.length === 0) return current;
+    const [row] = await tx
+      .update(clause)
+      .set({ reference: c.reference, heading: c.heading, text: c.text })
+      .where(eq(clause.id, c.id))
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'clause.updated',
+      entityType: 'clause',
+      entityId: c.id,
+      before: Object.fromEntries(changed.map((k) => [k, current[k]])),
+      after: Object.fromEntries(changed.map((k) => [k, c[k]])),
+    });
+    return row!;
+  });
+}
+
+/** Swaps a clause with its neighbor above or below. */
+export async function moveClause(db: Db, actor: Actor, id: string, direction: 'up' | 'down') {
+  if (!z.uuid().safeParse(id).success) return false;
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadClause(tx, id);
+    if (!current) return false;
+    const siblings = await tx
+      .select({ id: clause.id, position: clause.position })
+      .from(clause)
+      .where(and(eq(clause.documentId, current.documentId), isNull(clause.archivedAt)))
+      .orderBy(asc(clause.position))
+      .for('update');
+    const i = siblings.findIndex((s) => s.id === id);
+    const j = direction === 'up' ? i - 1 : i + 1;
+    const other = siblings[j];
+    if (!other) return false;
+    await tx.update(clause).set({ position: other.position }).where(eq(clause.id, id));
+    await tx.update(clause).set({ position: current.position }).where(eq(clause.id, other.id));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'clause.moved',
+      entityType: 'clause',
+      entityId: id,
+      before: { position: current.position },
+      after: { position: other.position },
+    });
+    return true;
+  });
+}
+
+/** Archives a clause. Obligations that point to it keep the link for their history. */
+export async function archiveClause(db: Db, actor: Actor, id: string) {
+  if (!z.uuid().safeParse(id).success) return false;
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadClause(tx, id);
+    if (!current) return false;
+    await tx.update(clause).set({ archivedAt: new Date() }).where(eq(clause.id, id));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'clause.archived',
+      entityType: 'clause',
+      entityId: id,
+      before: { archived: false },
+      after: { archived: true },
+    });
+    return true;
+  });
 }

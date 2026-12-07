@@ -104,6 +104,8 @@ export const clause = rcms
         foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
       }),
       unique('clause_tenant_id_id_key').on(t.tenantId, t.id),
+      // Lets an obligation's clause be checked against its document.
+      unique('clause_document_id_id_key').on(t.documentId, t.id),
       index('clause_document_position_idx').on(t.documentId, t.position),
       tenantIsolation('clause'),
     ],
