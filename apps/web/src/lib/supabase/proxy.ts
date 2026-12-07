@@ -10,13 +10,28 @@ export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.includes(pathname) || PUBLIC_FOLDERS.some((f) => pathname.startsWith(f));
 }
 
+/** Machine endpoints that never use a user session, so they skip Supabase Auth entirely. */
+export function isSessionlessPath(pathname: string): boolean {
+  return pathname === '/api/health' || pathname.startsWith('/api/jobs/');
+}
+
 /**
  * Refreshes the Supabase session cookie on every request and sends signed-out
  * visitors to /login. Authorization (membership, role) happens in the app.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const { url, key } = supabaseEnv();
+  if (isSessionlessPath(request.nextUrl.pathname)) return response;
+
+  let url: string;
+  let key: string;
+  try {
+    ({ url, key } = supabaseEnv());
+  } catch (error) {
+    // A missing setting should say so, not surface as a bare 500 on every page.
+    console.error(error instanceof Error ? error.message : error);
+    return new NextResponse('Sign-in is not configured on this deployment.', { status: 503 });
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
