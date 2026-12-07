@@ -1,0 +1,57 @@
+/**
+ * Obligation rules (M1). Deterministic, no I/O (CLAUDE.md rule 2). The deadline
+ * engine that turns a frequency into due dates arrives in S2.3.
+ */
+export const OBLIGATION_STATUSES = ['draft', 'active', 'retired'] as const;
+export type ObligationStatus = (typeof OBLIGATION_STATUSES)[number];
+
+export const FREQUENCIES = ['once', 'monthly', 'quarterly', 'semiannual', 'annual'] as const;
+export type Frequency = (typeof FREQUENCIES)[number];
+
+/**
+ * What happens when a due date falls on a weekend or Indonesian public holiday.
+ * Always chosen explicitly per obligation; never guessed (CLAUDE.md conventions).
+ */
+export const BUSINESS_DAY_RULES = ['keep', 'previous_business_day', 'next_business_day'] as const;
+export type BusinessDayRule = (typeof BUSINESS_DAY_RULES)[number];
+
+export const RISK_RATINGS = ['low', 'medium', 'high', 'critical'] as const;
+export type RiskRating = (typeof RISK_RATINGS)[number];
+
+export const OBLIGATION_ORIGINS = ['manual', 'import', 'ai_confirmed'] as const;
+export type ObligationOrigin = (typeof OBLIGATION_ORIGINS)[number];
+
+const TRANSITIONS: Record<ObligationStatus, readonly ObligationStatus[]> = {
+  draft: ['active', 'retired'],
+  active: ['retired'],
+  retired: [],
+};
+
+export function canTransition(from: ObligationStatus, to: ObligationStatus): boolean {
+  return TRANSITIONS[from].includes(to);
+}
+
+/** Retired obligations are kept as history and can no longer be edited. */
+export function isEditable(status: ObligationStatus): boolean {
+  return status !== 'retired';
+}
+
+export type ActivationProblem = 'pic' | 'first_due' | 'business_day_rule';
+
+/** What an obligation still needs before it can become active (and generate deadlines). */
+export function activationProblems(o: {
+  picUserId: string | null;
+  firstDueOn: string | null;
+  businessDayRule: BusinessDayRule | null;
+}): ActivationProblem[] {
+  const problems: ActivationProblem[] = [];
+  if (!o.picUserId) problems.push('pic');
+  if (!o.firstDueOn) problems.push('first_due');
+  if (!o.businessDayRule) problems.push('business_day_rule');
+  return problems;
+}
+
+/** Display code for an obligation's per-company number, e.g. OBL-0007. */
+export function obligationCode(number: number): string {
+  return `OBL-${String(number).padStart(4, '0')}`;
+}

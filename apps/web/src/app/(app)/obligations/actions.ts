@@ -1,0 +1,104 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { ZodError } from 'zod';
+import { requirePermission } from '@/lib/authorize';
+import { getDb } from '@/lib/db';
+import {
+  changeObligationStatus,
+  createObligation,
+  ObligationError,
+  type ObligationInput,
+  type ObligationProblem,
+  updateObligation,
+} from '@/lib/obligations/service';
+
+export type FormProblem = ObligationProblem | 'invalid' | 'conflict';
+export interface FormState {
+  problems: FormProblem[];
+}
+
+const FIELDS = [
+  'title',
+  'description',
+  'legalEntityId',
+  'sourceDocumentId',
+  'sourceClauseId',
+  'departmentId',
+  'picUserId',
+  'backupPicUserId',
+  'frequency',
+  'firstDueOn',
+  'businessDayRule',
+  'riskRating',
+  'evidenceRequired',
+] as const;
+
+const fromForm = (formData: FormData) =>
+  Object.fromEntries(
+    FIELDS.map((f) => [f, String(formData.get(f) ?? '')]),
+  ) as unknown as ObligationInput;
+
+function toProblems(error: unknown): FormProblem[] {
+  if (error instanceof ObligationError) return error.problems;
+  if (error instanceof ZodError) return ['invalid'];
+  // Same-tenant foreign keys reject another company's department, document or clause.
+  const cause = (error as { cause?: { code?: string } }).cause;
+  if (cause?.code === '23503') return ['conflict'];
+  throw error;
+}
+
+export async function createObligationAction(_: FormState, formData: FormData): Promise<FormState> {
+  const session = await requirePermission('obligation.write');
+  let id: string;
+  try {
+    id = (
+      await createObligation(
+        getDb(),
+        { tenantId: session.tenantId, userId: session.user.id },
+        fromForm(formData),
+      )
+    ).id;
+  } catch (error) {
+    return { problems: toProblems(error) };
+  }
+  revalidatePath('/obligations');
+  redirect(`/obligations/${id}`);
+}
+
+export async function updateObligationAction(_: FormState, formData: FormData): Promise<FormState> {
+  const session = await requirePermission('obligation.write');
+  const id = String(formData.get('id') ?? '');
+  try {
+    await updateObligation(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      id,
+      fromForm(formData),
+    );
+  } catch (error) {
+    return { problems: toProblems(error) };
+  }
+  revalidatePath('/obligations');
+  redirect(`/obligations/${id}`);
+}
+
+export async function changeStatusAction(_: FormState, formData: FormData): Promise<FormState> {
+  const session = await requirePermission('obligation.write');
+  const id = String(formData.get('id') ?? '');
+  const to = formData.get('to') === 'active' ? 'active' : 'retired';
+  try {
+    await changeObligationStatus(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      id,
+      to,
+    );
+  } catch (error) {
+    return { problems: toProblems(error) };
+  }
+  revalidatePath('/obligations');
+  revalidatePath(`/obligations/${id}`);
+  return { problems: [] };
+}

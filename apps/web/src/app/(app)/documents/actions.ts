@@ -6,9 +6,12 @@ import { getDb } from '@/lib/db';
 import { requirePermission } from '@/lib/authorize';
 import {
   addClause,
+  archiveClause,
   archiveDocument,
   completeUpload,
+  moveClause,
   prepareUpload,
+  updateClause,
   UploadError,
   type UploadProblem,
 } from '@/lib/documents/service';
@@ -83,4 +86,39 @@ export async function archiveDocumentAction(formData: FormData) {
   );
   revalidatePath('/documents');
   redirect('/documents');
+}
+
+/** Clause edits come back to the document page, at the clause list. */
+async function clauseAction(
+  formData: FormData,
+  fn: (actor: { tenantId: string; userId: string }, id: string) => Promise<unknown>,
+) {
+  const session = await requirePermission('obligation.write');
+  const documentId = String(formData.get('documentId') ?? '');
+  await fn(
+    { tenantId: session.tenantId, userId: session.user.id },
+    String(formData.get('clauseId') ?? ''),
+  );
+  revalidatePath(`/documents/${documentId}`);
+  redirect(`/documents/${documentId}#clauses`);
+}
+
+export async function updateClauseAction(formData: FormData) {
+  await clauseAction(formData, (actor, id) =>
+    updateClause(getDb(), actor, {
+      id,
+      reference: String(formData.get('reference') ?? ''),
+      heading: String(formData.get('heading') ?? ''),
+      text: String(formData.get('text') ?? ''),
+    }),
+  );
+}
+
+export async function moveClauseAction(formData: FormData) {
+  const direction = formData.get('direction') === 'up' ? 'up' : 'down';
+  await clauseAction(formData, (actor, id) => moveClause(getDb(), actor, id, direction));
+}
+
+export async function archiveClauseAction(formData: FormData) {
+  await clauseAction(formData, (actor, id) => archiveClause(getDb(), actor, id));
 }
