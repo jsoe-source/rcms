@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
+import { isOccurrenceAction, OCCURRENCE_ACTIONS } from '@rcms/core';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import {
@@ -13,6 +14,11 @@ import {
   type ObligationProblem,
   updateObligation,
 } from '@/lib/obligations/service';
+import {
+  OccurrenceError,
+  type OccurrenceProblem,
+  transitionOccurrence,
+} from '@/lib/occurrences/service';
 
 export type FormProblem = ObligationProblem | 'invalid' | 'conflict';
 export interface FormState {
@@ -100,5 +106,34 @@ export async function changeStatusAction(_: FormState, formData: FormData): Prom
   }
   revalidatePath('/obligations');
   revalidatePath(`/obligations/${id}`);
+  return { problems: [] };
+}
+
+export type OccurrenceFormProblem = OccurrenceProblem | 'invalid';
+export interface OccurrenceFormState {
+  problems: OccurrenceFormProblem[];
+}
+
+export async function occurrenceAction(
+  _: OccurrenceFormState,
+  formData: FormData,
+): Promise<OccurrenceFormState> {
+  const action = formData.get('action');
+  if (!isOccurrenceAction(action)) return { problems: ['invalid'] };
+  const session = await requirePermission(OCCURRENCE_ACTIONS[action].permission);
+  const obligationId = String(formData.get('obligationId') ?? '');
+  try {
+    await transitionOccurrence(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id, role: session.role },
+      String(formData.get('id') ?? ''),
+      action,
+      String(formData.get('note') ?? ''),
+    );
+  } catch (error) {
+    if (error instanceof OccurrenceError) return { problems: error.problems };
+    throw error;
+  }
+  revalidatePath(`/obligations/${obligationId}`);
   return { problems: [] };
 }

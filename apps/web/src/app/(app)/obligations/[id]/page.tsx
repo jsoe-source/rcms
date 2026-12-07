@@ -1,4 +1,13 @@
-import { activationProblems, can, isEditable, obligationCode } from '@rcms/core';
+import {
+  actionsFor,
+  activationProblems,
+  can,
+  isEditable,
+  isOccurrenceOverdue,
+  jakartaToday,
+  OCCURRENCE_ACTIONS,
+  obligationCode,
+} from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -6,7 +15,9 @@ import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { getObligation, obligationHistory } from '@/lib/obligations/service';
+import { getCompanySettings, listOccurrences } from '@/lib/occurrences/service';
 import { RiskBadge, StatusBadge } from '../badges';
+import { OccurrenceActions } from './occurrence-actions';
 import { StatusButtons } from './status-buttons';
 
 export const dynamic = 'force-dynamic';
@@ -35,13 +46,23 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
   const o = await getObligation(db, session.tenantId, id);
   if (!o) notFound();
   const showHistory = can(session.role, 'audit.read');
-  const [t, format, history] = await Promise.all([
+  const [t, format, history, occurrences, company] = await Promise.all([
     getTranslations('obligations'),
     getFormatter(),
     showHistory ? obligationHistory(db, session.tenantId, id) : Promise.resolve([]),
+    listOccurrences(db, session.tenantId, id),
+    getCompanySettings(db, session.tenantId),
   ]);
   const canWrite = can(session.role, 'obligation.write') && isEditable(o.status);
-  const missing = o.status === 'draft' ? activationProblems(o) : [];
+  const missing = o.status === 'draft' ? activationProblems(o, company) : [];
+  const today = jakartaToday(new Date());
+  // A PIC-role user acts only on obligations assigned to them (checked again on the server).
+  const assigned =
+    session.role !== 'pic' || [o.picUserId, o.backupPicUserId].includes(session.user.id);
+  const allowedActions = (status: Parameters<typeof actionsFor>[0]) =>
+    assigned
+      ? actionsFor(status).filter((a) => can(session.role, OCCURRENCE_ACTIONS[a].permission))
+      : [];
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' }) : '—';
   const label = (key: string) => t(`form.${(FIELD_LABELS[key] ?? 'title') as 'title'}`);
@@ -131,6 +152,80 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
           </div>
         ) : (
           <p className="mt-1">{t('detail.noSource')}</p>
+        )}
+      </section>
+
+      <section className="mt-6">
+        <h2 className="text-lg font-semibold">{t('occurrences.title')}</h2>
+        {occurrences.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-500">{t('occurrences.empty')}</p>
+        ) : (
+          <>
+            <table className="mt-3 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
+              <thead className="bg-slate-50 text-left text-slate-500">
+                <tr>
+                  <th className="px-4 py-2 font-medium">{t('occurrences.due')}</th>
+                  <th className="px-4 py-2 font-medium">{t('occurrences.status')}</th>
+                  <th className="px-4 py-2 font-medium">{t('occurrences.lastChange')}</th>
+                  <th className="px-4 py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {occurrences.map((occ) => {
+                  const overdue = isOccurrenceOverdue(occ, today);
+                  const actions = allowedActions(occ.status);
+                  return (
+                    <tr key={occ.id} className="border-t border-slate-100 align-top">
+                      <td className="px-4 py-2">
+                        {occ.dueOn ? (
+                          <span className="font-medium">{date(occ.dueOn)}</span>
+                        ) : (
+                          <span className="text-amber-800">
+                            {t('occurrences.pending', { year: occ.nominalOn.slice(0, 4) })}
+                          </span>
+                        )}
+                        {occ.dueOn && occ.dueOn !== occ.nominalOn ? (
+                          <p className="text-xs text-slate-500">
+                            {t('occurrences.moved', { date: date(occ.nominalOn) })}
+                          </p>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-2">
+                        <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium">
+                          {t(`occurrences.statuses.${occ.status}`)}
+                        </span>
+                        {overdue ? (
+                          <span className="ml-2 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">
+                            {t('occurrences.overdue')}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="px-4 py-2 text-xs text-slate-600">
+                        {occ.statusChangedAt ? (
+                          <>
+                            {occ.statusChangedByName ?? t('detail.system')}
+                            {' · '}
+                            {format.dateTime(occ.statusChangedAt, { dateStyle: 'medium' })}
+                            {occ.statusNote ? (
+                              <p className="mt-0.5 whitespace-pre-line">{occ.statusNote}</p>
+                            ) : null}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="px-4 py-2">
+                        {actions.length ? (
+                          <OccurrenceActions id={occ.id} obligationId={o.id} actions={actions} />
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-slate-500">{t('occurrences.horizon')}</p>
+          </>
         )}
       </section>
 

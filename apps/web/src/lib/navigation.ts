@@ -22,7 +22,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'events', href: null, permission: 'obligation.read', module: 'M9' },
   { key: 'reports', href: null, permission: 'report.export', module: 'M8' },
   { key: 'audit', href: null, permission: 'audit.read', module: 'M8' },
-  { key: 'settings', href: null, permission: 'members.manage' },
+  { key: 'settings', href: '/settings', permission: 'tenant.manage' },
 ];
 
 export function navFor(role: Role): NavItem[] {

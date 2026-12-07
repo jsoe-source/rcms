@@ -8,6 +8,7 @@ export {
   type CivilDate,
 } from './civil-date';
 export {
+  COLLECTIVE_LEAVE_POLICIES,
   createHolidayCalendar,
   isBusinessDay,
   type CollectiveLeavePolicy,
@@ -17,7 +18,7 @@ export {
   type HolidayList,
   type HolidayYearSource,
 } from './holidays';
-export { INDONESIA_HOLIDAYS } from './indonesia-holidays';
+export { INDONESIA_HOLIDAYS, indonesiaCalendar } from './indonesia-holidays';
 export {
   applyBusinessDayRule,
   dueDateEndsAt,

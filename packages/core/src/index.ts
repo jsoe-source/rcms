@@ -34,3 +34,20 @@ export {
   type RiskRating,
 } from './obligation';
 export * from './deadlines';
+export {
+  actionsFor,
+  canApplyAction,
+  HORIZON_MONTHS,
+  isOccurrenceAction,
+  isOccurrenceOverdue,
+  isOutstanding,
+  OCCURRENCE_ACTION_NAMES,
+  OCCURRENCE_ACTIONS,
+  OCCURRENCE_STATUSES,
+  OUTSTANDING_STATUSES,
+  planOccurrences,
+  recomputeDueOn,
+  type OccurrenceAction,
+  type OccurrenceStatus,
+  type PlannedOccurrence,
+} from './occurrence';

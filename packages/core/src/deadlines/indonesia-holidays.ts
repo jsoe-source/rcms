@@ -1,4 +1,10 @@
-import type { HolidayEntry, HolidayList } from './holidays';
+import {
+  createHolidayCalendar,
+  type CollectiveLeavePolicy,
+  type HolidayCalendar,
+  type HolidayEntry,
+  type HolidayList,
+} from './holidays';
 
 /**
  * Indonesian national holidays (hari libur nasional) and collective leave
@@ -88,3 +94,18 @@ export const INDONESIA_HOLIDAYS: HolidayList = {
   ],
   entries: [...entries2026, ...entries2027],
 };
+
+const calendars = {
+  non_business_day: createHolidayCalendar(INDONESIA_HOLIDAYS, 'non_business_day'),
+  business_day: createHolidayCalendar(INDONESIA_HOLIDAYS, 'business_day'),
+};
+/** Covers no year: every weekday is "unknown", so a business-day rule cannot be applied. */
+const unknownCalendar = createHolidayCalendar({ years: [], entries: [] }, 'business_day');
+
+/**
+ * The calendar for a company's cuti bersama choice. Without a choice, only the
+ * "keep" rule can produce due dates; other rules report "calendar_missing".
+ */
+export function indonesiaCalendar(policy: CollectiveLeavePolicy | null): HolidayCalendar {
+  return policy ? calendars[policy] : unknownCalendar;
+}

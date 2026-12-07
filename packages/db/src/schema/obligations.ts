@@ -1,4 +1,15 @@
-import { date, foreignKey, index, integer, text, unique, uuid, check } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { archivedAt, createdAt, id } from './columns';
 import { clause, sourceDocument } from './documents';
@@ -53,6 +64,8 @@ export const obligation = rcms
       riskRating: riskRatingEnum('risk_rating').notNull(),
       evidenceRequired: text('evidence_required'),
       status: obligationStatusEnum('status').notNull().default('draft'),
+      /** Raised when the schedule of an active obligation changes; occurrences belong to one version. */
+      scheduleVersion: integer('schedule_version').notNull().default(1),
       origin: obligationOriginEnum('origin').notNull().default('manual'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
@@ -102,6 +115,59 @@ export const obligation = rcms
       index('obligation_tenant_status_idx').on(t.tenantId, t.status),
       index('obligation_pic_idx').on(t.picUserId),
       tenantIsolation('obligation'),
+    ],
+  )
+  .enableRLS();
+
+// Values mirror @rcms/core OCCURRENCE_STATUSES (a test keeps them in sync).
+export const occurrenceStatusEnum = rcms.enum('occurrence_status', [
+  'open',
+  'in_progress',
+  'submitted',
+  'completed',
+  'not_applicable',
+  'cancelled',
+]);
+
+/** One deadline of an obligation, with its own status (S2.4). */
+export const occurrence = rcms
+  .table(
+    'occurrence',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      obligationId: uuid('obligation_id').notNull(),
+      /** The obligation's schedule version this occurrence was generated from. */
+      scheduleVersion: integer('schedule_version').notNull(),
+      /** Position in the schedule: 0 is the first due date. */
+      seq: integer('seq').notNull(),
+      /** The date the schedule gives, before the business-day rule. */
+      nominalOn: date('nominal_on').notNull(),
+      /** The actual due date; null while the holiday list does not cover its year. */
+      dueOn: date('due_on'),
+      status: occurrenceStatusEnum('status').notNull().default('open'),
+      /** Reason given with the latest status change (required to return or waive). */
+      statusNote: text('status_note'),
+      statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+      statusChangedBy: uuid('status_changed_by').references(() => appUser.id),
+      createdAt: createdAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'occurrence_obligation_same_tenant_fk',
+        columns: [t.tenantId, t.obligationId],
+        foreignColumns: [obligation.tenantId, obligation.id],
+      }),
+      uniqueIndex('occurrence_obligation_version_seq_key').on(
+        t.obligationId,
+        t.scheduleVersion,
+        t.seq,
+      ),
+      index('occurrence_tenant_due_idx').on(t.tenantId, t.dueOn),
+      index('occurrence_obligation_idx').on(t.obligationId),
+      tenantIsolation('occurrence'),
     ],
   )
   .enableRLS();

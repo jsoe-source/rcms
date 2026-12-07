@@ -25,6 +25,12 @@ export const sectorEnum = rcms.enum('sector', [
   'other',
 ]);
 
+// Values mirror @rcms/core COLLECTIVE_LEAVE_POLICIES (a test keeps them in sync).
+export const collectiveLeavePolicyEnum = rcms.enum('collective_leave_policy', [
+  'non_business_day',
+  'business_day',
+]);
+
 export const memberRoleEnum = rcms.enum('member_role', [
   'admin',
   'compliance',
@@ -79,6 +85,11 @@ export const tenant = rcms
       plan: text('plan').notNull().default('prototype'),
       /** Where this tenant's data is hosted (ADR 0001). */
       dataRegion: text('data_region').notNull().default('ap-southeast-1'),
+      /**
+       * Whether cuti bersama counts as a working day for business-day rules.
+       * No default: an admin must choose (ADR 0007).
+       */
+      collectiveLeavePolicy: collectiveLeavePolicyEnum('collective_leave_policy'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references((): AnyPgColumn => appUser.id),
       archivedAt: archivedAt(),
