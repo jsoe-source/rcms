@@ -1,6 +1,13 @@
 /**
- * @rcms/ui: shared components (shadcn/ui based, added from S1.4) and the
- * en/id message catalogs.
+ * @rcms/ui: shared components and the en/id message catalogs.
  */
-export { getMessages, type Locale, type Messages } from './messages';
+export {
+  DEFAULT_LOCALE,
+  isLocale,
+  LOCALE_COOKIE,
+  LOCALES,
+  resolveLocale,
+  type Locale,
+} from './locale';
+export { getMessages, type Messages } from './messages';
 export { PageHeading } from './page-heading';

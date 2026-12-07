@@ -8,13 +8,15 @@
     "start": "tsx src/index.ts",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "provision": "tsx --env-file-if-exists=../../.env.local src/provision.ts"
+    "provision": "tsx --env-file-if-exists=../../.env.local src/provision.ts",
+    "seed": "tsx --env-file-if-exists=../../.env.local src/seed.ts"
   },
   "dependencies": {
     "@rcms/audit": "workspace:*",
     "@rcms/core": "workspace:*",
     "@rcms/db": "workspace:*",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22",

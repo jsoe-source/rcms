@@ -23,7 +23,8 @@ Never paste keys or passwords into chat, issues or commits. Put them only in Ver
 3. Root Directory: `apps/web`. Framework: Next.js (auto-detected; pnpm workspace is detected from the lockfile).
 4. Environment Variables: add every key from `.env.example` with the real values (`CRON_SECRET`: a long random string).
 5. Deploy. Every pull request then gets its own preview URL; `main` is production.
-6. Check `https://<your-app>.vercel.app/api/health` returns `{"ok":true,"database":"reachable"}`.
+6. If you add or change a `NEXT_PUBLIC_*` variable later, redeploy: those values are built into the app.
+7. Check `https://<your-app>.vercel.app/api/health` returns `{"ok":true,"database":"reachable"}`.
 
 The free Hobby plan is for personal, non-commercial use; move to Pro before design-partner users rely on it.
 
@@ -50,6 +51,15 @@ Create the first tenant and admin (run locally with `.env.local`, or ask Claude 
 pnpm db:provision --tenant "PT Contoh Multifinance" --slug contoh --sector multifinance \
   --entity "PT Contoh Multifinance" --admin-email you@example.com --admin-name "Your Name"
 ```
+
+### Demo company (from S1.4)
+
+`pnpm db:seed` creates a fictional demo company, "PT Contoh Multifinance (Demo)". It has six departments and one `example.test` user per role. These addresses can never receive email, so add yourself as its admin to sign in. Re-running it is safe.
+
+- **From GitHub:** Actions > *Seed demo company in rcms-dev* > Run workflow. Optionally enter your sign-in email and name.
+- **Locally:** `pnpm db:seed --admin-email you@example.com --admin-name "Your Name"`.
+
+If you belong to more than one company, use *Switch company* in the top bar.
 
 ## 5. Scheduled jobs (from S3)
 

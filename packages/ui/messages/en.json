@@ -1,5 +1,8 @@
 {
-  "app": { "name": "RCMS", "tagline": "Regulatory Compliance Management System" },
+  "app": {
+    "name": "RCMS",
+    "tagline": "Regulatory Compliance Management System"
+  },
   "login": {
     "title": "Sign in",
     "intro": "Enter your work email and we will send you a sign-in link.",
@@ -11,13 +14,12 @@
     "rateLimited": "Too many requests. Wait a minute and try again."
   },
   "home": {
-    "signedInAs": "Signed in as",
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
     "company": "Company",
     "role": "Your role",
-    "switchCompany": "Switch company",
     "permissions": "What you can do",
-    "scaffold": "Modules arrive in the next tasks (see docs/plan.md).",
-    "signOut": "Sign out"
+    "comingSoon": "Obligations, reminders, licenses, regulatory events and reports arrive in the next build stages."
   },
   "selectTenant": {
     "title": "Choose a company",
@@ -33,5 +35,39 @@
     "pic": "PIC",
     "viewer": "Viewer",
     "auditor": "Auditor"
+  },
+  "shell": {
+    "signOut": "Sign out",
+    "switchCompany": "Switch company",
+    "language": "Language",
+    "mainNav": "Main navigation",
+    "soon": "Soon",
+    "signedInAs": "Signed in as {name}"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "obligations": "Obligations",
+    "documents": "Documents",
+    "licenses": "Licenses & permits",
+    "people": "Licensed people",
+    "events": "Regulatory events",
+    "reports": "Reports",
+    "audit": "Audit trail",
+    "settings": "Settings"
+  },
+  "languages": {
+    "en": "English",
+    "id": "Bahasa Indonesia"
+  },
+  "permissions": {
+    "tenant_manage": "Manage company settings",
+    "members_manage": "Manage members and roles",
+    "obligation_read": "View obligations",
+    "obligation_write": "Create and edit obligations",
+    "obligation_submit": "Submit evidence",
+    "obligation_approve": "Approve or return submissions",
+    "ai_review": "Review AI suggestions",
+    "audit_read": "View the audit trail",
+    "report_export": "Export reports and evidence packs"
   }
 }
