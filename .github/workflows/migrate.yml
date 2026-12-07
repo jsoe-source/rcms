@@ -1,0 +1,48 @@
+name: Migrate rcms-dev
+
+# Applies database migrations to the Supabase rcms-dev project after a merge to main.
+# Needs the repository secret RCMS_DEV_DATABASE_URL_DIRECT (session pooler, port 5432).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/db/migrations/**'
+  workflow_dispatch:
+
+concurrency:
+  group: migrate-rcms-dev
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: rcms-dev
+    steps:
+      - name: Check secret
+        id: secret
+        env:
+          URL: ${{ secrets.RCMS_DEV_DATABASE_URL_DIRECT }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::warning::RCMS_DEV_DATABASE_URL_DIRECT is not set; skipping. See docs/setup-supabase-vercel.md."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.present == 'true'
+      - uses: pnpm/action-setup@v4
+        if: steps.secret.outputs.present == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.secret.outputs.present == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.secret.outputs.present == 'true'
+      - run: pnpm db:migrate
+        if: steps.secret.outputs.present == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.RCMS_DEV_DATABASE_URL_DIRECT }}
+          DATABASE_URL_DIRECT: ${{ secrets.RCMS_DEV_DATABASE_URL_DIRECT }}
