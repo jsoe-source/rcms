@@ -61,6 +61,17 @@ pnpm db:provision --tenant "PT Contoh Multifinance" --slug contoh --sector multi
 
 If you belong to more than one company, use *Switch company* in the top bar.
 
+## 4b. Document storage (from S2.1)
+
+1. **Bucket.** Create a private bucket named `source-documents`, with a 50 MB file size limit. It already exists in rcms-dev. For a new project, use Storage > New bucket and leave "Public bucket" off. Or run this in the SQL editor:
+
+   ```sql
+   insert into storage.buckets (id, name, public, file_size_limit)
+   values ('source-documents', 'source-documents', false, 52428800);
+   ```
+
+2. **Vercel.** Make sure `SUPABASE_SECRET_KEY` is set for Production and Preview. It is the secret key from Project Settings > API Keys, and it never goes in chat or code. Redeploy after adding it.
+
 ## 5. Scheduled jobs (from S3)
 
 Supabase > Integrations > Cron: a job every 5 minutes that sends `POST https://<your-app>.vercel.app/api/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`. Not needed until reminders exist.

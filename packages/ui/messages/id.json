@@ -69,5 +69,73 @@
     "ai_review": "Meninjau saran AI",
     "audit_read": "Melihat jejak audit",
     "report_export": "Mengekspor laporan dan paket bukti"
+  },
+  "documents": {
+    "title": "Dokumen",
+    "intro": "Peraturan, kontrak, izin, dan surat yang menjadi sumber kewajiban.",
+    "upload": "Unggah dokumen",
+    "empty": "Belum ada dokumen.",
+    "columns": {
+      "title": "Judul",
+      "kind": "Jenis",
+      "reference": "Nomor",
+      "issuer": "Diterbitkan oleh",
+      "uploaded": "Diunggah",
+      "size": "Ukuran"
+    },
+    "kinds": {
+      "regulation": "Peraturan",
+      "contract": "Kontrak",
+      "license": "Izin",
+      "regulator_letter": "Surat regulator",
+      "internal_policy": "Kebijakan internal",
+      "other": "Lainnya"
+    },
+    "form": {
+      "heading": "Unggah dokumen",
+      "file": "Berkas",
+      "fileHint": "PDF, Word, Excel, gambar, atau teks, maksimal 50 MB.",
+      "title": "Judul",
+      "kind": "Jenis",
+      "reference": "Nomor atau referensi dokumen",
+      "referenceHint": "Sesuai yang tertulis pada dokumen.",
+      "issuer": "Diterbitkan oleh",
+      "issuedOn": "Tanggal terbit",
+      "effectiveOn": "Tanggal berlaku",
+      "legalEntity": "Berlaku untuk",
+      "anyEntity": "Seluruh perusahaan",
+      "submit": "Unggah",
+      "uploading": "Mengunggah…",
+      "checking": "Memeriksa dan membuat sidik jari berkas…",
+      "cancel": "Batal"
+    },
+    "problems": {
+      "type": "Jenis berkas ini tidak didukung.",
+      "extension": "Nama berkas tidak sesuai dengan jenisnya.",
+      "size": "Ukuran berkas lebih dari 50 MB.",
+      "content": "Isi berkas tidak sesuai dengan jenisnya, sehingga tidak disimpan.",
+      "missing": "Unggahan tidak diterima. Coba lagi.",
+      "failed": "Unggahan gagal. Coba lagi."
+    },
+    "detail": {
+      "back": "Semua dokumen",
+      "download": "Unduh",
+      "fingerprint": "Sidik jari (SHA-256)",
+      "fingerprintHint": "Unik untuk berkas ini. Perubahan sekecil apa pun menghasilkan sidik jari yang berbeda.",
+      "uploaded": "Diunggah",
+      "fileName": "Berkas",
+      "duplicate": "Berkas ini sudah ada di pustaka Anda, jadi dokumen yang ada ditampilkan.",
+      "archived": "Dokumen ini telah diarsipkan.",
+      "archive": "Arsipkan dokumen",
+      "archiveHint": "Dokumen yang diarsipkan hilang dari daftar tetapi tetap ada di jejak audit.",
+      "clauses": "Klausul",
+      "noClauses": "Belum ada klausul.",
+      "addClause": "Tambah klausul",
+      "clauseReference": "Referensi",
+      "clauseReferenceHint": "Misalnya Pasal 5 ayat (2) atau Article 5(2).",
+      "clauseHeading": "Judul (opsional)",
+      "clauseText": "Teks",
+      "saveClause": "Tambah klausul"
+    }
   }
 }

@@ -1,0 +1,310 @@
+/**
+ * Source documents (M1, S2.1): upload with fingerprint, clauses, archive.
+ * Callers check permissions first (requirePermission); everything here runs
+ * inside withTenant() and audits its writes in the same transaction.
+ */
+import { recordAudit } from '@rcms/audit';
+import { type Db, schema, withTenant } from '@rcms/db';
+import {
+  contentMatchesType,
+  extensionMatchesType,
+  isSourceMimeType,
+  MAX_SOURCE_FILE_BYTES,
+  sha256Hex,
+} from '@rcms/docs-pipeline';
+import { and, asc, desc, eq, isNull, max } from 'drizzle-orm';
+import { uuidv7 } from 'uuidv7';
+import { z } from 'zod';
+import type { ObjectStorage } from './storage';
+
+const { clause, legalEntity, sourceDocument } = schema;
+
+export interface Actor {
+  tenantId: string;
+  userId: string;
+}
+
+export type DocumentKind = (typeof schema.sourceDocumentKindEnum.enumValues)[number];
+export const DOCUMENT_KINDS = schema.sourceDocumentKindEnum.enumValues;
+
+/** Problems shown to the user; the UI maps each code to a translated message. */
+export type UploadProblem = 'type' | 'size' | 'extension' | 'content' | 'missing';
+
+export class UploadError extends Error {
+  constructor(readonly problem: UploadProblem) {
+    super(`Upload rejected: ${problem}`);
+    this.name = 'UploadError';
+  }
+}
+
+const keyPrefix = (tenantId: string) => `tenants/${tenantId}/documents/`;
+
+export const prepareUploadInput = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  size: z.number().int().positive(),
+  mimeType: z.string(),
+});
+
+/** Step 1: checks the file's claimed type and size and returns a one-time upload URL. */
+export async function prepareUpload(
+  storage: ObjectStorage,
+  actor: Actor,
+  input: z.input<typeof prepareUploadInput>,
+) {
+  const file = prepareUploadInput.parse(input);
+  if (!isSourceMimeType(file.mimeType)) throw new UploadError('type');
+  if (!extensionMatchesType(file.fileName, file.mimeType)) throw new UploadError('extension');
+  if (file.size > MAX_SOURCE_FILE_BYTES) throw new UploadError('size');
+  const key = `${keyPrefix(actor.tenantId)}${uuidv7()}`;
+  return storage.createUploadUrl(key);
+}
+
+const optionalText = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => v || null);
+const optionalDate = z
+  .union([z.iso.date(), z.literal('')])
+  .optional()
+  .transform((v) => v || null);
+
+export const completeUploadInput = z.object({
+  key: z.string().min(1),
+  fileName: z.string().trim().min(1).max(255),
+  mimeType: z.string(),
+  kind: z.enum(DOCUMENT_KINDS),
+  title: z.string().trim().min(1).max(300),
+  reference: optionalText,
+  issuer: optionalText,
+  issuedOn: optionalDate,
+  effectiveOn: optionalDate,
+  legalEntityId: z
+    .union([z.uuid(), z.literal('')])
+    .optional()
+    .transform((v) => v || null),
+});
+
+export type CompleteUploadResult = { status: 'created' | 'duplicate'; id: string };
+
+/**
+ * Step 2, after the browser uploaded the file: reads it back, checks its real
+ * type and size, fingerprints it and records it. If the same file is already
+ * in this company's library, the new copy is discarded and the existing
+ * document is returned instead.
+ */
+export async function completeUpload(
+  db: Db,
+  storage: ObjectStorage,
+  actor: Actor,
+  input: z.input<typeof completeUploadInput>,
+): Promise<CompleteUploadResult> {
+  const doc = completeUploadInput.parse(input);
+  // Only keys issued for this tenant; the key is the only trusted link to the file.
+  const prefix = keyPrefix(actor.tenantId);
+  if (!doc.key.startsWith(prefix) || doc.key.slice(prefix.length).includes('/')) {
+    throw new UploadError('missing');
+  }
+  if (!isSourceMimeType(doc.mimeType)) throw new UploadError('type');
+  if (!extensionMatchesType(doc.fileName, doc.mimeType)) throw new UploadError('extension');
+  // A key that already belongs to a document (active or archived) is never read or discarded again.
+  const [taken] = await withTenant(db, actor.tenantId, (tx) =>
+    tx
+      .select({ id: sourceDocument.id })
+      .from(sourceDocument)
+      .where(eq(sourceDocument.storageKey, doc.key))
+      .limit(1),
+  );
+  if (taken) throw new UploadError('missing');
+
+  const bytes = await storage.read(doc.key);
+  if (!bytes) throw new UploadError('missing');
+  const reject = async (problem: UploadProblem) => {
+    await storage.discard(doc.key);
+    throw new UploadError(problem);
+  };
+  if (bytes.byteLength > MAX_SOURCE_FILE_BYTES) return reject('size');
+  if (!contentMatchesType(bytes, doc.mimeType)) return reject('content');
+  const sha256 = sha256Hex(bytes);
+
+  const result = await withTenant(db, actor.tenantId, async (tx) => {
+    const [existing] = await tx
+      .select({ id: sourceDocument.id, storageKey: sourceDocument.storageKey })
+      .from(sourceDocument)
+      .where(and(eq(sourceDocument.sha256, sha256), isNull(sourceDocument.archivedAt)))
+      .limit(1);
+    if (existing) {
+      return {
+        status: 'duplicate' as const,
+        id: existing.id,
+        keep: existing.storageKey === doc.key,
+      };
+    }
+
+    const [row] = await tx
+      .insert(sourceDocument)
+      .values({
+        tenantId: actor.tenantId,
+        legalEntityId: doc.legalEntityId,
+        kind: doc.kind,
+        title: doc.title,
+        reference: doc.reference,
+        issuer: doc.issuer,
+        issuedOn: doc.issuedOn,
+        effectiveOn: doc.effectiveOn,
+        storageKey: doc.key,
+        fileName: doc.fileName,
+        mimeType: doc.mimeType,
+        sizeBytes: bytes.byteLength,
+        sha256,
+        createdBy: actor.userId,
+      })
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'source_document.uploaded',
+      entityType: 'source_document',
+      entityId: row!.id,
+      after: {
+        kind: row!.kind,
+        title: row!.title,
+        reference: row!.reference,
+        fileName: row!.fileName,
+        sizeBytes: row!.sizeBytes,
+        sha256,
+      },
+    });
+    return { status: 'created' as const, id: row!.id, keep: true };
+  });
+  // The new copy of a file already in the library is not needed. (Never discard a
+  // key that a document points to, e.g. when the same upload is completed twice.)
+  if (!result.keep) await storage.discard(doc.key);
+  return { status: result.status, id: result.id };
+}
+
+export async function listDocuments(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, (tx) =>
+    tx
+      .select()
+      .from(sourceDocument)
+      .where(isNull(sourceDocument.archivedAt))
+      .orderBy(desc(sourceDocument.createdAt)),
+  );
+}
+
+export async function getDocument(db: Db, tenantId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  return withTenant(db, tenantId, async (tx) => {
+    const [doc] = await tx.select().from(sourceDocument).where(eq(sourceDocument.id, id));
+    if (!doc) return null;
+    const clauses = await tx
+      .select()
+      .from(clause)
+      .where(and(eq(clause.documentId, id), isNull(clause.archivedAt)))
+      .orderBy(asc(clause.position));
+    const [entity] = doc.legalEntityId
+      ? await tx
+          .select({ name: legalEntity.name })
+          .from(legalEntity)
+          .where(eq(legalEntity.id, doc.legalEntityId))
+      : [];
+    return { ...doc, legalEntityName: entity?.name ?? null, clauses };
+  });
+}
+
+export async function listLegalEntities(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, (tx) =>
+    tx
+      .select({ id: legalEntity.id, name: legalEntity.name })
+      .from(legalEntity)
+      .where(isNull(legalEntity.archivedAt))
+      .orderBy(asc(legalEntity.name)),
+  );
+}
+
+export const addClauseInput = z.object({
+  documentId: z.uuid(),
+  reference: z.string().trim().min(1).max(100),
+  heading: optionalText,
+  text: z.string().trim().min(1).max(20_000),
+});
+
+/** Adds a clause at the end of the document. Returns null if the document is not found or archived. */
+export async function addClause(db: Db, actor: Actor, input: z.input<typeof addClauseInput>) {
+  const c = addClauseInput.parse(input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const [doc] = await tx
+      .select({ id: sourceDocument.id })
+      .from(sourceDocument)
+      .where(and(eq(sourceDocument.id, c.documentId), isNull(sourceDocument.archivedAt)))
+      .for('update');
+    if (!doc) return null;
+    const [last] = await tx
+      .select({ position: max(clause.position) })
+      .from(clause)
+      .where(eq(clause.documentId, c.documentId));
+    const [row] = await tx
+      .insert(clause)
+      .values({
+        tenantId: actor.tenantId,
+        documentId: c.documentId,
+        reference: c.reference,
+        heading: c.heading,
+        text: c.text,
+        position: (last?.position ?? 0) + 1,
+        createdBy: actor.userId,
+      })
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'clause.created',
+      entityType: 'clause',
+      entityId: row!.id,
+      after: {
+        documentId: row!.documentId,
+        reference: row!.reference,
+        heading: row!.heading,
+        position: row!.position,
+      },
+    });
+    return row!;
+  });
+}
+
+/** Archives (never deletes) a document; the file and its clauses stay for the audit trail. */
+export async function archiveDocument(db: Db, actor: Actor, documentId: string) {
+  if (!z.uuid().safeParse(documentId).success) return false;
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const [row] = await tx
+      .update(sourceDocument)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(sourceDocument.id, documentId), isNull(sourceDocument.archivedAt)))
+      .returning({ id: sourceDocument.id, title: sourceDocument.title });
+    if (!row) return false;
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'source_document.archived',
+      entityType: 'source_document',
+      entityId: row.id,
+      before: { archived: false },
+      after: { archived: true },
+    });
+    return true;
+  });
+}
+
+/** A short-lived download link, only for a document in this tenant. */
+export async function documentDownloadUrl(
+  db: Db,
+  storage: ObjectStorage,
+  tenantId: string,
+  documentId: string,
+) {
+  const doc = await getDocument(db, tenantId, documentId);
+  if (!doc) return null;
+  return storage.createDownloadUrl(doc.storageKey, doc.fileName, 60);
+}
