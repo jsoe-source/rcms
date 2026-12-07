@@ -1,10 +1,10 @@
 'use server';
 
-import { isProvisionedEmail } from '@rcms/db';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/lib/db';
+import { isProvisionedEmail } from '@/lib/identity';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 const emailSchema = z.email().max(254);

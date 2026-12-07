@@ -7,10 +7,14 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "build": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "provision": "tsx --env-file-if-exists=../../.env.local src/provision.ts"
   },
   "dependencies": {
-    "@rcms/core": "workspace:*"
+    "@rcms/audit": "workspace:*",
+    "@rcms/core": "workspace:*",
+    "@rcms/db": "workspace:*",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "@types/node": "^22",

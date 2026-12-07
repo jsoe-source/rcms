@@ -1,6 +1,13 @@
+/**
+ * Identity lookup for sign-in: maps a Supabase Auth user to the RCMS user and
+ * their memberships. Lives above @rcms/db and @rcms/audit because linking an
+ * account is a write that must be audited in the same transaction.
+ */
+import { recordAudit } from '@rcms/audit';
+import { type Db, schema, withSystem } from '@rcms/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { appUser, membership, tenant } from './schema';
-import { type Db, withSystem } from './tenant';
+
+const { appUser, membership, tenant } = schema;
 
 export type MemberRole = (typeof membership.$inferSelect)['role'];
 
@@ -39,6 +46,7 @@ export async function resolveIdentity(
   auth: { authUserId: string; email: string | null | undefined },
 ): Promise<Identity | null> {
   return withSystem(db, async (tx) => {
+    let linked = false;
     let [user] = await tx
       .select({ id: appUser.id, email: appUser.email, fullName: appUser.fullName })
       .from(appUser)
@@ -58,7 +66,7 @@ export async function resolveIdentity(
           ),
         )
         .returning({ id: appUser.id, email: appUser.email, fullName: appUser.fullName });
-      // TODO(S1.3): write an audit_event for the account link.
+      linked = Boolean(user);
     }
     if (!user) return null;
 
@@ -74,6 +82,21 @@ export async function resolveIdentity(
         ),
       )
       .orderBy(tenant.name);
+
+    if (linked) {
+      // app_user is shared across tenants, so the link is recorded in each tenant's trail.
+      for (const m of memberships) {
+        await recordAudit(tx, {
+          tenantId: m.tenantId,
+          actorUserId: user.id,
+          action: 'app_user.auth_linked',
+          entityType: 'app_user',
+          entityId: user.id,
+          before: { authUserId: null },
+          after: { authUserId: auth.authUserId },
+        });
+      }
+    }
 
     return { user, memberships };
   });
