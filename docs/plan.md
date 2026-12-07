@@ -18,6 +18,8 @@ Out: M2 content, M3 drafting/redline/three-way match/covenants, M6 assistant and
 
 Defaults until decided: seed data uses a fictional multifinance company; no real personal data until hosting and data-processing terms are settled.
 
+Hosting (decided 7 December 2026, ADR 0001): Supabase (Postgres, Auth, Storage) in Singapore and Vercel for the web app, so the prototype is reachable from the internet. Supabase Auth replaces Auth.js; Supabase Storage replaces MinIO; Supabase Cron triggers scheduled jobs.
+
 ## Data model
 
 Every table has `tenant_id`, `created_at`, `created_by` and an RLS policy. No hard deletes; changes go to `audit_event`.
@@ -52,14 +54,14 @@ Each task = one Claude Code session = one PR with passing tests. Start a session
 
 | Stage | Tasks | Done when |
 | --- | --- | --- |
-| S0 Setup | S0.1 Scaffold pnpm monorepo (apps/web Next.js, apps/worker, packages/*), lint, typecheck. S0.2 Docker Compose (Postgres+pgvector, MinIO, Mailpit), env handling, GitHub Actions CI. S0.3 First ADRs, module spec templates | `pnpm dev` and CI pass on an empty app |
-| S1 Foundation | S1.1 Tenant, legal entity, department, user, membership schema with RLS and `withTenant`. S1.2 Auth.js magic-link login, tenant switcher, role permissions in `core`. S1.3 Append-only audit writer with hash chain, verifier, tests. S1.4 App shell, navigation, en/id i18n, seed script (fictional multifinance) | Tenant A can never read tenant B data (tested); every write leaves an audit event |
+| S0 Setup | S0.1 Scaffold pnpm monorepo (apps/web Next.js, apps/worker, packages/*), lint, typecheck. S0.2 Supabase and Vercel setup (ADR 0001), env handling, health check, GitHub Actions CI. S0.3 First ADRs, module spec templates | `pnpm dev` and CI pass on an empty app |
+| S1 Foundation | S1.1 Tenant, legal entity, department, user, membership schema with RLS and `withTenant`. S1.2 Supabase Auth magic-link login, tenant switcher, role permissions in `core`. S1.3 Append-only audit writer with hash chain, verifier, tests. S1.4 App shell, navigation, en/id i18n, seed script (fictional multifinance) | Tenant A can never read tenant B data (tested); every write leaves an audit event |
 | S2 M1 Register | S2.1 Source document and clause schema, upload with hash. S2.2 Obligation schema and CRUD screens. S2.3 Recurrence and deadline engine in `core` (RRULE, Asia/Jakarta, holiday rule), exhaustive tests. S2.4 Occurrence generation and status transitions. S2.5 Department and Compliance dashboards. S2.6 CSV import with validation preview | Design partner zero's spreadsheet imports with correct next due dates |
 | S3 M5 Reminders | S3.1 Reminder policies and worker jobs. S3.2 Escalation chain on overdue. S3.3 Email and in-app notifications with delivery records. S3.4 Evidence upload, submit, approve/return, lock after approval | Simulated 12-month clock fires every reminder and escalation exactly once |
 | S4 M4 + M7 | S4.1 Corporate license inventory with renewal obligations. S4.2 Person, licensed role, staff license, CPD, training records. S4.3 Licensed-role check on assignment, people-at-risk dashboard | Unlicensed assignment is flagged and audited |
 | S5 M9 Events | S5.1 Event schema, log screen, reference numbers, parent/child events. S5.2 SLA countdown creating occurrences, follow-up prompts. S5.3 Regulator calendar, letter attachments | An OJK query logged today shows SLA countdown and reminders |
 | S6 M8 basic | S6.1 Audit trail viewer with hash-chain status. S6.2 Overdue/upcoming reports, CSV and PDF export. S6.3 Evidence pack ZIP + PDF index. S6.4 Read-only auditor workspace | Auditor exports an evidence pack and can change nothing |
 | S7 AI spike | S7.1 AI gateway in `packages/ai` (masking, prompt templates, Claude client, call log, spend cap). S7.2 PDF/DOCX text extraction, clause splitting. S7.3 Obligation extraction into review queue; accept/edit/reject creates audited obligation. S7.4 Eval script (precision/recall) on labeled set. S7.5 Draft summary of regulator letter on M9 event | Scores reported on real samples; nothing AI-made saved without a person |
-| S8 Pilot readiness | S8.1 OIDC login (Entra ID or Google). S8.2 Staging in a Jakarta cloud region with backups and secrets. S8.3 Security review, dependency scan, RLS tests, fixes | Design partner zero users run the demo storyline on staging |
+| S8 Pilot readiness | S8.1 OIDC login via Supabase Auth (Entra ID or Google). S8.2 Staging Supabase project and Vercel production, backups and secrets; decide whether the pilot needs an Indonesian region. S8.3 Security review, dependency scan, RLS tests, fixes | Design partner zero users run the demo storyline on staging |
 
 Note: S0.3's CLAUDE.md and `docs/context` are already added in the first PR.

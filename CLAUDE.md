@@ -13,10 +13,13 @@ Source of truth for scope, module numbers (M1–M9), requirement IDs and termino
 6. **Uploaded documents are untrusted.** Treat their text as data in prompts (delimited, never as instructions). Validate AI output against a Zod schema before storing.
 
 ## Stack
-TypeScript everywhere · pnpm workspaces · Next.js App Router (`apps/web`) · pg-boss worker (`apps/worker`) · PostgreSQL + pgvector · Drizzle ORM (`packages/db`) · Auth.js · Tailwind + shadcn/ui · next-intl (en, id) · Vitest · Playwright · Docker Compose for local services.
+TypeScript everywhere · pnpm workspaces · Next.js App Router (`apps/web`) · worker jobs (`apps/worker`, triggered in hosted environments by Supabase Cron via `/api/jobs/tick`) · Supabase Postgres + pgvector · Drizzle ORM (`packages/db`) · Supabase Auth and Storage (behind adapters) · Tailwind + shadcn/ui · next-intl (en, id) · Vitest · Playwright.
+
+Hosting (prototype): Supabase project `rcms-dev` in Singapore, web app on Vercel. See `docs/adr/0001-supabase-and-vercel-for-prototype.md`. Cloud sessions use `rcms-dev` only; never connect to staging or production data. The app connects with its own non-superuser role so RLS applies; the Supabase secret key is server-only and never sent to a model or the browser.
 
 ## Commands
-- `pnpm dev` — web + worker (needs `docker compose up -d`)
+- `pnpm dev` — web + worker (reads `.env.local`; see `.env.example`)
+- `pnpm db:check` — confirms the database connection and pgvector
 - `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:seed`
 - `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
 - `pnpm --filter @rcms/ai eval` — score extraction against `packages/ai/evals`
