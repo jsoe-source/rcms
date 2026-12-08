@@ -23,6 +23,10 @@ import {
 export type FormProblem = ObligationProblem | 'invalid' | 'conflict';
 export interface FormState {
   problems: FormProblem[];
+  /** What the user submitted, so the form can show it again after an error. */
+  values?: Record<string, string>;
+  /** Increases with each rejected submit, so the form re-renders with `values`. */
+  attempt?: number;
 }
 
 const FIELDS = [
@@ -55,7 +59,16 @@ function toProblems(error: unknown): FormProblem[] {
   throw error;
 }
 
-export async function createObligationAction(_: FormState, formData: FormData): Promise<FormState> {
+const rejected = (prev: FormState, formData: FormData, error: unknown): FormState => ({
+  problems: toProblems(error),
+  values: Object.fromEntries(FIELDS.map((f) => [f, String(formData.get(f) ?? '')])),
+  attempt: (prev.attempt ?? 0) + 1,
+});
+
+export async function createObligationAction(
+  prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const session = await requirePermission('obligation.write');
   let id: string;
   try {
@@ -67,13 +80,16 @@ export async function createObligationAction(_: FormState, formData: FormData): 
       )
     ).id;
   } catch (error) {
-    return { problems: toProblems(error) };
+    return rejected(prev, formData, error);
   }
   revalidatePath('/obligations');
   redirect(`/obligations/${id}`);
 }
 
-export async function updateObligationAction(_: FormState, formData: FormData): Promise<FormState> {
+export async function updateObligationAction(
+  prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const session = await requirePermission('obligation.write');
   const id = String(formData.get('id') ?? '');
   try {
@@ -84,7 +100,7 @@ export async function updateObligationAction(_: FormState, formData: FormData): 
       fromForm(formData),
     );
   } catch (error) {
-    return { problems: toProblems(error) };
+    return rejected(prev, formData, error);
   }
   revalidatePath('/obligations');
   redirect(`/obligations/${id}`);

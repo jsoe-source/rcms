@@ -135,7 +135,11 @@
       "clauseReferenceHint": "For example Article 5(2) or Pasal 5 ayat (2).",
       "clauseHeading": "Heading (optional)",
       "clauseText": "Text",
-      "saveClause": "Add clause"
+      "saveClause": "Add clause",
+      "searchClauses": "Search clauses by reference, heading or text",
+      "search": "Search",
+      "clearSearch": "Clear",
+      "searchResults": "{shown} of {total} clauses match."
     },
     "clauseActions": {
       "createObligation": "Create obligation",

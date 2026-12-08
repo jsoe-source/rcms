@@ -428,7 +428,12 @@ export async function obligationFormOptions(db: Db, tenantId: string) {
         .where(isNull(sourceDocument.archivedAt))
         .orderBy(asc(sourceDocument.title)),
       tx
-        .select({ id: clause.id, documentId: clause.documentId, reference: clause.reference })
+        .select({
+          id: clause.id,
+          documentId: clause.documentId,
+          reference: clause.reference,
+          heading: clause.heading,
+        })
         .from(clause)
         .innerJoin(sourceDocument, eq(sourceDocument.id, clause.documentId))
         .where(and(isNull(clause.archivedAt), isNull(sourceDocument.archivedAt)))
