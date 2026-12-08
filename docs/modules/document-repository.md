@@ -13,7 +13,7 @@ The repository must support both without forcing either shape on the other.
 
 ## Requirement R8.1: document versions and links
 
-**R8.1.1 Standalone is the default.** Every uploaded document is standalone unless a person links it. A standalone document needs no family, no version number and no related documents. Nothing in the upload or edit flow asks for linkage unless the person chooses it. Deeds, regulations and letters normally stay standalone.
+**R8.1.1 Standalone is the default.** Every uploaded document is standalone unless a person links it. A standalone document needs no family, no version number and no related documents. Nothing in the upload or edit flow asks for linkage unless the person chooses it. Deeds, regulations and letters normally stay standalone. The first version of a document that will be renewed later is also uploaded this way; its version history starts when the next version is uploaded or linked. The upload form calls this option *New document* so it does not suggest the document can never have versions.
 
 **R8.1.2 Version history (document family).** A person can say that a document is a new version of another document (a renewal, a replacement or a restated agreement).
 
@@ -70,7 +70,7 @@ A standalone document is treated as a family of one: it is current, upcoming or 
 
 ## Screens
 
-- **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *Standalone document* (default) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
+- **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *New document* (default; includes the first version of a document that will be renewed) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
 - **Document page.**
   - A status badge (current, upcoming, superseded, expired) next to the title when it tells the reader something, and the expiry date in the details.
   - *Version history*: for a versioned document, the family title (renamable) and every version with number, effective and expiry dates and status, the open one highlighted; on the latest version, "Upload new version" and "Remove from version history". For a standalone document, a one-line note that it is standalone, with "Upload new version" and "Link to an earlier version" for documents that turn out to be renewals.
