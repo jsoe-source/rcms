@@ -13,7 +13,7 @@ export interface ObligationFormOptions {
   departments: Option[];
   members: Option[];
   documents: { id: string; title: string }[];
-  clauses: { id: string; documentId: string; reference: string }[];
+  clauses: { id: string; documentId: string; reference: string; heading: string | null }[];
 }
 
 export type ObligationFormValues = Partial<
@@ -39,7 +39,11 @@ export type ObligationFormValues = Partial<
 const input = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 const label = 'text-sm font-medium';
 
-/** Create and edit form. The clause list follows the chosen source document. */
+/**
+ * Create and edit form. The clause list follows the chosen source document.
+ * After a rejected submit the fields show what the user entered, not the
+ * original values (React resets a form after its action runs).
+ */
 export function ObligationForm({
   action,
   options,
@@ -55,10 +59,6 @@ export function ObligationForm({
 }) {
   const t = useTranslations('obligations');
   const [state, formAction, pending] = useActionState(action, { problems: [] });
-  const [documentId, setDocumentId] = useState(values.sourceDocumentId ?? '');
-  const clauses = options.clauses.filter((c) => c.documentId === documentId);
-  const v = (k: keyof ObligationFormValues) => values[k] ?? '';
-
   return (
     <form
       action={formAction}
@@ -71,6 +71,47 @@ export function ObligationForm({
           ))}
         </ul>
       ) : null}
+      <Fields
+        key={state.attempt ?? 0}
+        options={options}
+        values={state.values ? { ...state.values, id: values.id } : values}
+        isNew={!values.id}
+      />
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {submitLabel}
+        </button>
+        <Link href={cancelHref} className="text-sm text-slate-600 underline">
+          {t('form.cancel')}
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+const clauseLabel = (c: { reference: string; heading: string | null }) =>
+  c.heading ? `${c.reference} — ${c.heading}` : c.reference;
+
+function Fields({
+  options,
+  values,
+  isNew,
+}: {
+  options: ObligationFormOptions;
+  values: ObligationFormValues;
+  isNew: boolean;
+}) {
+  const t = useTranslations('obligations');
+  const [documentId, setDocumentId] = useState(values.sourceDocumentId ?? '');
+  const clauses = options.clauses.filter((c) => c.documentId === documentId);
+  const v = (k: keyof ObligationFormValues) => values[k] ?? '';
+
+  return (
+    <>
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
 
       <label className="block">
@@ -133,7 +174,7 @@ export function ObligationForm({
             <option value="">{t('form.noClause')}</option>
             {clauses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.reference}
+                {clauseLabel(c)}
               </option>
             ))}
           </select>
@@ -238,19 +279,7 @@ export function ObligationForm({
         <span className="mt-1 block text-xs text-slate-500">{t('form.evidenceHint')}</span>
       </label>
 
-      {!values.id ? <p className="text-xs text-slate-500">{t('form.draftHint')}</p> : null}
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        >
-          {submitLabel}
-        </button>
-        <Link href={cancelHref} className="text-sm text-slate-600 underline">
-          {t('form.cancel')}
-        </Link>
-      </div>
-    </form>
+      {isNew ? <p className="text-xs text-slate-500">{t('form.draftHint')}</p> : null}
+    </>
   );
 }
