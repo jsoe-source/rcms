@@ -16,6 +16,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'dashboard', href: '/', permission: 'obligation.read' },
   { key: 'obligations', href: '/obligations', permission: 'obligation.read', module: 'M1' },
+  { key: 'deadlines', href: '/deadlines', permission: 'obligation.read', module: 'M1' },
   { key: 'documents', href: '/documents', permission: 'obligation.read', module: 'M1' },
   { key: 'licenses', href: null, permission: 'obligation.read', module: 'M4' },
   { key: 'people', href: null, permission: 'obligation.read', module: 'M7' },

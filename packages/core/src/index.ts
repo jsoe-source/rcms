@@ -51,3 +51,19 @@ export {
   type OccurrenceStatus,
   type PlannedOccurrence,
 } from './occurrence';
+export {
+  addToCounts,
+  DEADLINE_BUCKETS,
+  DEADLINE_VIEWS,
+  deadlineBucket,
+  DUE_MONTH_DAYS,
+  DUE_SOON_DAYS,
+  emptyCounts,
+  inDeadlineView,
+  isDeadlineView,
+  summarizeDeadlines,
+  type DeadlineBucket,
+  type DeadlineCounts,
+  type DeadlineView,
+  type GroupCounts,
+} from './dashboard';

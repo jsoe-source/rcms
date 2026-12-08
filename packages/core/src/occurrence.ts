@@ -94,12 +94,20 @@ export function actionsFor(status: OccurrenceStatus): OccurrenceAction[] {
   return OCCURRENCE_ACTION_NAMES.filter((a) => canApplyAction(a, status));
 }
 
-/** Overdue once the due date is before today (Asia/Jakarta) and work is still outstanding. */
+/**
+ * Overdue once the due date is before today (Asia/Jakarta) and the PIC has not
+ * submitted yet. A submitted deadline waits on the reviewer, not the PIC, so it
+ * counts as awaiting approval instead (ADR 0010).
+ */
 export function isOccurrenceOverdue(
   o: { status: OccurrenceStatus; dueOn: CivilDate | null },
   today: CivilDate,
 ): boolean {
-  return o.dueOn !== null && isOutstanding(o.status) && compareCivilDates(o.dueOn, today) < 0;
+  return (
+    o.dueOn !== null &&
+    (o.status === 'open' || o.status === 'in_progress') &&
+    compareCivilDates(o.dueOn, today) < 0
+  );
 }
 
 /** How far ahead occurrences are created. */
