@@ -3,6 +3,7 @@ import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
+import { searchKey } from '@/lib/search-key';
 import { getDb } from '@/lib/db';
 import { listObligations, obligationFormOptions } from '@/lib/obligations/service';
 import { RiskBadge, StatusBadge } from './badges';
@@ -62,7 +63,7 @@ export default async function ObligationsPage({
         ) : null}
       </div>
 
-      <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
+      <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <input
           name="q"
           defaultValue={params.q ?? ''}

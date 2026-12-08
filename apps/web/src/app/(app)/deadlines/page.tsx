@@ -3,6 +3,7 @@ import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
+import { searchKey } from '@/lib/search-key';
 import {
   DEADLINE_LIST_LIMIT,
   listDeadlines,
@@ -43,7 +44,7 @@ export default async function DeadlinesPage({
       <PageHeading>{t('title')}</PageHeading>
       <p className="mt-2 text-slate-600">{t('intro')}</p>
 
-      <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
+      <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <label className="flex flex-col gap-1 text-xs text-slate-500">
           {t('filters.view')}
           <select name="view" defaultValue={filters.view ?? ''} className={field}>
