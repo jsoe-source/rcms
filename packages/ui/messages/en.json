@@ -313,5 +313,84 @@
     "saved": "Saved. {count, plural, =0 {No deadlines changed.} one {# deadline was moved.} other {# deadlines were moved.}}",
     "source": "Holiday list covers {years}, from the SKB 3 Menteri decrees.",
     "invalid": "Choose one of the options."
+  },
+  "company": {
+    "tabs": {
+      "general": "General",
+      "entities": "Legal entities",
+      "departments": "Departments",
+      "members": "Members",
+      "roles": "Roles"
+    },
+    "save": "Save",
+    "add": "Add",
+    "archive": "Archive",
+    "archived": "Archived",
+    "profile": {
+      "title": "Company",
+      "name": "Company name",
+      "region": "Data hosted in: {region}"
+    },
+    "sectors": {
+      "multifinance": "Multifinance",
+      "insurance": "Insurance",
+      "securities": "Securities",
+      "bank": "Bank",
+      "listed_company": "Listed company",
+      "other": "Other"
+    },
+    "entities": {
+      "title": "Legal entities",
+      "intro": "The licensed companies (PT) in your group. Every obligation and department belongs to one.",
+      "add": "Add a legal entity",
+      "name": "Name, e.g. PT …",
+      "sector": "Sector",
+      "regulators": "Regulators",
+      "regulatorsHint": "Regulators, comma-separated"
+    },
+    "departments": {
+      "title": "Departments",
+      "intro": "Teams that own obligations, such as Compliance, Finance or Legal.",
+      "add": "Add a department",
+      "name": "Department name",
+      "entity": "Legal entity",
+      "members": "Members",
+      "empty": "No departments yet."
+    },
+    "members": {
+      "title": "Members",
+      "intro": "People who can sign in to this company, with their role and department.",
+      "invite": "Add a member",
+      "inviteButton": "Add member",
+      "inviteHint": "No email is sent. Ask them to open the app and sign in with this email address; they will get a sign-in link.",
+      "name": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "department": "Department",
+      "noDepartment": "No department",
+      "you": "you",
+      "signedIn": "Has signed in",
+      "notSignedIn": "Not signed in yet",
+      "remove": "Remove access"
+    },
+    "roles": {
+      "title": "Roles",
+      "intro": "What each role can do. Roles are fixed in this version; change a person's role on the Members tab.",
+      "permission": "Permission",
+      "yes": "Allowed",
+      "no": "Not allowed"
+    },
+    "problems": {
+      "not_found": "This item no longer exists.",
+      "invalid": "Some fields are missing or not valid.",
+      "duplicate": "That name is already used.",
+      "entity_required": "Choose a legal entity.",
+      "in_use": "Still in use by open obligations or active departments. Move or retire them first.",
+      "already_member": "This person is already a member.",
+      "user_archived": "This account has been deactivated. Contact support.",
+      "last_admin": "The company needs at least one administrator.",
+      "is_pic": "This person is PIC or backup on open obligations. Reassign them first.",
+      "last_entity": "The company needs at least one legal entity."
+    }
   }
 }
