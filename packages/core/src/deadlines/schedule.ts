@@ -184,6 +184,12 @@ export function dueDateEndsAt(dueOn: CivilDate): Date {
   return fromZonedTime(`${dueOn}T23:59:59.999`, APP_TIME_ZONE);
 }
 
+/** The instant a day starts (00:00 in Asia/Jakarta), as a UTC Date. */
+export function jakartaStartOfDay(day: CivilDate): Date {
+  if (!isCivilDate(day)) throw new RangeError(`Invalid date: ${day}`);
+  return fromZonedTime(`${day}T00:00:00`, APP_TIME_ZONE);
+}
+
 /** True once the due date has fully passed in Asia/Jakarta. */
 export function isOverdue(dueOn: CivilDate, now: Date): boolean {
   return now.getTime() > dueDateEndsAt(dueOn).getTime();

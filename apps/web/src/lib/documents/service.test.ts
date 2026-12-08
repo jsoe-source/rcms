@@ -55,7 +55,6 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
       mimeType,
       kind: 'regulation',
       title: 'Placeholder regulation (not a real number)',
-      issuer: 'OJK',
       issuedOn: '2026-01-15',
       ...extra,
     });
@@ -95,7 +94,7 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
     const doc = await getDocument(db, ids.tenantA, r.id);
     expect(doc).toMatchObject({
       kind: 'regulation',
-      issuer: 'OJK',
+      issuerId: null,
       issuedOn: '2026-01-15',
       legalEntityName: 'Entity A',
       sizeBytes: pdf('first').byteLength,
@@ -199,7 +198,7 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
   it('keeps each tenant to its own documents', async () => {
     const b = await upload(actorB, pdf('only b'));
     const listA = await listDocuments(db, ids.tenantA);
-    expect(listA.every((d) => d.tenantId === ids.tenantA)).toBe(true);
+    expect(listA.some((d) => d.id === b.id)).toBe(false);
     expect(await getDocument(db, ids.tenantA, b.id)).toBeNull();
     expect(await documentDownloadUrl(db, storage, ids.tenantA, b.id)).toBeNull();
     expect(await documentDownloadUrl(db, storage, ids.tenantB, b.id)).toMatch(/^memory:\/\//);

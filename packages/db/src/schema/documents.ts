@@ -24,6 +24,46 @@ export const sourceDocumentKindEnum = rcms.enum('source_document_kind', [
   'other',
 ]);
 
+export const issuerKindEnum = rcms.enum('issuer_kind', [
+  'regulator',
+  'government',
+  'counterparty',
+  'vendor',
+  'other',
+]);
+
+/**
+ * Who issues documents: a regulator (for example OJK), a ministry, a contract
+ * counterparty, a vendor or another party. Kept per company in Settings so
+ * documents group by issuer instead of free text.
+ */
+export const issuer = rcms
+  .table(
+    'issuer',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      name: text('name').notNull(),
+      /** Short name or abbreviation people search by, for example OJK. */
+      shortName: text('short_name'),
+      kind: issuerKindEnum('kind').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      unique('issuer_tenant_id_id_key').on(t.tenantId, t.id),
+      // Names are unique per company while active, ignoring case.
+      uniqueIndex('issuer_tenant_name_active_key')
+        .on(t.tenantId, sql`lower(${t.name})`)
+        .where(sql`archived_at is null`),
+      tenantIsolation('issuer'),
+    ],
+  )
+  .enableRLS();
+
 /**
  * A document that obligations come from (M1): a regulation, contract, license,
  * regulator letter or policy. The file lives in object storage under
@@ -43,8 +83,9 @@ export const sourceDocument = rcms
       title: text('title').notNull(),
       /** The document's own number or reference, as written on it. */
       reference: text('reference'),
-      /** Who issued it, for example OJK or a counterparty. */
+      /** Free-text issuer from before issuers were kept in Settings (ADR 0012); read-only now. */
       issuer: text('issuer'),
+      issuerId: uuid('issuer_id'),
       issuedOn: date('issued_on'),
       effectiveOn: date('effective_on'),
       storageKey: text('storage_key').notNull(),
@@ -62,7 +103,13 @@ export const sourceDocument = rcms
         columns: [t.tenantId, t.legalEntityId],
         foreignColumns: [legalEntity.tenantId, legalEntity.id],
       }),
+      foreignKey({
+        name: 'source_document_issuer_same_tenant_fk',
+        columns: [t.tenantId, t.issuerId],
+        foreignColumns: [issuer.tenantId, issuer.id],
+      }),
       unique('source_document_tenant_id_id_key').on(t.tenantId, t.id),
+      index('source_document_issuer_idx').on(t.issuerId),
       unique('source_document_storage_key_key').on(t.storageKey),
       // The same file is stored once per tenant while it is active.
       uniqueIndex('source_document_tenant_sha256_active_key')

@@ -12,12 +12,13 @@ import {
   MAX_SOURCE_FILE_BYTES,
   sha256Hex,
 } from '@rcms/docs-pipeline';
-import { and, asc, desc, eq, isNull, max } from 'drizzle-orm';
+import { jakartaStartOfDay, addDays, isCivilDate, type CivilDate } from '@rcms/core';
+import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, type SQL } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 import type { ObjectStorage } from './storage';
 
-const { clause, legalEntity, sourceDocument } = schema;
+const { clause, issuer, legalEntity, sourceDocument } = schema;
 
 export interface Actor {
   tenantId: string;
@@ -28,7 +29,7 @@ export type DocumentKind = (typeof schema.sourceDocumentKindEnum.enumValues)[num
 export const DOCUMENT_KINDS = schema.sourceDocumentKindEnum.enumValues;
 
 /** Problems shown to the user; the UI maps each code to a translated message. */
-export type UploadProblem = 'type' | 'size' | 'extension' | 'content' | 'missing';
+export type UploadProblem = 'type' | 'size' | 'extension' | 'content' | 'missing' | 'issuer';
 
 export class UploadError extends Error {
   constructor(readonly problem: UploadProblem) {
@@ -77,7 +78,10 @@ export const completeUploadInput = z.object({
   kind: z.enum(DOCUMENT_KINDS),
   title: z.string().trim().min(1).max(300),
   reference: optionalText,
-  issuer: optionalText,
+  issuerId: z
+    .union([z.uuid(), z.literal('')])
+    .optional()
+    .transform((v) => v || null),
   issuedOn: optionalDate,
   effectiveOn: optionalDate,
   legalEntityId: z
@@ -85,6 +89,16 @@ export const completeUploadInput = z.object({
     .optional()
     .transform((v) => v || null),
 });
+
+/** An issuer can be chosen only while it is active in this company. */
+async function assertActiveIssuer(tx: Tx, issuerId: string | null) {
+  if (!issuerId) return;
+  const [row] = await tx
+    .select({ id: issuer.id })
+    .from(issuer)
+    .where(and(eq(issuer.id, issuerId), isNull(issuer.archivedAt)));
+  if (!row) throw new UploadError('issuer');
+}
 
 export type CompleteUploadResult = { status: 'created' | 'duplicate'; id: string };
 
@@ -129,6 +143,7 @@ export async function completeUpload(
   const sha256 = sha256Hex(bytes);
 
   const result = await withTenant(db, actor.tenantId, async (tx) => {
+    await assertActiveIssuer(tx, doc.issuerId);
     const [existing] = await tx
       .select({ id: sourceDocument.id, storageKey: sourceDocument.storageKey })
       .from(sourceDocument)
@@ -150,7 +165,7 @@ export async function completeUpload(
         kind: doc.kind,
         title: doc.title,
         reference: doc.reference,
-        issuer: doc.issuer,
+        issuerId: doc.issuerId,
         issuedOn: doc.issuedOn,
         effectiveOn: doc.effectiveOn,
         storageKey: doc.key,
@@ -171,6 +186,7 @@ export async function completeUpload(
         kind: row!.kind,
         title: row!.title,
         reference: row!.reference,
+        issuerId: row!.issuerId,
         fileName: row!.fileName,
         sizeBytes: row!.sizeBytes,
         sha256,
@@ -184,14 +200,151 @@ export async function completeUpload(
   return { status: result.status, id: result.id };
 }
 
-export async function listDocuments(db: Db, tenantId: string) {
+export interface DocumentFilters {
+  /** Words matched against title, reference, file name and issuer (name or short name). */
+  q?: string;
+  kind?: DocumentKind;
+  issuerId?: string;
+  issuerKind?: (typeof schema.issuerKindEnum.enumValues)[number];
+  /** Upload date range, as Jakarta calendar days (inclusive). */
+  uploadedFrom?: CivilDate;
+  uploadedTo?: CivilDate;
+}
+
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** Turns raw search params into filters, dropping anything invalid. */
+export function parseDocumentFilters(p: Record<string, string | undefined>): DocumentFilters {
+  const f: DocumentFilters = {};
+  const q = p.q?.trim().slice(0, 200);
+  if (q) f.q = q;
+  if ((DOCUMENT_KINDS as readonly string[]).includes(p.kind ?? '')) f.kind = p.kind as DocumentKind;
+  if (p.issuer && z.uuid().safeParse(p.issuer).success) f.issuerId = p.issuer;
+  if ((schema.issuerKindEnum.enumValues as readonly string[]).includes(p.issuerKind ?? '')) {
+    f.issuerKind = p.issuerKind as DocumentFilters['issuerKind'];
+  }
+  if (p.from && isCivilDate(p.from)) f.uploadedFrom = p.from;
+  if (p.to && isCivilDate(p.to)) f.uploadedTo = p.to;
+  return f;
+}
+
+/** The company's active documents, newest first, with their issuer. */
+export async function listDocuments(db: Db, tenantId: string, filters: DocumentFilters = {}) {
+  const conditions: SQL[] = [isNull(sourceDocument.archivedAt)];
+  // Every word must match somewhere, so "ojk 2023" finds an OJK document from 2023.
+  for (const word of filters.q?.split(/\s+/).filter(Boolean) ?? []) {
+    const like = `%${escapeLike(word)}%`;
+    conditions.push(
+      or(
+        ilike(sourceDocument.title, like),
+        ilike(sourceDocument.reference, like),
+        ilike(sourceDocument.fileName, like),
+        ilike(sourceDocument.issuer, like),
+        ilike(issuer.name, like),
+        ilike(issuer.shortName, like),
+      )!,
+    );
+  }
+  if (filters.kind) conditions.push(eq(sourceDocument.kind, filters.kind));
+  if (filters.issuerId) conditions.push(eq(sourceDocument.issuerId, filters.issuerId));
+  if (filters.issuerKind) conditions.push(eq(issuer.kind, filters.issuerKind));
+  if (filters.uploadedFrom) {
+    conditions.push(gte(sourceDocument.createdAt, jakartaStartOfDay(filters.uploadedFrom)));
+  }
+  if (filters.uploadedTo) {
+    conditions.push(
+      lt(sourceDocument.createdAt, jakartaStartOfDay(addDays(filters.uploadedTo, 1))),
+    );
+  }
   return withTenant(db, tenantId, (tx) =>
     tx
-      .select()
+      .select({
+        id: sourceDocument.id,
+        title: sourceDocument.title,
+        kind: sourceDocument.kind,
+        reference: sourceDocument.reference,
+        legacyIssuer: sourceDocument.issuer,
+        issuerId: sourceDocument.issuerId,
+        issuerName: issuer.name,
+        issuerShortName: issuer.shortName,
+        issuerKind: issuer.kind,
+        createdAt: sourceDocument.createdAt,
+        sizeBytes: sourceDocument.sizeBytes,
+      })
       .from(sourceDocument)
-      .where(isNull(sourceDocument.archivedAt))
+      .leftJoin(issuer, eq(issuer.id, sourceDocument.issuerId))
+      .where(and(...conditions))
       .orderBy(desc(sourceDocument.createdAt)),
   );
+}
+
+/** Active issuers for pickers and filters. */
+export async function listActiveIssuers(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, (tx) =>
+    tx
+      .select({ id: issuer.id, name: issuer.name, shortName: issuer.shortName, kind: issuer.kind })
+      .from(issuer)
+      .where(isNull(issuer.archivedAt))
+      .orderBy(asc(issuer.name)),
+  );
+}
+
+export const documentDetailsInput = completeUploadInput.pick({
+  kind: true,
+  title: true,
+  reference: true,
+  issuerId: true,
+  issuedOn: true,
+  effectiveOn: true,
+  legalEntityId: true,
+});
+
+const DETAIL_FIELDS = [
+  'kind',
+  'title',
+  'reference',
+  'issuerId',
+  'issuedOn',
+  'effectiveOn',
+  'legalEntityId',
+] as const;
+
+/** Edits a document's details (not its file). Audits the fields that changed. */
+export async function updateDocumentDetails(
+  db: Db,
+  actor: Actor,
+  id: string,
+  input: z.input<typeof documentDetailsInput>,
+) {
+  const data = documentDetailsInput.parse(input);
+  if (!z.uuid().safeParse(id).success) throw new UploadError('missing');
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const [current] = await tx
+      .select()
+      .from(sourceDocument)
+      .where(and(eq(sourceDocument.id, id), isNull(sourceDocument.archivedAt)))
+      .for('update');
+    if (!current) throw new UploadError('missing');
+    // An archived issuer may stay on a document that already has it.
+    if (data.issuerId !== current.issuerId) await assertActiveIssuer(tx, data.issuerId);
+    const changed = DETAIL_FIELDS.filter((k) => (current[k] ?? null) !== (data[k] ?? null));
+    if (changed.length === 0) return current;
+    const [row] = await tx
+      .update(sourceDocument)
+      .set(data)
+      .where(eq(sourceDocument.id, id))
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'source_document.updated',
+      entityType: 'source_document',
+      entityId: id,
+      before: Object.fromEntries(changed.map((k) => [k, current[k] ?? null])),
+      after: Object.fromEntries(changed.map((k) => [k, data[k] ?? null])),
+    });
+    return row!;
+  });
 }
 
 export async function getDocument(db: Db, tenantId: string, id: string) {
@@ -204,13 +357,26 @@ export async function getDocument(db: Db, tenantId: string, id: string) {
       .from(clause)
       .where(and(eq(clause.documentId, id), isNull(clause.archivedAt)))
       .orderBy(asc(clause.position));
+    const [issuerRow] = doc.issuerId
+      ? await tx
+          .select({ name: issuer.name, shortName: issuer.shortName, kind: issuer.kind })
+          .from(issuer)
+          .where(eq(issuer.id, doc.issuerId))
+      : [];
     const [entity] = doc.legalEntityId
       ? await tx
           .select({ name: legalEntity.name })
           .from(legalEntity)
           .where(eq(legalEntity.id, doc.legalEntityId))
       : [];
-    return { ...doc, legalEntityName: entity?.name ?? null, clauses };
+    return {
+      ...doc,
+      legalEntityName: entity?.name ?? null,
+      issuerName: issuerRow?.name ?? null,
+      issuerShortName: issuerRow?.shortName ?? null,
+      issuerKind: issuerRow?.kind ?? null,
+      clauses,
+    };
   });
 }
 

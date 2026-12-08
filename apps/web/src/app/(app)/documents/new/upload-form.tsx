@@ -35,9 +35,13 @@ const input = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-
 export function UploadForm({
   kinds,
   legalEntities,
+  issuers,
+  canManageIssuers,
 }: {
   kinds: string[];
   legalEntities: { id: string; name: string }[];
+  issuers: { id: string; name: string; shortName: string | null }[];
+  canManageIssuers: boolean;
 }) {
   const t = useTranslations('documents');
   const router = useRouter();
@@ -75,7 +79,7 @@ export function UploadForm({
         'kind',
         'title',
         'reference',
-        'issuer',
+        'issuerId',
         'issuedOn',
         'effectiveOn',
         'legalEntityId',
@@ -88,7 +92,9 @@ export function UploadForm({
     } catch (error) {
       const code = error instanceof Error ? error.message : 'failed';
       setProblem(
-        ['type', 'extension', 'size', 'content', 'missing'].includes(code) ? code : 'failed',
+        ['type', 'extension', 'size', 'content', 'missing', 'issuer'].includes(code)
+          ? code
+          : 'failed',
       );
       setPhase('idle');
     }
@@ -133,7 +139,23 @@ export function UploadForm({
         </label>
         <label className="block">
           <span className="text-sm font-medium">{t('form.issuer')}</span>
-          <input name="issuer" maxLength={500} className={input} />
+          <select name="issuerId" defaultValue="" className={input}>
+            <option value="">{t('form.noIssuer')}</option>
+            {issuers.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.shortName ? `${i.name} (${i.shortName})` : i.name}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-slate-500">
+            {canManageIssuers ? (
+              <Link href="/settings/issuers" className="underline">
+                {t('form.manageIssuers')}
+              </Link>
+            ) : (
+              t('form.issuerHint')
+            )}
+          </span>
         </label>
       </div>
       <label className="block">

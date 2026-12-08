@@ -4,21 +4,39 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
-import { listDocuments } from '@/lib/documents/service';
+import {
+  DOCUMENT_KINDS,
+  listActiveIssuers,
+  listDocuments,
+  parseDocumentFilters,
+} from '@/lib/documents/service';
+import { ISSUER_KINDS } from '@/lib/company/service';
 import { formatBytes } from './format';
 
 export const dynamic = 'force-dynamic';
 
-export default async function DocumentsPage() {
+const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
+const PARAMS = ['q', 'kind', 'issuer', 'issuerKind', 'from', 'to'] as const;
+
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+}) {
   const session = await requirePermission('obligation.read');
-  const [t, format, docs] = await Promise.all([
+  const params = await searchParams;
+  const filters = parseDocumentFilters(params);
+  const filtered = PARAMS.some((p) => params[p]);
+  const db = getDb();
+  const [t, format, docs, issuers] = await Promise.all([
     getTranslations('documents'),
     getFormatter(),
-    listDocuments(getDb(), session.tenantId),
+    listDocuments(db, session.tenantId, filters),
+    listActiveIssuers(db, session.tenantId),
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <PageHeading>{t('title')}</PageHeading>
@@ -34,12 +52,86 @@ export default async function DocumentsPage() {
         ) : null}
       </div>
 
+      <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        <label className="flex min-w-64 flex-1 flex-col gap-1 text-xs text-slate-500">
+          {t('search.words')}
+          <input
+            type="search"
+            name="q"
+            defaultValue={filters.q ?? ''}
+            maxLength={200}
+            placeholder={t('search.placeholder')}
+            className={field}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          {t('columns.kind')}
+          <select name="kind" defaultValue={filters.kind ?? ''} className={field}>
+            <option value="">{t('search.any')}</option>
+            {DOCUMENT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`kinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          {t('columns.issuer')}
+          <select name="issuer" defaultValue={filters.issuerId ?? ''} className={field}>
+            <option value="">{t('search.any')}</option>
+            {issuers.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.shortName ? `${i.name} (${i.shortName})` : i.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          {t('search.issuerKind')}
+          <select name="issuerKind" defaultValue={filters.issuerKind ?? ''} className={field}>
+            <option value="">{t('search.any')}</option>
+            {ISSUER_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`issuerKinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          {t('search.uploadedFrom')}
+          <input
+            type="date"
+            name="from"
+            defaultValue={filters.uploadedFrom ?? ''}
+            className={field}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          {t('search.uploadedTo')}
+          <input type="date" name="to" defaultValue={filters.uploadedTo ?? ''} className={field} />
+        </label>
+        <button
+          type="submit"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
+        >
+          {t('search.apply')}
+        </button>
+        {filtered ? (
+          <Link href="/documents" className="py-2 text-sm text-slate-600 underline">
+            {t('search.clear')}
+          </Link>
+        ) : null}
+      </form>
+      {filtered ? (
+        <p className="mt-3 text-sm text-slate-600">{t('search.count', { count: docs.length })}</p>
+      ) : null}
+
       {docs.length === 0 ? (
-        <p className="mt-10 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-          {t('empty')}
+        <p className="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+          {filtered ? t('search.noMatch') : t('empty')}
         </p>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
               <tr>
@@ -64,7 +156,19 @@ export default async function DocumentsPage() {
                   </td>
                   <td className="px-4 py-2 text-slate-600">{t(`kinds.${d.kind}`)}</td>
                   <td className="px-4 py-2 text-slate-600">{d.reference ?? '—'}</td>
-                  <td className="px-4 py-2 text-slate-600">{d.issuer ?? '—'}</td>
+                  <td className="px-4 py-2 text-slate-600">
+                    {d.issuerId ? (
+                      <Link
+                        href={`/documents?issuer=${d.issuerId}`}
+                        className="underline-offset-2 hover:underline"
+                        title={d.issuerName ?? ''}
+                      >
+                        {d.issuerShortName ?? d.issuerName}
+                      </Link>
+                    ) : (
+                      (d.legacyIssuer ?? '—')
+                    )}
+                  </td>
                   <td className="px-4 py-2 text-slate-600">
                     {format.dateTime(d.createdAt, { dateStyle: 'medium' })}
                   </td>

@@ -23,6 +23,7 @@ export {
   applyBusinessDayRule,
   dueDateEndsAt,
   isOverdue,
+  jakartaStartOfDay,
   jakartaToday,
   MAX_OCCURRENCES,
   nextOccurrence,

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { ZodError } from 'zod';
 import { getDb } from '@/lib/db';
 import { requirePermission } from '@/lib/authorize';
 import {
@@ -12,6 +13,7 @@ import {
   moveClause,
   prepareUpload,
   updateClause,
+  updateDocumentDetails,
   UploadError,
   type UploadProblem,
 } from '@/lib/documents/service';
@@ -121,4 +123,35 @@ export async function moveClauseAction(formData: FormData) {
 
 export async function archiveClauseAction(formData: FormData) {
   await clauseAction(formData, (actor, id) => archiveClause(getDb(), actor, id));
+}
+
+/** Edits a document's details (title, type, reference, issuer, dates, legal entity). */
+export async function updateDocumentAction(formData: FormData) {
+  const session = await requirePermission('obligation.write');
+  const id = String(formData.get('documentId') ?? '');
+  const field = (k: string) => String(formData.get(k) ?? '');
+  let problem: string | null = null;
+  try {
+    await updateDocumentDetails(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      id,
+      {
+        kind: field('kind') as Parameters<typeof updateDocumentDetails>[3]['kind'],
+        title: field('title'),
+        reference: field('reference'),
+        issuerId: field('issuerId'),
+        issuedOn: field('issuedOn'),
+        effectiveOn: field('effectiveOn'),
+        legalEntityId: field('legalEntityId'),
+      },
+    );
+  } catch (error) {
+    if (error instanceof UploadError) problem = error.problem;
+    else if (error instanceof ZodError) problem = 'invalid';
+    else throw error;
+  }
+  revalidatePath('/documents');
+  revalidatePath(`/documents/${id}`);
+  redirect(problem ? `/documents/${id}?editError=${problem}#details` : `/documents/${id}?saved=1`);
 }
