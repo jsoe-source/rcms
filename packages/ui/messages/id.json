@@ -345,6 +345,90 @@
         "invalid": "Tindakan tersebut tidak valid."
       },
       "horizon": "Jatuh tempo dibuat 12 bulan ke depan dan diperpanjang setiap hari."
+    },
+    "import": {
+      "title": "Impor kewajiban",
+      "back": "Kembali ke kewajiban",
+      "intro": "Masukkan spreadsheet kewajiban yang sudah ada. Simpan sebagai CSV, pilih file, lalu periksa pratinjau: setiap baris menampilkan masalahnya dan tanggal jatuh tempo berikutnya. Tidak ada yang disimpan sampai Anda menekan Impor. Maksimal {max} baris per file.",
+      "columnsHeading": "Kolom yang dapat ada di file",
+      "required": "wajib",
+      "columns": {
+        "title": "Apa yang harus dilakukan.",
+        "description": "Detail tambahan (opsional).",
+        "legal_entity": "Nama entitas hukum, persis seperti di Pengaturan. Boleh kosong jika perusahaan hanya memiliki satu entitas.",
+        "department": "Nama departemen, persis seperti di Pengaturan (opsional).",
+        "pic_email": "Email PIC, yang harus sudah menjadi anggota (opsional untuk draf).",
+        "backup_pic_email": "Email PIC cadangan, juga anggota, berbeda dari PIC (opsional).",
+        "frequency": "once, monthly, quarterly, semiannual atau annual (bahasa Indonesia juga bisa: sekali, bulanan, triwulanan, semesteran, tahunan).",
+        "first_due_date": "Tanggal jatuh tempo pertama, sebagai 2027-01-31 atau 31/01/2027 (hari dulu). Tenggat berikutnya mengikuti tanggal yang sama setiap bulannya.",
+        "business_day_rule": "Apa yang terjadi jika jatuh tempo pada akhir pekan atau hari libur: keep, previous atau next (tetap, sebelumnya, berikutnya).",
+        "risk": "low, medium, high atau critical (rendah, sedang, tinggi, kritis).",
+        "evidence_required": "Apa yang harus diserahkan PIC sebagai bukti (opsional)."
+      },
+      "columnsNote": "Nama kolom dicocokkan secara longgar, dan nama Indonesia seperti judul, frekuensi, jatuh tempo, dan risiko juga bisa. Kolom lain diabaikan. Pemisah koma atau titik koma sama-sama bisa.",
+      "downloadTemplate": "Unduh templat (CSV)",
+      "chooseFile": "Pilih file CSV",
+      "activate": "Aktifkan baris yang lengkap (membuat tenggatnya)",
+      "working": "Memeriksa…",
+      "encodingHint": "Di Excel, gunakan File → Save As → CSV UTF-8 agar karakter terbaca dengan benar.",
+      "fileRejected": "{file} tidak dapat diimpor:",
+      "fileProblems": {
+        "empty": "File tidak memiliki baris di bawah judul kolom.",
+        "too_large": "File lebih besar dari {limit} KB. Pecah menjadi beberapa file.",
+        "too_many_rows": "File memiliki lebih dari {limit} baris. Pecah menjadi beberapa file.",
+        "unclosed_quote": "Ada sel bertanda kutip yang tidak ditutup. Periksa tanda kutip yang tertinggal.",
+        "missing_column": "Kolom wajib \"{column}\" tidak ada.",
+        "duplicate_column": "Kolom \"{column}\" muncul lebih dari sekali."
+      },
+      "summary": "{total} baris: {valid} siap, {invalid} bermasalah (dilewati). {activate} akan diaktifkan.",
+      "importButton": "{count, plural, =0 {Tidak ada yang diimpor} other {Impor # kewajiban}}",
+      "ignoredColumns": "Kolom yang diabaikan: {columns}",
+      "needsPolicy": "Baris yang bergeser ke hari kerja sebelumnya atau berikutnya tetap menjadi draf sampai perusahaan memilih perlakuan cuti bersama.",
+      "openSettings": "Buka pengaturan",
+      "table": {
+        "line": "Baris",
+        "firstDue": "Jatuh tempo pertama",
+        "nextDue": "Jatuh tempo berikutnya",
+        "result": "Hasil"
+      },
+      "nextDue": {
+        "pending_calendar": "Tertunda (daftar libur {year})",
+        "needs_policy": "Perlu pengaturan cuti bersama",
+        "none": "Tidak ada (tanggal sudah lewat)",
+        "incomplete": "—"
+      },
+      "willActivate": "Akan diimpor dan diaktifkan",
+      "willDraft": "Akan diimpor sebagai draf",
+      "rowErrors": {
+        "title_required": "Judul kosong.",
+        "title_too_long": "Judul lebih dari 300 karakter.",
+        "description_too_long": "Deskripsi lebih dari 5.000 karakter.",
+        "evidence_too_long": "Bukti yang diperlukan lebih dari 2.000 karakter.",
+        "frequency_required": "Frekuensi kosong.",
+        "frequency_invalid": "Frekuensi bukan salah satu nilai yang diterima.",
+        "date_invalid": "Tanggal jatuh tempo pertama tidak valid (gunakan 2027-01-31 atau 31/01/2027).",
+        "rule_invalid": "Aturan hari kerja bukan keep, previous atau next.",
+        "risk_required": "Risiko kosong.",
+        "risk_invalid": "Risiko bukan low, medium, high atau critical.",
+        "email_invalid": "Ada alamat email yang tidak valid.",
+        "entity_unknown": "Tidak ada entitas hukum dengan nama ini.",
+        "entity_required": "Sebutkan entitas hukumnya: perusahaan memiliki lebih dari satu.",
+        "department_unknown": "Tidak ada departemen dengan nama ini.",
+        "department_ambiguous": "Beberapa departemen memiliki nama ini. Sebutkan entitas hukumnya.",
+        "pic_unknown": "Email PIC bukan anggota perusahaan ini.",
+        "backup_unknown": "Email PIC cadangan bukan anggota perusahaan ini.",
+        "backup_same_as_pic": "PIC cadangan harus orang yang berbeda dari PIC."
+      },
+      "warnings": {
+        "duplicate_in_file": "Judul sama dengan baris sebelumnya.",
+        "duplicate_existing": "Kewajiban dengan judul ini sudah ada.",
+        "stays_draft": "Tetap draf: perlu PIC, jatuh tempo pertama, dan aturan hari kerja (serta pengaturan cuti bersama untuk aturan yang bergeser).",
+        "no_upcoming_due": "Tanggal sekali sudah lewat, jadi tidak akan ada tenggat mendatang."
+      },
+      "done": "{created} kewajiban diimpor, {activated} diaktifkan.",
+      "doneSkipped": "{count} baris bermasalah dilewati.",
+      "viewObligations": "Lihat kewajiban",
+      "link": "Impor CSV"
     }
   },
   "settings": {

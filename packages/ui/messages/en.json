@@ -345,6 +345,90 @@
         "invalid": "That action is not valid."
       },
       "horizon": "Deadlines are created 12 months ahead and extended daily."
+    },
+    "import": {
+      "title": "Import obligations",
+      "back": "Back to obligations",
+      "intro": "Bring in an existing obligations spreadsheet. Save it as CSV, pick the file, and check the preview: every row shows its problems and the next due date it will get. Nothing is saved until you press Import. Up to {max} rows per file.",
+      "columnsHeading": "Columns the file can have",
+      "required": "required",
+      "columns": {
+        "title": "What must be done.",
+        "description": "More detail (optional).",
+        "legal_entity": "Legal entity name, exactly as in Settings. Can be left empty when the company has one entity.",
+        "department": "Department name, exactly as in Settings (optional).",
+        "pic_email": "Email of the PIC, who must already be a member (optional for drafts).",
+        "backup_pic_email": "Email of the backup PIC, also a member, different from the PIC (optional).",
+        "frequency": "once, monthly, quarterly, semiannual or annual (Indonesian also works: sekali, bulanan, triwulanan, semesteran, tahunan).",
+        "first_due_date": "The first due date, as 2027-01-31 or 31/01/2027 (day first). Later deadlines keep its day of the month.",
+        "business_day_rule": "What happens when a due date is a weekend or holiday: keep, previous or next (tetap, sebelumnya, berikutnya).",
+        "risk": "low, medium, high or critical (rendah, sedang, tinggi, kritis).",
+        "evidence_required": "What the PIC must submit as proof (optional)."
+      },
+      "columnsNote": "Header names are matched loosely, and Indonesian names such as judul, frekuensi, jatuh tempo and risiko work too. Other columns are ignored. Comma or semicolon separators both work.",
+      "downloadTemplate": "Download the template (CSV)",
+      "chooseFile": "Choose a CSV file",
+      "activate": "Activate complete rows (creates their deadlines)",
+      "working": "Checking…",
+      "encodingHint": "In Excel, use File → Save As → CSV UTF-8 so Indonesian characters come through correctly.",
+      "fileRejected": "{file} cannot be imported:",
+      "fileProblems": {
+        "empty": "The file has no rows under the header.",
+        "too_large": "The file is larger than {limit} KB. Split it into smaller files.",
+        "too_many_rows": "The file has more than {limit} rows. Split it into smaller files.",
+        "unclosed_quote": "A quoted cell is never closed. Check for a stray quotation mark.",
+        "missing_column": "The required column \"{column}\" is missing.",
+        "duplicate_column": "The column \"{column}\" appears more than once."
+      },
+      "summary": "{total, plural, one {# row} other {# rows}}: {valid} ready, {invalid} with errors (skipped). {activate} will be activated.",
+      "importButton": "{count, plural, =0 {Nothing to import} one {Import # obligation} other {Import # obligations}}",
+      "ignoredColumns": "Ignored columns: {columns}",
+      "needsPolicy": "Rows that move to the previous or next business day stay drafts until the company chooses how to treat cuti bersama.",
+      "openSettings": "Open settings",
+      "table": {
+        "line": "Row",
+        "firstDue": "First due",
+        "nextDue": "Next due date",
+        "result": "Result"
+      },
+      "nextDue": {
+        "pending_calendar": "Pending ({year} holiday list)",
+        "needs_policy": "Needs the cuti bersama setting",
+        "none": "None (date has passed)",
+        "incomplete": "—"
+      },
+      "willActivate": "Will be imported and activated",
+      "willDraft": "Will be imported as a draft",
+      "rowErrors": {
+        "title_required": "Title is empty.",
+        "title_too_long": "Title is longer than 300 characters.",
+        "description_too_long": "Description is longer than 5,000 characters.",
+        "evidence_too_long": "Evidence required is longer than 2,000 characters.",
+        "frequency_required": "Frequency is empty.",
+        "frequency_invalid": "Frequency is not one of the accepted values.",
+        "date_invalid": "First due date is not a valid date (use 2027-01-31 or 31/01/2027).",
+        "rule_invalid": "Business-day rule is not keep, previous or next.",
+        "risk_required": "Risk is empty.",
+        "risk_invalid": "Risk is not low, medium, high or critical.",
+        "email_invalid": "An email address is not valid.",
+        "entity_unknown": "No legal entity with this name.",
+        "entity_required": "Name the legal entity: the company has more than one.",
+        "department_unknown": "No department with this name.",
+        "department_ambiguous": "Several departments have this name. Name the legal entity.",
+        "pic_unknown": "The PIC email is not a member of this company.",
+        "backup_unknown": "The backup PIC email is not a member of this company.",
+        "backup_same_as_pic": "The backup PIC must be a different person from the PIC."
+      },
+      "warnings": {
+        "duplicate_in_file": "Same title as an earlier row.",
+        "duplicate_existing": "An obligation with this title already exists.",
+        "stays_draft": "Stays a draft: needs a PIC, first due date and business-day rule (and the cuti bersama setting for moving rules).",
+        "no_upcoming_due": "One-off date has passed, so there will be no upcoming deadline."
+      },
+      "done": "Imported {created, plural, one {# obligation} other {# obligations}}, {activated} activated.",
+      "doneSkipped": "{count, plural, one {# row with errors was} other {# rows with errors were}} skipped.",
+      "viewObligations": "View obligations",
+      "link": "Import CSV"
     }
   },
   "settings": {

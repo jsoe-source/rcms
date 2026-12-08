@@ -45,12 +45,20 @@ export default async function ObligationsPage({
           <p className="mt-2 text-slate-600">{t('intro')}</p>
         </div>
         {can(session.role, 'obligation.write') ? (
-          <Link
-            href="/obligations/new"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            {t('new')}
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              href="/obligations/import"
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium"
+            >
+              {t('import.link')}
+            </Link>
+            <Link
+              href="/obligations/new"
+              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            >
+              {t('new')}
+            </Link>
+          </div>
         ) : null}
       </div>
 
