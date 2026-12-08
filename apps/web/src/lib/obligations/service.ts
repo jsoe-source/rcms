@@ -29,6 +29,13 @@ import {
   sql,
 } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  cancelOccurrences,
+  type Clock,
+  companyPolicy,
+  ensureOccurrences,
+  todayOf,
+} from '../occurrences/service';
 
 const {
   appUser,
@@ -205,24 +212,42 @@ async function load(tx: Tx, id: string) {
   return row;
 }
 
-export async function updateObligation(db: Db, actor: Actor, id: string, input: ObligationInput) {
+/** Fields that define an obligation's deadlines. */
+const SCHEDULE_FIELDS = ['frequency', 'firstDueOn', 'businessDayRule'] as const;
+
+export async function updateObligation(
+  db: Db,
+  actor: Actor,
+  id: string,
+  input: ObligationInput,
+  clock: Clock = {},
+) {
   const parsed = obligationInput.parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
     const current = await load(tx, id);
     if (!isEditable(current.status)) throw new ObligationError(['not_editable']);
     const data = await validate(tx, parsed);
+    const policy = await companyPolicy(tx, actor.tenantId);
     if (current.status === 'active') {
-      const missing = activationProblems(data);
+      const missing = activationProblems(data, { collectiveLeavePolicy: policy });
       if (missing.length) throw new ObligationError(missing);
     }
     const before = snapshot(current);
     const after = snapshot({ ...current, ...data });
     const changed = TRACKED.filter((k) => before[k] !== after[k]);
     if (changed.length === 0) return current;
+    // A new schedule for an active obligation replaces its deadlines that have not been started.
+    const reschedule =
+      current.status === 'active' &&
+      changed.some((k) => (SCHEDULE_FIELDS as readonly string[]).includes(k));
 
     const [row] = await tx
       .update(obligation)
-      .set({ ...data, legalEntityId: data.legalEntityId! })
+      .set({
+        ...data,
+        legalEntityId: data.legalEntityId!,
+        scheduleVersion: reschedule ? current.scheduleVersion + 1 : current.scheduleVersion,
+      })
       .where(eq(obligation.id, id))
       .returning();
     await recordAudit(tx, {
@@ -234,6 +259,10 @@ export async function updateObligation(db: Db, actor: Actor, id: string, input: 
       before: Object.fromEntries(changed.map((k) => [k, before[k]])),
       after: Object.fromEntries(changed.map((k) => [k, after[k]])),
     });
+    if (reschedule) {
+      await cancelOccurrences(tx, current, actor.userId, 'schedule_changed', ['open']);
+      await ensureOccurrences(tx, row!, policy, actor.userId, todayOf(clock));
+    }
     return row!;
   });
 }
@@ -243,12 +272,14 @@ export async function changeObligationStatus(
   actor: Actor,
   id: string,
   to: Exclude<ObligationStatus, 'draft'>,
+  clock: Clock = {},
 ) {
   return withTenant(db, actor.tenantId, async (tx) => {
     const current = await load(tx, id);
     if (!canTransition(current.status, to)) throw new ObligationError(['transition']);
+    const policy = await companyPolicy(tx, actor.tenantId);
     if (to === 'active') {
-      const missing = activationProblems(current);
+      const missing = activationProblems(current, { collectiveLeavePolicy: policy });
       if (missing.length) throw new ObligationError(missing);
     }
     const [row] = await tx
@@ -265,6 +296,15 @@ export async function changeObligationStatus(
       before: { status: current.status },
       after: { status: to },
     });
+    if (to === 'active') {
+      await ensureOccurrences(tx, row!, policy, actor.userId, todayOf(clock));
+    } else {
+      // Submitted work stays so it can still be approved or returned.
+      await cancelOccurrences(tx, current, actor.userId, 'obligation_retired', [
+        'open',
+        'in_progress',
+      ]);
+    }
     return row!;
   });
 }

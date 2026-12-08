@@ -2,6 +2,8 @@
  * Obligation rules (M1). Deterministic, no I/O (CLAUDE.md rule 2). The deadline
  * engine that turns a frequency into due dates lives in ./deadlines.
  */
+import type { CollectiveLeavePolicy } from './deadlines/holidays';
+
 export const OBLIGATION_STATUSES = ['draft', 'active', 'retired'] as const;
 export type ObligationStatus = (typeof OBLIGATION_STATUSES)[number];
 
@@ -36,18 +38,34 @@ export function isEditable(status: ObligationStatus): boolean {
   return status !== 'retired';
 }
 
-export type ActivationProblem = 'pic' | 'first_due' | 'business_day_rule';
+export type ActivationProblem =
+  'pic' | 'first_due' | 'business_day_rule' | 'collective_leave_policy';
 
-/** What an obligation still needs before it can become active (and generate deadlines). */
-export function activationProblems(o: {
-  picUserId: string | null;
-  firstDueOn: string | null;
-  businessDayRule: BusinessDayRule | null;
-}): ActivationProblem[] {
+/**
+ * What an obligation still needs before it can become active (and generate
+ * deadlines). Pass the company settings to also check that a business-day rule
+ * can be applied: that needs the company's cuti bersama choice (ADR 0007).
+ */
+export function activationProblems(
+  o: {
+    picUserId: string | null;
+    firstDueOn: string | null;
+    businessDayRule: BusinessDayRule | null;
+  },
+  company?: { collectiveLeavePolicy: CollectiveLeavePolicy | null },
+): ActivationProblem[] {
   const problems: ActivationProblem[] = [];
   if (!o.picUserId) problems.push('pic');
   if (!o.firstDueOn) problems.push('first_due');
   if (!o.businessDayRule) problems.push('business_day_rule');
+  if (
+    company &&
+    o.businessDayRule &&
+    o.businessDayRule !== 'keep' &&
+    !company.collectiveLeavePolicy
+  ) {
+    problems.push('collective_leave_policy');
+  }
   return problems;
 }
 

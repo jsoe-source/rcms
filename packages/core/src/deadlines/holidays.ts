@@ -29,7 +29,8 @@ export interface HolidayList {
  * Whether cuti bersama counts as a non-working day. There is no default: it is
  * a policy each company (or each regulator's definition of "hari kerja") decides.
  */
-export type CollectiveLeavePolicy = 'non_business_day' | 'business_day';
+export const COLLECTIVE_LEAVE_POLICIES = ['non_business_day', 'business_day'] as const;
+export type CollectiveLeavePolicy = (typeof COLLECTIVE_LEAVE_POLICIES)[number];
 
 export interface HolidayCalendar {
   readonly coveredYears: ReadonlySet<number>;

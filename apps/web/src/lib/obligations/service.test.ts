@@ -94,7 +94,7 @@ describe.skipIf(!testDatabaseUrl)('obligations', () => {
     // withSystem: test fixtures.
     await withSystem(db, async (tx) => {
       await tx.insert(tenant).values([
-        { id: ids.tA, name: 'Obl A', slug: 'obl-a' },
+        { id: ids.tA, name: 'Obl A', slug: 'obl-a', collectiveLeavePolicy: 'non_business_day' },
         { id: ids.tB, name: 'Obl B', slug: 'obl-b' },
       ]);
       await tx.insert(appUser).values([

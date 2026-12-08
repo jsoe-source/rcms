@@ -240,7 +240,8 @@
       "first_due": "Set the first due date.",
       "business_day_rule": "Choose what happens on weekends and public holidays.",
       "invalid": "Some fields are missing or too long.",
-      "conflict": "The department, document or clause is not valid for this company."
+      "conflict": "The department, document or clause is not valid for this company.",
+      "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings."
     },
     "detail": {
       "back": "All obligations",
@@ -264,6 +265,53 @@
       "updated": "Updated",
       "activated": "Activated",
       "retired": "Retired"
+    },
+    "occurrences": {
+      "title": "Deadlines",
+      "empty": "No deadlines yet. They are created when the obligation is activated.",
+      "due": "Due date",
+      "status": "Status",
+      "note": "Note",
+      "lastChange": "Last change",
+      "moved": "Scheduled for {date}; moved by the business-day rule.",
+      "pending": "Due date pending: the {year} holiday list is not published yet.",
+      "overdue": "Overdue",
+      "statuses": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "submitted": "Submitted",
+        "completed": "Completed",
+        "not_applicable": "Not applicable",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "start": "Start",
+        "submit": "Submit",
+        "approve": "Approve",
+        "return": "Return",
+        "waive": "Not applicable"
+      },
+      "notePlaceholder": "Reason (required to return or mark not applicable)",
+      "problems": {
+        "not_found": "This deadline no longer exists.",
+        "transition": "That status change is not allowed.",
+        "note_required": "Give a reason.",
+        "not_assigned": "Only the PIC or backup PIC can update this deadline.",
+        "invalid": "That action is not valid."
+      },
+      "horizon": "Deadlines are created 12 months ahead and extended daily."
     }
+  },
+  "settings": {
+    "title": "Company settings",
+    "collectiveLeave": "Cuti bersama (collective leave)",
+    "intro": "Obligations whose due date moves to the previous or next business day skip weekends and national holidays. Choose whether cuti bersama days are skipped too.",
+    "non_business_day": "Not a working day: deadlines move off cuti bersama like off a public holiday",
+    "business_day": "A working day: only weekends and national holidays move deadlines",
+    "notSet": "Not chosen yet. Obligations that move deadlines to a business day cannot be activated until you choose.",
+    "save": "Save",
+    "saved": "Saved. {count, plural, =0 {No deadlines changed.} one {# deadline was moved.} other {# deadlines were moved.}}",
+    "source": "Holiday list covers {years}, from the SKB 3 Menteri decrees.",
+    "invalid": "Choose one of the options."
   }
 }

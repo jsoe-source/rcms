@@ -74,7 +74,7 @@ If you belong to more than one company, use *Switch company* in the top bar.
 
 ## 5. Scheduled jobs (from S3)
 
-Supabase > Integrations > Cron: a job every 5 minutes that sends `POST https://<your-app>.vercel.app/api/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`. Not needed until reminders exist.
+Supabase > Integrations > Cron: a job every 5 minutes that sends `POST https://<your-app>.vercel.app/api/jobs/tick` with header `Authorization: Bearer <CRON_SECRET>`. Needed from S2.4: it extends deadlines 12 months ahead each day and fills in due dates once a new holiday list ships. Daily is enough until reminders arrive in S3.
 
 ## 6. Claude Code cloud sessions
 

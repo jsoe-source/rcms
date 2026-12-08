@@ -240,7 +240,8 @@
       "first_due": "Isi jatuh tempo pertama.",
       "business_day_rule": "Pilih aturan untuk akhir pekan dan hari libur nasional.",
       "invalid": "Ada isian yang kosong atau terlalu panjang.",
-      "conflict": "Departemen, dokumen, atau klausul tidak valid untuk perusahaan ini."
+      "conflict": "Departemen, dokumen, atau klausul tidak valid untuk perusahaan ini.",
+      "collective_leave_policy": "Perusahaan belum menentukan apakah cuti bersama dihitung sebagai hari kerja. Admin dapat mengaturnya di Pengaturan."
     },
     "detail": {
       "back": "Semua kewajiban",
@@ -264,6 +265,53 @@
       "updated": "Diubah",
       "activated": "Diaktifkan",
       "retired": "Dihentikan"
+    },
+    "occurrences": {
+      "title": "Jatuh tempo",
+      "empty": "Belum ada jatuh tempo. Jatuh tempo dibuat saat kewajiban diaktifkan.",
+      "due": "Jatuh tempo",
+      "status": "Status",
+      "note": "Catatan",
+      "lastChange": "Perubahan terakhir",
+      "moved": "Dijadwalkan {date}; digeser oleh aturan hari kerja.",
+      "pending": "Jatuh tempo belum dapat ditentukan: daftar hari libur {year} belum terbit.",
+      "overdue": "Terlambat",
+      "statuses": {
+        "open": "Terbuka",
+        "in_progress": "Dikerjakan",
+        "submitted": "Diajukan",
+        "completed": "Selesai",
+        "not_applicable": "Tidak berlaku",
+        "cancelled": "Dibatalkan"
+      },
+      "actions": {
+        "start": "Mulai",
+        "submit": "Ajukan",
+        "approve": "Setujui",
+        "return": "Kembalikan",
+        "waive": "Tidak berlaku"
+      },
+      "notePlaceholder": "Alasan (wajib untuk mengembalikan atau menandai tidak berlaku)",
+      "problems": {
+        "not_found": "Jatuh tempo ini sudah tidak ada.",
+        "transition": "Perubahan status tersebut tidak diizinkan.",
+        "note_required": "Isi alasannya.",
+        "not_assigned": "Hanya PIC atau PIC cadangan yang dapat memperbarui jatuh tempo ini.",
+        "invalid": "Tindakan tersebut tidak valid."
+      },
+      "horizon": "Jatuh tempo dibuat 12 bulan ke depan dan diperpanjang setiap hari."
     }
+  },
+  "settings": {
+    "title": "Pengaturan perusahaan",
+    "collectiveLeave": "Cuti bersama",
+    "intro": "Kewajiban yang jatuh temponya digeser ke hari kerja sebelum atau sesudahnya akan melewati akhir pekan dan hari libur nasional. Tentukan apakah hari cuti bersama juga dilewati.",
+    "non_business_day": "Bukan hari kerja: jatuh tempo pada cuti bersama digeser seperti pada hari libur nasional",
+    "business_day": "Hari kerja: hanya akhir pekan dan hari libur nasional yang menggeser jatuh tempo",
+    "notSet": "Belum dipilih. Kewajiban yang menggeser jatuh tempo ke hari kerja tidak dapat diaktifkan sebelum Anda memilih.",
+    "save": "Simpan",
+    "saved": "Tersimpan. {count, plural, =0 {Tidak ada jatuh tempo yang berubah.} other {# jatuh tempo digeser.}}",
+    "source": "Daftar hari libur mencakup {years}, dari SKB 3 Menteri.",
+    "invalid": "Pilih salah satu opsi."
   }
 }
