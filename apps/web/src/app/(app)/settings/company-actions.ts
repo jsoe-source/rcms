@@ -1,0 +1,113 @@
+'use server';
+
+import type { Permission } from '@rcms/core';
+import { revalidatePath } from 'next/cache';
+import { requirePermission } from '@/lib/authorize';
+import {
+  archiveDepartment,
+  archiveLegalEntity,
+  createLegalEntity,
+  renameCompany,
+  updateLegalEntity,
+  CompanyError,
+  type CompanyProblem,
+  createDepartment,
+  inviteMember,
+  removeMember,
+  renameDepartment,
+  updateMember,
+} from '@/lib/company/service';
+import { getDb } from '@/lib/db';
+
+export interface CompanyFormState {
+  problems: CompanyProblem[];
+  done?: boolean;
+}
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? '');
+
+async function run(
+  permission: Permission,
+  path: string,
+  fn: (actor: { tenantId: string; userId: string }) => Promise<unknown>,
+): Promise<CompanyFormState> {
+  const session = await requirePermission(permission);
+  try {
+    await fn({ tenantId: session.tenantId, userId: session.user.id });
+  } catch (error) {
+    if (error instanceof CompanyError) return { problems: error.problems };
+    throw error;
+  }
+  revalidatePath(path);
+  return { problems: [], done: true };
+}
+
+export async function createDepartmentAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/departments', (a) =>
+    createDepartment(getDb(), a, { name: str(f, 'name'), legalEntityId: str(f, 'legalEntityId') }),
+  );
+}
+
+export async function renameDepartmentAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/departments', (a) =>
+    renameDepartment(getDb(), a, str(f, 'id'), str(f, 'name')),
+  );
+}
+
+export async function archiveDepartmentAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/departments', (a) =>
+    archiveDepartment(getDb(), a, str(f, 'id')),
+  );
+}
+
+export async function inviteMemberAction(_: CompanyFormState, f: FormData) {
+  return run('members.manage', '/settings/members', (a) =>
+    inviteMember(getDb(), a, {
+      email: str(f, 'email'),
+      fullName: str(f, 'fullName'),
+      role: str(f, 'role'),
+      departmentId: str(f, 'departmentId'),
+    }),
+  );
+}
+
+export async function updateMemberAction(_: CompanyFormState, f: FormData) {
+  return run('members.manage', '/settings/members', (a) =>
+    updateMember(getDb(), a, str(f, 'id'), {
+      role: str(f, 'role'),
+      departmentId: str(f, 'departmentId'),
+    }),
+  );
+}
+
+export async function removeMemberAction(_: CompanyFormState, f: FormData) {
+  return run('members.manage', '/settings/members', (a) => removeMember(getDb(), a, str(f, 'id')));
+}
+
+export async function renameCompanyAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings', (a) => renameCompany(getDb(), a, str(f, 'name')));
+}
+
+const entityFields = (f: FormData) => ({
+  name: str(f, 'name'),
+  sector: str(f, 'sector'),
+  regulators: str(f, 'regulators'),
+});
+
+export async function createLegalEntityAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/entities', (a) =>
+    createLegalEntity(getDb(), a, entityFields(f)),
+  );
+}
+
+export async function updateLegalEntityAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/entities', (a) =>
+    updateLegalEntity(getDb(), a, str(f, 'id'), entityFields(f)),
+  );
+}
+
+export async function archiveLegalEntityAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/entities', (a) =>
+    archiveLegalEntity(getDb(), a, str(f, 'id')),
+  );
+}

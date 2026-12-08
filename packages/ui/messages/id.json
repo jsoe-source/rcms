@@ -313,5 +313,84 @@
     "saved": "Tersimpan. {count, plural, =0 {Tidak ada jatuh tempo yang berubah.} other {# jatuh tempo digeser.}}",
     "source": "Daftar hari libur mencakup {years}, dari SKB 3 Menteri.",
     "invalid": "Pilih salah satu opsi."
+  },
+  "company": {
+    "tabs": {
+      "general": "Umum",
+      "entities": "Badan hukum",
+      "departments": "Departemen",
+      "members": "Anggota",
+      "roles": "Peran"
+    },
+    "save": "Simpan",
+    "add": "Tambah",
+    "archive": "Arsipkan",
+    "archived": "Diarsipkan",
+    "profile": {
+      "title": "Perusahaan",
+      "name": "Nama perusahaan",
+      "region": "Lokasi data: {region}"
+    },
+    "sectors": {
+      "multifinance": "Multifinance",
+      "insurance": "Asuransi",
+      "securities": "Sekuritas",
+      "bank": "Bank",
+      "listed_company": "Perusahaan terbuka",
+      "other": "Lainnya"
+    },
+    "entities": {
+      "title": "Badan hukum",
+      "intro": "Perusahaan (PT) berizin dalam grup Anda. Setiap kewajiban dan departemen termasuk dalam salah satunya.",
+      "add": "Tambah badan hukum",
+      "name": "Nama, mis. PT …",
+      "sector": "Sektor",
+      "regulators": "Regulator",
+      "regulatorsHint": "Regulator, pisahkan dengan koma"
+    },
+    "departments": {
+      "title": "Departemen",
+      "intro": "Tim pemilik kewajiban, seperti Kepatuhan, Keuangan, atau Legal.",
+      "add": "Tambah departemen",
+      "name": "Nama departemen",
+      "entity": "Badan hukum",
+      "members": "Anggota",
+      "empty": "Belum ada departemen."
+    },
+    "members": {
+      "title": "Anggota",
+      "intro": "Orang yang dapat masuk ke perusahaan ini, beserta peran dan departemennya.",
+      "invite": "Tambah anggota",
+      "inviteButton": "Tambah anggota",
+      "inviteHint": "Tidak ada email yang dikirim. Minta mereka membuka aplikasi dan masuk dengan alamat email ini; mereka akan menerima tautan masuk.",
+      "name": "Nama lengkap",
+      "email": "Email",
+      "role": "Peran",
+      "department": "Departemen",
+      "noDepartment": "Tanpa departemen",
+      "you": "Anda",
+      "signedIn": "Sudah pernah masuk",
+      "notSignedIn": "Belum pernah masuk",
+      "remove": "Cabut akses"
+    },
+    "roles": {
+      "title": "Peran",
+      "intro": "Apa yang dapat dilakukan setiap peran. Peran bersifat tetap pada versi ini; ubah peran seseorang di tab Anggota.",
+      "permission": "Izin",
+      "yes": "Diizinkan",
+      "no": "Tidak diizinkan"
+    },
+    "problems": {
+      "not_found": "Data ini sudah tidak ada.",
+      "invalid": "Ada isian yang kosong atau tidak valid.",
+      "duplicate": "Nama tersebut sudah digunakan.",
+      "entity_required": "Pilih badan hukum.",
+      "in_use": "Masih digunakan oleh kewajiban terbuka atau departemen aktif. Pindahkan atau hentikan dulu.",
+      "already_member": "Orang ini sudah menjadi anggota.",
+      "user_archived": "Akun ini sudah dinonaktifkan. Hubungi dukungan.",
+      "last_admin": "Perusahaan memerlukan setidaknya satu administrator.",
+      "is_pic": "Orang ini menjadi PIC atau cadangan pada kewajiban terbuka. Alihkan dulu.",
+      "last_entity": "Perusahaan memerlukan setidaknya satu badan hukum."
+    }
   }
 }
