@@ -16,10 +16,50 @@
   "home": {
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
-    "company": "Company",
-    "role": "Your role",
-    "permissions": "What you can do",
-    "comingSoon": "Obligations, reminders, licenses, regulatory events and reports arrive in the next build stages."
+    "context": "{company} · {role}",
+    "today": "Today in Jakarta: {date}",
+    "cards": {
+      "overdue": "Overdue",
+      "within7": "Due in the next 7 days",
+      "within30": "Due in the next 30 days",
+      "awaitingApproval": "Awaiting approval",
+      "undated": "No due date yet",
+      "incomplete": "Obligations missing a PIC or date"
+    },
+    "cardHints": {
+      "overdue": "Open or in progress, past the due date",
+      "within7": "Due today up to 7 days from now",
+      "within30": "Includes the next 7 days",
+      "awaitingApproval": "Submitted by the PIC, waiting for review",
+      "undated": "The holiday list for that year is not published yet",
+      "incomplete": "Drafts that cannot be activated yet"
+    },
+    "attention": "Needs attention",
+    "attentionHint": "Overdue deadlines, then those due in the next 7 days.",
+    "attentionEmpty": "Nothing overdue or due in the next 7 days.",
+    "byDepartment": "By department",
+    "byPic": "By PIC",
+    "noDepartment": "No department",
+    "noPic": "No PIC",
+    "groupsEmpty": "No outstanding deadlines.",
+    "incomplete": "Obligations missing a PIC or date",
+    "missingPic": "No PIC",
+    "missingDate": "No first due date or business-day rule",
+    "viewAll": "View all deadlines",
+    "mine": "My deadlines",
+    "mineHint": "Deadlines where you are the PIC or backup PIC.",
+    "mineEmpty": "You have no outstanding deadlines.",
+    "department": "My department: {name}",
+    "departmentHint": "Outstanding deadlines of obligations in your department.",
+    "noDepartmentSet": "Your membership has no department, so there is no department summary. An admin can set it under Settings → Members.",
+    "columns": {
+      "group": "Name",
+      "overdue": "Overdue",
+      "within7": "7 days",
+      "within30": "30 days",
+      "awaitingApproval": "Awaiting approval",
+      "outstanding": "All outstanding"
+    }
   },
   "selectTenant": {
     "title": "Choose a company",
@@ -47,6 +87,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "obligations": "Obligations",
+    "deadlines": "Deadlines",
     "documents": "Documents",
     "licenses": "Licenses & permits",
     "people": "Licensed people",
@@ -396,5 +437,44 @@
       "is_pic": "This person is PIC or backup on open obligations. Reassign them first.",
       "last_entity": "The company needs at least one legal entity."
     }
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "intro": "Every deadline of every obligation, with filters. Due dates are in Jakarta time.",
+    "views": {
+      "outstanding": "All outstanding",
+      "overdue": "Overdue",
+      "within7": "Due in the next 7 days",
+      "within30": "Due in the next 30 days",
+      "awaiting_approval": "Awaiting approval",
+      "undated": "No due date yet",
+      "closed": "Completed or not applicable"
+    },
+    "filters": {
+      "view": "Show",
+      "status": "Status",
+      "department": "Department",
+      "pic": "PIC",
+      "risk": "Risk",
+      "from": "Due from",
+      "to": "Due to",
+      "mine": "Only mine",
+      "any": "Any",
+      "noDepartment": "No department",
+      "apply": "Apply",
+      "clear": "Clear filters"
+    },
+    "columns": {
+      "due": "Due date",
+      "obligation": "Obligation",
+      "pic": "PIC",
+      "department": "Department",
+      "risk": "Risk",
+      "status": "Status"
+    },
+    "count": "{count, plural, one {# deadline} other {# deadlines}}",
+    "truncated": "Showing the first {limit}. Narrow the filters to see the rest.",
+    "empty": "No deadlines match these filters.",
+    "pending": "Pending ({year} holiday list)"
   }
 }

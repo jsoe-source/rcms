@@ -16,10 +16,50 @@
   "home": {
     "title": "Dasbor",
     "welcome": "Selamat datang, {name}",
-    "company": "Perusahaan",
-    "role": "Peran Anda",
-    "permissions": "Yang dapat Anda lakukan",
-    "comingSoon": "Kewajiban, pengingat, izin, peristiwa regulator, dan laporan hadir pada tahap pengembangan berikutnya."
+    "context": "{company} · {role}",
+    "today": "Hari ini di Jakarta: {date}",
+    "cards": {
+      "overdue": "Terlambat",
+      "within7": "Jatuh tempo 7 hari ke depan",
+      "within30": "Jatuh tempo 30 hari ke depan",
+      "awaitingApproval": "Menunggu persetujuan",
+      "undated": "Belum ada tanggal jatuh tempo",
+      "incomplete": "Kewajiban tanpa PIC atau tanggal"
+    },
+    "cardHints": {
+      "overdue": "Terbuka atau sedang dikerjakan, melewati jatuh tempo",
+      "within7": "Jatuh tempo hari ini sampai 7 hari lagi",
+      "within30": "Termasuk 7 hari ke depan",
+      "awaitingApproval": "Sudah diserahkan PIC, menunggu peninjauan",
+      "undated": "Daftar hari libur tahun tersebut belum terbit",
+      "incomplete": "Draf yang belum dapat diaktifkan"
+    },
+    "attention": "Perlu perhatian",
+    "attentionHint": "Tenggat yang terlambat, lalu yang jatuh tempo dalam 7 hari ke depan.",
+    "attentionEmpty": "Tidak ada yang terlambat atau jatuh tempo dalam 7 hari ke depan.",
+    "byDepartment": "Per departemen",
+    "byPic": "Per PIC",
+    "noDepartment": "Tanpa departemen",
+    "noPic": "Tanpa PIC",
+    "groupsEmpty": "Tidak ada tenggat yang belum selesai.",
+    "incomplete": "Kewajiban tanpa PIC atau tanggal",
+    "missingPic": "Tanpa PIC",
+    "missingDate": "Tanpa tanggal jatuh tempo pertama atau aturan hari kerja",
+    "viewAll": "Lihat semua tenggat",
+    "mine": "Tenggat saya",
+    "mineHint": "Tenggat di mana Anda menjadi PIC atau PIC cadangan.",
+    "mineEmpty": "Anda tidak memiliki tenggat yang belum selesai.",
+    "department": "Departemen saya: {name}",
+    "departmentHint": "Tenggat yang belum selesai dari kewajiban di departemen Anda.",
+    "noDepartmentSet": "Keanggotaan Anda belum memiliki departemen, jadi tidak ada ringkasan departemen. Admin dapat mengaturnya di Pengaturan → Anggota.",
+    "columns": {
+      "group": "Nama",
+      "overdue": "Terlambat",
+      "within7": "7 hari",
+      "within30": "30 hari",
+      "awaitingApproval": "Menunggu persetujuan",
+      "outstanding": "Semua yang belum selesai"
+    }
   },
   "selectTenant": {
     "title": "Pilih perusahaan",
@@ -47,6 +87,7 @@
   "nav": {
     "dashboard": "Dasbor",
     "obligations": "Kewajiban",
+    "deadlines": "Tenggat",
     "documents": "Dokumen",
     "licenses": "Izin & perizinan",
     "people": "Personel berlisensi",
@@ -396,5 +437,44 @@
       "is_pic": "Orang ini menjadi PIC atau cadangan pada kewajiban terbuka. Alihkan dulu.",
       "last_entity": "Perusahaan memerlukan setidaknya satu badan hukum."
     }
+  },
+  "deadlines": {
+    "title": "Tenggat",
+    "intro": "Semua tenggat dari semua kewajiban, dengan filter. Tanggal jatuh tempo dalam waktu Jakarta.",
+    "views": {
+      "outstanding": "Semua yang belum selesai",
+      "overdue": "Terlambat",
+      "within7": "Jatuh tempo 7 hari ke depan",
+      "within30": "Jatuh tempo 30 hari ke depan",
+      "awaiting_approval": "Menunggu persetujuan",
+      "undated": "Belum ada tanggal jatuh tempo",
+      "closed": "Selesai atau tidak berlaku"
+    },
+    "filters": {
+      "view": "Tampilkan",
+      "status": "Status",
+      "department": "Departemen",
+      "pic": "PIC",
+      "risk": "Risiko",
+      "from": "Jatuh tempo dari",
+      "to": "Jatuh tempo sampai",
+      "mine": "Hanya milik saya",
+      "any": "Semua",
+      "noDepartment": "Tanpa departemen",
+      "apply": "Terapkan",
+      "clear": "Hapus filter"
+    },
+    "columns": {
+      "due": "Jatuh tempo",
+      "obligation": "Kewajiban",
+      "pic": "PIC",
+      "department": "Departemen",
+      "risk": "Risiko",
+      "status": "Status"
+    },
+    "count": "{count, plural, other {# tenggat}}",
+    "truncated": "Menampilkan {limit} pertama. Persempit filter untuk melihat sisanya.",
+    "empty": "Tidak ada tenggat yang cocok dengan filter ini.",
+    "pending": "Tertunda (daftar libur {year})"
   }
 }

@@ -1,40 +1,183 @@
-import { permissionsFor } from '@rcms/core';
+import { jakartaToday, obligationCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { permissionMessageKey } from '@/lib/navigation';
+import { getComplianceDashboard, getMyDashboard, NO_DEPARTMENT } from '@/lib/dashboard/service';
+import { getDb } from '@/lib/db';
 import { getAppSession } from '@/lib/session';
+import { CountCards, DeadlineTable, deadlinesHref, GroupTable, StatCard } from './deadlines/parts';
 
 export const dynamic = 'force-dynamic';
+
+const panel = 'rounded-lg border border-slate-200 bg-white';
 
 export default async function DashboardPage() {
   const session = await getAppSession();
   if (session.status !== 'ok') redirect('/login');
-  const t = await getTranslations();
+  const db = getDb();
+  const today = jakartaToday(new Date());
+  // PICs get their own work first; everyone else sees the whole company.
+  const companyWide = session.role !== 'pic';
+  const [t, format, company, mine] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+    companyWide ? getComplianceDashboard(db, session.tenantId, today) : Promise.resolve(null),
+    getMyDashboard(db, session.tenantId, session.user.id, today),
+  ]);
+  const longDate = format.dateTime(new Date(`${today}T12:00:00Z`), { dateStyle: 'full' });
+  const showMine = !companyWide || mine.total.outstanding > 0;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeading>{t('home.title')}</PageHeading>
-      <p className="mt-2 text-slate-600">{t('home.welcome', { name: session.user.fullName })}</p>
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-medium text-slate-500">{t('home.company')}</h2>
-          <p className="mt-1 text-lg font-semibold">{session.tenantName}</p>
-          <p className="mt-3 text-sm text-slate-600">
-            {t('home.role')}: <span className="font-medium">{t(`roles.${session.role}`)}</span>
+    <div className="mx-auto max-w-6xl space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <PageHeading>{t('home.title')}</PageHeading>
+          <p className="mt-2 text-slate-600">
+            {t('home.welcome', { name: session.user.fullName })} ·{' '}
+            {t('home.context', {
+              company: session.tenantName,
+              role: t(`roles.${session.role}`),
+            })}
           </p>
-        </section>
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-medium text-slate-500">{t('home.permissions')}</h2>
-          <ul className="mt-2 space-y-1 text-sm text-slate-700">
-            {permissionsFor(session.role).map((p) => (
-              <li key={p}>{t(`permissions.${permissionMessageKey(p)}`)}</li>
-            ))}
-          </ul>
-        </section>
+          <p className="text-sm text-slate-500">{t('home.today', { date: longDate })}</p>
+        </div>
+        <Link href="/deadlines" className="text-sm font-medium text-slate-700 underline">
+          {t('home.viewAll')}
+        </Link>
       </div>
-      <p className="mt-8 text-sm text-slate-500">{t('home.comingSoon')}</p>
+
+      {company ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <CountCards counts={company.total} link={{}} />
+            <StatCard
+              label={t('home.cards.incomplete')}
+              hint={t('home.cardHints.incomplete')}
+              value={company.incomplete.count}
+              tone="warn"
+              href="/obligations?status=draft"
+            />
+          </div>
+
+          <section className={panel}>
+            <div className="border-b border-slate-200 px-4 py-3">
+              <h2 className="font-semibold">{t('home.attention')}</h2>
+              <p className="text-sm text-slate-500">{t('home.attentionHint')}</p>
+            </div>
+            {company.attention.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-slate-500">{t('home.attentionEmpty')}</p>
+            ) : (
+              <DeadlineTable rows={company.attention} today={today} />
+            )}
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <GroupTable
+              title={t('home.byDepartment')}
+              groups={company.byDepartment}
+              param="department"
+              noneLabel={t('home.noDepartment')}
+              noneValue={NO_DEPARTMENT}
+            />
+            <GroupTable
+              title={t('home.byPic')}
+              groups={company.byPic}
+              param="pic"
+              noneLabel={t('home.noPic')}
+              noneValue={null}
+            />
+          </div>
+
+          {company.incomplete.count > 0 ? (
+            <section className={panel}>
+              <h2 className="border-b border-slate-200 px-4 py-3 font-semibold">
+                {t('home.incomplete')}
+              </h2>
+              <ul className="divide-y divide-slate-100 text-sm">
+                {company.incomplete.rows.map((o) => (
+                  <li key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
+                    <span className="font-mono text-xs text-slate-500">
+                      {obligationCode(o.number)}
+                    </span>
+                    <Link
+                      href={`/obligations/${o.id}`}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {o.title}
+                    </Link>
+                    {o.missingPic ? (
+                      <span className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+                        {t('home.missingPic')}
+                      </span>
+                    ) : null}
+                    {o.missingDate ? (
+                      <span className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+                        {t('home.missingDate')}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      ) : null}
+
+      {showMine ? (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold">{t('home.mine')}</h2>
+            <p className="text-sm text-slate-500">{t('home.mineHint')}</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <CountCards counts={mine.total} link={{ mine: '1' }} />
+          </div>
+          <div className={panel}>
+            {mine.rows.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-slate-500">{t('home.mineEmpty')}</p>
+            ) : (
+              <DeadlineTable rows={mine.rows} today={today} />
+            )}
+            {mine.total.outstanding > mine.rows.length ? (
+              <p className="border-t border-slate-100 px-4 py-2 text-sm">
+                <Link href={deadlinesHref({ mine: '1' })} className="underline">
+                  {t('home.viewAll')}
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {!companyWide ? (
+        mine.department ? (
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-lg font-semibold">
+                {t('home.department', { name: mine.department.name ?? '' })}
+              </h2>
+              <p className="text-sm text-slate-500">{t('home.departmentHint')}</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <CountCards
+                counts={mine.department.total}
+                link={{ department: mine.department.id }}
+              />
+            </div>
+            <GroupTable
+              title={t('home.byPic')}
+              groups={mine.department.byPic}
+              param="pic"
+              noneLabel={t('home.noPic')}
+              noneValue={null}
+              link={{ department: mine.department.id }}
+            />
+          </section>
+        ) : (
+          <p className="text-sm text-slate-500">{t('home.noDepartmentSet')}</p>
+        )
+      ) : null}
     </div>
   );
 }
