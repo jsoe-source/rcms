@@ -1,5 +1,5 @@
 {
-  "id": "62f7d806-1bd0-4164-ae32-47221501c4b5",
+  "id": "cb301ef8-6779-48c9-b050-f57cb0af5ee5",
   "prevId": "2743c502-c20a-498e-9dd1-5d50ae55c02c",
   "version": "7",
   "dialect": "postgresql",
@@ -69,9 +69,7 @@
         "app_user_auth_user_id_unique": {
           "name": "app_user_auth_user_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "auth_user_id"
-          ]
+          "columns": ["auth_user_id"]
         }
       },
       "policies": {
@@ -79,27 +77,21 @@
           "name": "app_user_visible_to_tenant_members",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")"
         },
         "app_user_insert": {
           "name": "app_user_insert",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "withCheck": "true"
         },
         "app_user_update_by_tenant_members": {
           "name": "app_user_update_by_tenant_members",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")",
           "withCheck": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")"
         }
@@ -184,12 +176,8 @@
           "tableFrom": "department",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -198,12 +186,8 @@
           "tableFrom": "department",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "head_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["head_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -212,12 +196,8 @@
           "tableFrom": "department",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -226,14 +206,8 @@
           "tableFrom": "department",
           "tableTo": "legal_entity",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "legal_entity_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -243,18 +217,12 @@
         "department_tenant_id_id_key": {
           "name": "department_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         },
         "department_entity_name_key": {
           "name": "department_entity_name_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "legal_entity_id",
-            "name"
-          ]
+          "columns": ["legal_entity_id", "name"]
         }
       },
       "policies": {
@@ -262,9 +230,7 @@
           "name": "department_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -351,12 +317,8 @@
           "tableFrom": "legal_entity",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -365,12 +327,8 @@
           "tableFrom": "legal_entity",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -380,10 +338,7 @@
         "legal_entity_tenant_id_id_key": {
           "name": "legal_entity_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         }
       },
       "policies": {
@@ -391,9 +346,7 @@
           "name": "legal_entity_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -479,12 +432,8 @@
           "tableFrom": "membership",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -493,12 +442,8 @@
           "tableFrom": "membership",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -507,12 +452,8 @@
           "tableFrom": "membership",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -521,14 +462,8 @@
           "tableFrom": "membership",
           "tableTo": "department",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "department_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "department_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -538,10 +473,7 @@
         "membership_tenant_user_key": {
           "name": "membership_tenant_user_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "user_id"
-          ]
+          "columns": ["tenant_id", "user_id"]
         }
       },
       "policies": {
@@ -549,9 +481,7 @@
           "name": "membership_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -629,12 +559,8 @@
           "tableFrom": "tenant",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -644,9 +570,7 @@
         "tenant_slug_unique": {
           "name": "tenant_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {
@@ -654,18 +578,14 @@
           "name": "tenant_select_own",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid"
         },
         "tenant_update_own": {
           "name": "tenant_update_own",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -785,12 +705,8 @@
           "tableFrom": "audit_event",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -799,12 +715,8 @@
           "tableFrom": "audit_event",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -814,10 +726,7 @@
         "audit_event_tenant_seq_key": {
           "name": "audit_event_tenant_seq_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "seq"
-          ]
+          "columns": ["tenant_id", "seq"]
         }
       },
       "policies": {
@@ -825,18 +734,14 @@
           "name": "audit_event_tenant_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         },
         "audit_event_tenant_append": {
           "name": "audit_event_tenant_append",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
       },
@@ -889,6 +794,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "carried_from_clause_id": {
+          "name": "carried_from_clause_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -910,6 +821,28 @@
         }
       },
       "indexes": {
+        "clause_document_carried_from_active_key": {
+          "name": "clause_document_carried_from_active_key",
+          "columns": [
+            {
+              "expression": "document_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "carried_from_clause_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "archived_at is null and carried_from_clause_id is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "clause_document_position_idx": {
           "name": "clause_document_position_idx",
           "columns": [
@@ -938,12 +871,8 @@
           "tableFrom": "clause",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -952,12 +881,8 @@
           "tableFrom": "clause",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -966,14 +891,18 @@
           "tableFrom": "clause",
           "tableTo": "source_document",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "document_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "document_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "clause_carried_from_same_tenant_fk": {
+          "name": "clause_carried_from_same_tenant_fk",
+          "tableFrom": "clause",
+          "tableTo": "clause",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "carried_from_clause_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -983,18 +912,12 @@
         "clause_tenant_id_id_key": {
           "name": "clause_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         },
         "clause_document_id_id_key": {
           "name": "clause_document_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "document_id",
-            "id"
-          ]
+          "columns": ["document_id", "id"]
         }
       },
       "policies": {
@@ -1002,9 +925,7 @@
           "name": "clause_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -1061,12 +982,8 @@
           "tableFrom": "document_family",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1075,12 +992,8 @@
           "tableFrom": "document_family",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1090,10 +1003,7 @@
         "document_family_tenant_id_id_key": {
           "name": "document_family_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         }
       },
       "policies": {
@@ -1101,9 +1011,7 @@
           "name": "document_family_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -1217,12 +1125,8 @@
           "tableFrom": "document_relation",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1231,12 +1135,8 @@
           "tableFrom": "document_relation",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1245,14 +1145,8 @@
           "tableFrom": "document_relation",
           "tableTo": "source_document",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "document_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "document_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1261,14 +1155,8 @@
           "tableFrom": "document_relation",
           "tableTo": "source_document",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "related_document_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "related_document_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1280,9 +1168,7 @@
           "name": "document_relation_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -1380,12 +1266,8 @@
           "tableFrom": "issuer",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1394,12 +1276,8 @@
           "tableFrom": "issuer",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1409,10 +1287,7 @@
         "issuer_tenant_id_id_key": {
           "name": "issuer_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         }
       },
       "policies": {
@@ -1420,9 +1295,7 @@
           "name": "issuer_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -1650,12 +1523,8 @@
           "tableFrom": "source_document",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1664,12 +1533,8 @@
           "tableFrom": "source_document",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1678,14 +1543,8 @@
           "tableFrom": "source_document",
           "tableTo": "legal_entity",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "legal_entity_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1694,14 +1553,8 @@
           "tableFrom": "source_document",
           "tableTo": "issuer",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "issuer_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "issuer_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1710,14 +1563,8 @@
           "tableFrom": "source_document",
           "tableTo": "document_family",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "family_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "family_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1726,14 +1573,8 @@
           "tableFrom": "source_document",
           "tableTo": "source_document",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "supersedes_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "supersedes_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1743,32 +1584,22 @@
         "source_document_family_version_key": {
           "name": "source_document_family_version_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "family_id",
-            "version_no"
-          ]
+          "columns": ["family_id", "version_no"]
         },
         "source_document_supersedes_key": {
           "name": "source_document_supersedes_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "supersedes_id"
-          ]
+          "columns": ["supersedes_id"]
         },
         "source_document_tenant_id_id_key": {
           "name": "source_document_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         },
         "source_document_storage_key_key": {
           "name": "source_document_storage_key_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "storage_key"
-          ]
+          "columns": ["storage_key"]
         }
       },
       "policies": {
@@ -1776,9 +1607,7 @@
           "name": "source_document_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -1985,12 +1814,8 @@
           "tableFrom": "obligation",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1999,12 +1824,8 @@
           "tableFrom": "obligation",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "pic_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pic_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2013,12 +1834,8 @@
           "tableFrom": "obligation",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "backup_pic_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["backup_pic_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2027,12 +1844,8 @@
           "tableFrom": "obligation",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2041,14 +1854,8 @@
           "tableFrom": "obligation",
           "tableTo": "legal_entity",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "legal_entity_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2057,14 +1864,8 @@
           "tableFrom": "obligation",
           "tableTo": "department",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "department_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "department_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2073,14 +1874,8 @@
           "tableFrom": "obligation",
           "tableTo": "source_document",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "source_document_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "source_document_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2089,14 +1884,8 @@
           "tableFrom": "obligation",
           "tableTo": "clause",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "source_clause_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "source_clause_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2105,14 +1894,8 @@
           "tableFrom": "obligation",
           "tableTo": "clause",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "source_document_id",
-            "source_clause_id"
-          ],
-          "columnsTo": [
-            "document_id",
-            "id"
-          ],
+          "columnsFrom": ["source_document_id", "source_clause_id"],
+          "columnsTo": ["document_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2122,18 +1905,12 @@
         "obligation_tenant_id_id_key": {
           "name": "obligation_tenant_id_id_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "id"
-          ]
+          "columns": ["tenant_id", "id"]
         },
         "obligation_tenant_number_key": {
           "name": "obligation_tenant_number_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "tenant_id",
-            "number"
-          ]
+          "columns": ["tenant_id", "number"]
         }
       },
       "policies": {
@@ -2141,9 +1918,7 @@
           "name": "obligation_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -2315,12 +2090,8 @@
           "tableFrom": "occurrence",
           "tableTo": "tenant",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2329,12 +2100,8 @@
           "tableFrom": "occurrence",
           "tableTo": "app_user",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "status_changed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["status_changed_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2343,14 +2110,8 @@
           "tableFrom": "occurrence",
           "tableTo": "obligation",
           "schemaTo": "rcms",
-          "columnsFrom": [
-            "tenant_id",
-            "obligation_id"
-          ],
-          "columnsTo": [
-            "tenant_id",
-            "id"
-          ],
+          "columnsFrom": ["tenant_id", "obligation_id"],
+          "columnsTo": ["tenant_id", "id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2362,9 +2123,7 @@
           "name": "occurrence_tenant_isolation",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "rcms_app"
-          ],
+          "to": ["rcms_app"],
           "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
           "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
         }
@@ -2377,53 +2136,27 @@
     "rcms.collective_leave_policy": {
       "name": "collective_leave_policy",
       "schema": "rcms",
-      "values": [
-        "non_business_day",
-        "business_day"
-      ]
+      "values": ["non_business_day", "business_day"]
     },
     "rcms.member_role": {
       "name": "member_role",
       "schema": "rcms",
-      "values": [
-        "admin",
-        "compliance",
-        "pic",
-        "viewer",
-        "auditor"
-      ]
+      "values": ["admin", "compliance", "pic", "viewer", "auditor"]
     },
     "rcms.sector": {
       "name": "sector",
       "schema": "rcms",
-      "values": [
-        "multifinance",
-        "insurance",
-        "securities",
-        "bank",
-        "listed_company",
-        "other"
-      ]
+      "values": ["multifinance", "insurance", "securities", "bank", "listed_company", "other"]
     },
     "rcms.document_relation_kind": {
       "name": "document_relation_kind",
       "schema": "rcms",
-      "values": [
-        "amends",
-        "supplements",
-        "relates_to"
-      ]
+      "values": ["amends", "supplements", "relates_to"]
     },
     "rcms.issuer_kind": {
       "name": "issuer_kind",
       "schema": "rcms",
-      "values": [
-        "regulator",
-        "government",
-        "counterparty",
-        "vendor",
-        "other"
-      ]
+      "values": ["regulator", "government", "counterparty", "vendor", "other"]
     },
     "rcms.source_document_kind": {
       "name": "source_document_kind",
@@ -2441,62 +2174,32 @@
     "rcms.business_day_rule": {
       "name": "business_day_rule",
       "schema": "rcms",
-      "values": [
-        "keep",
-        "previous_business_day",
-        "next_business_day"
-      ]
+      "values": ["keep", "previous_business_day", "next_business_day"]
     },
     "rcms.obligation_frequency": {
       "name": "obligation_frequency",
       "schema": "rcms",
-      "values": [
-        "once",
-        "monthly",
-        "quarterly",
-        "semiannual",
-        "annual"
-      ]
+      "values": ["once", "monthly", "quarterly", "semiannual", "annual"]
     },
     "rcms.obligation_origin": {
       "name": "obligation_origin",
       "schema": "rcms",
-      "values": [
-        "manual",
-        "import",
-        "ai_confirmed"
-      ]
+      "values": ["manual", "import", "ai_confirmed"]
     },
     "rcms.obligation_status": {
       "name": "obligation_status",
       "schema": "rcms",
-      "values": [
-        "draft",
-        "active",
-        "retired"
-      ]
+      "values": ["draft", "active", "retired"]
     },
     "rcms.occurrence_status": {
       "name": "occurrence_status",
       "schema": "rcms",
-      "values": [
-        "open",
-        "in_progress",
-        "submitted",
-        "completed",
-        "not_applicable",
-        "cancelled"
-      ]
+      "values": ["open", "in_progress", "submitted", "completed", "not_applicable", "cancelled"]
     },
     "rcms.risk_rating": {
       "name": "risk_rating",
       "schema": "rcms",
-      "values": [
-        "low",
-        "medium",
-        "high",
-        "critical"
-      ]
+      "values": ["low", "medium", "high", "critical"]
     }
   },
   "schemas": {

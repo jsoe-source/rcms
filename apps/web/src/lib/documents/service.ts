@@ -12,10 +12,11 @@ import {
   MAX_SOURCE_FILE_BYTES,
   sha256Hex,
 } from '@rcms/docs-pipeline';
-import { jakartaStartOfDay, addDays, isCivilDate, type CivilDate } from '@rcms/core';
+import { jakartaStartOfDay, jakartaToday, addDays, isCivilDate, type CivilDate } from '@rcms/core';
 import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, type SQL } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
+import { LinkError, linkVersionInTx, unlinkVersionInTx, versionInfo } from './linkage';
 import type { ObjectStorage } from './storage';
 
 const { clause, issuer, legalEntity, sourceDocument } = schema;
@@ -29,7 +30,15 @@ export type DocumentKind = (typeof schema.sourceDocumentKindEnum.enumValues)[num
 export const DOCUMENT_KINDS = schema.sourceDocumentKindEnum.enumValues;
 
 /** Problems shown to the user; the UI maps each code to a translated message. */
-export type UploadProblem = 'type' | 'size' | 'extension' | 'content' | 'missing' | 'issuer';
+export type UploadProblem =
+  | 'type'
+  | 'size'
+  | 'extension'
+  | 'content'
+  | 'missing'
+  | 'issuer'
+  | 'dates' // expiry before the effective date
+  | 'version'; // the chosen previous version cannot take this document as its next version
 
 export class UploadError extends Error {
   constructor(readonly problem: UploadProblem) {
@@ -84,11 +93,22 @@ export const completeUploadInput = z.object({
     .transform((v) => v || null),
   issuedOn: optionalDate,
   effectiveOn: optionalDate,
+  expiresOn: optionalDate,
   legalEntityId: z
     .union([z.uuid(), z.literal('')])
     .optional()
     .transform((v) => v || null),
+  /** Optional: the document this upload is the next version of (R8.1). */
+  previousVersionId: z
+    .union([z.uuid(), z.literal('')])
+    .optional()
+    .transform((v) => v || null),
 });
+
+/** An expiry date cannot come before the effective date. */
+function assertDates(d: { effectiveOn: string | null; expiresOn: string | null }) {
+  if (d.effectiveOn && d.expiresOn && d.expiresOn < d.effectiveOn) throw new UploadError('dates');
+}
 
 /** An issuer can be chosen only while it is active in this company. */
 async function assertActiveIssuer(tx: Tx, issuerId: string | null) {
@@ -115,6 +135,7 @@ export async function completeUpload(
   input: z.input<typeof completeUploadInput>,
 ): Promise<CompleteUploadResult> {
   const doc = completeUploadInput.parse(input);
+  assertDates(doc);
   // Only keys issued for this tenant; the key is the only trusted link to the file.
   const prefix = keyPrefix(actor.tenantId);
   if (!doc.key.startsWith(prefix) || doc.key.slice(prefix.length).includes('/')) {
@@ -142,7 +163,7 @@ export async function completeUpload(
   if (!contentMatchesType(bytes, doc.mimeType)) return reject('content');
   const sha256 = sha256Hex(bytes);
 
-  const result = await withTenant(db, actor.tenantId, async (tx) => {
+  const record = withTenant(db, actor.tenantId, async (tx) => {
     await assertActiveIssuer(tx, doc.issuerId);
     const [existing] = await tx
       .select({ id: sourceDocument.id, storageKey: sourceDocument.storageKey })
@@ -168,6 +189,7 @@ export async function completeUpload(
         issuerId: doc.issuerId,
         issuedOn: doc.issuedOn,
         effectiveOn: doc.effectiveOn,
+        expiresOn: doc.expiresOn,
         storageKey: doc.key,
         fileName: doc.fileName,
         mimeType: doc.mimeType,
@@ -192,7 +214,17 @@ export async function completeUpload(
         sha256,
       },
     });
+    if (doc.previousVersionId) {
+      await linkVersionInTx(tx, actor, doc.previousVersionId, row!.id).catch((error: unknown) => {
+        throw error instanceof LinkError ? new UploadError('version') : error;
+      });
+    }
     return { status: 'created' as const, id: row!.id, keep: true };
+  });
+  // A rejected link rolls the record back; the uploaded copy is then not needed either.
+  const result = await record.catch(async (error: unknown) => {
+    if (error instanceof UploadError && error.problem === 'version') await storage.discard(doc.key);
+    throw error;
   });
   // The new copy of a file already in the library is not needed. (Never discard a
   // key that a document points to, e.g. when the same upload is completed twice.)
@@ -209,6 +241,8 @@ export interface DocumentFilters {
   /** Upload date range, as Jakarta calendar days (inclusive). */
   uploadedFrom?: CivilDate;
   uploadedTo?: CivilDate;
+  /** Hide versions that a later version has superseded (R8.1). */
+  latestOnly?: boolean;
 }
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -225,11 +259,17 @@ export function parseDocumentFilters(p: Record<string, string | undefined>): Doc
   }
   if (p.from && isCivilDate(p.from)) f.uploadedFrom = p.from;
   if (p.to && isCivilDate(p.to)) f.uploadedTo = p.to;
+  if (p.latest === '1') f.latestOnly = true;
   return f;
 }
 
-/** The company's active documents, newest first, with their issuer. */
-export async function listDocuments(db: Db, tenantId: string, filters: DocumentFilters = {}) {
+/** The company's active documents, newest first, with their issuer, version and status. */
+export async function listDocuments(
+  db: Db,
+  tenantId: string,
+  filters: DocumentFilters = {},
+  now = new Date(),
+) {
   const conditions: SQL[] = [isNull(sourceDocument.archivedAt)];
   // Every word must match somewhere, so "ojk 2023" finds an OJK document from 2023.
   for (const word of filters.q?.split(/\s+/).filter(Boolean) ?? []) {
@@ -256,13 +296,17 @@ export async function listDocuments(db: Db, tenantId: string, filters: DocumentF
       lt(sourceDocument.createdAt, jakartaStartOfDay(addDays(filters.uploadedTo, 1))),
     );
   }
-  return withTenant(db, tenantId, (tx) =>
-    tx
+  return withTenant(db, tenantId, async (tx) => {
+    const rows = await tx
       .select({
         id: sourceDocument.id,
         title: sourceDocument.title,
         kind: sourceDocument.kind,
         reference: sourceDocument.reference,
+        familyId: sourceDocument.familyId,
+        versionNo: sourceDocument.versionNo,
+        effectiveOn: sourceDocument.effectiveOn,
+        expiresOn: sourceDocument.expiresOn,
         legacyIssuer: sourceDocument.issuer,
         issuerId: sourceDocument.issuerId,
         issuerName: issuer.name,
@@ -274,8 +318,12 @@ export async function listDocuments(db: Db, tenantId: string, filters: DocumentF
       .from(sourceDocument)
       .leftJoin(issuer, eq(issuer.id, sourceDocument.issuerId))
       .where(and(...conditions))
-      .orderBy(desc(sourceDocument.createdAt)),
-  );
+      .orderBy(desc(sourceDocument.createdAt));
+    const statuses = await versionInfo(tx, rows, jakartaToday(now));
+    return rows
+      .map((r) => ({ ...r, status: statuses.get(r.id)! }))
+      .filter((r) => !filters.latestOnly || r.status !== 'superseded');
+  });
 }
 
 /** Active issuers for pickers and filters. */
@@ -296,6 +344,7 @@ export const documentDetailsInput = completeUploadInput.pick({
   issuerId: true,
   issuedOn: true,
   effectiveOn: true,
+  expiresOn: true,
   legalEntityId: true,
 });
 
@@ -306,6 +355,7 @@ const DETAIL_FIELDS = [
   'issuerId',
   'issuedOn',
   'effectiveOn',
+  'expiresOn',
   'legalEntityId',
 ] as const;
 
@@ -317,6 +367,7 @@ export async function updateDocumentDetails(
   input: z.input<typeof documentDetailsInput>,
 ) {
   const data = documentDetailsInput.parse(input);
+  assertDates(data);
   if (!z.uuid().safeParse(id).success) throw new UploadError('missing');
   return withTenant(db, actor.tenantId, async (tx) => {
     const [current] = await tx
@@ -440,10 +491,20 @@ export async function addClause(db: Db, actor: Actor, input: z.input<typeof addC
   });
 }
 
-/** Archives (never deletes) a document; the file and its clauses stay for the audit trail. */
+/**
+ * Archives (never deletes) a document; the file and its clauses stay for the
+ * audit trail. The newest version of a history leaves the history first; an
+ * older version cannot be archived (LinkError 'hasLaterVersion').
+ */
 export async function archiveDocument(db: Db, actor: Actor, documentId: string) {
   if (!z.uuid().safeParse(documentId).success) return false;
   return withTenant(db, actor.tenantId, async (tx) => {
+    const [current] = await tx
+      .select({ familyId: sourceDocument.familyId, archivedAt: sourceDocument.archivedAt })
+      .from(sourceDocument)
+      .where(eq(sourceDocument.id, documentId))
+      .for('update');
+    if (current?.familyId && !current.archivedAt) await unlinkVersionInTx(tx, actor, documentId);
     const [row] = await tx
       .update(sourceDocument)
       .set({ archivedAt: new Date() })

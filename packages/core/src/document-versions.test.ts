@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  moveObligationsByDefault,
   relationDirection,
   renewalDate,
   standaloneStatus,
@@ -114,5 +115,14 @@ describe('relationDirection', () => {
     const r = { documentId: 'addendum', relatedDocumentId: 'agreement' };
     expect(relationDirection(r, 'addendum')).toBe('outgoing');
     expect(relationDirection(r, 'agreement')).toBe('incoming');
+  });
+});
+
+describe('moveObligationsByDefault', () => {
+  it('moves obligations by default only into a version already in effect', () => {
+    expect(moveObligationsByDefault('current')).toBe(true);
+    expect(moveObligationsByDefault('expired')).toBe(true);
+    expect(moveObligationsByDefault('upcoming')).toBe(false);
+    expect(moveObligationsByDefault('superseded')).toBe(false);
   });
 });

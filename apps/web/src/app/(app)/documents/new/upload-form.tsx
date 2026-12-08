@@ -32,21 +32,40 @@ const input = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-
  * PDFs never pass through our server's request limit), then asks the server to
  * check, fingerprint and record the file.
  */
+export interface VersionCandidate {
+  id: string;
+  title: string;
+  kind: string;
+  issuerId: string | null;
+  legalEntityId: string | null;
+  versionNo: number | null;
+  familyTitle: string | null;
+}
+
 export function UploadForm({
   kinds,
   legalEntities,
   issuers,
   canManageIssuers,
+  candidates,
+  previousId,
 }: {
   kinds: string[];
   legalEntities: { id: string; name: string }[];
   issuers: { id: string; name: string; shortName: string | null }[];
   canManageIssuers: boolean;
+  /** Documents that can take a new version (standalone or newest of their history). */
+  candidates: VersionCandidate[];
+  /** Preselected earlier version ("Upload new version" on a document page). */
+  previousId?: string;
 }) {
   const t = useTranslations('documents');
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>('idle');
   const [problem, setProblem] = useState<string | null>(null);
+  const preset = candidates.find((c) => c.id === previousId);
+  // Standalone is the default (R8.1.1); a version history only when chosen.
+  const [mode, setMode] = useState<'standalone' | 'version'>(preset ? 'version' : 'standalone');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,17 +101,25 @@ export function UploadForm({
         'issuerId',
         'issuedOn',
         'effectiveOn',
+        'expiresOn',
         'legalEntityId',
       ]) {
         fields[name] = String(form.get(name) ?? '');
       }
+      fields.previousVersionId =
+        mode === 'version' ? String(form.get('previousVersionId') ?? '') : '';
       const done = await completeUploadAction(fields);
       if (!done.ok) throw new Error(done.problem);
-      router.push(`/documents/${done.id}${done.status === 'duplicate' ? '?duplicate=1' : ''}`);
+      if (done.status === 'duplicate') router.push(`/documents/${done.id}?duplicate=1`);
+      // A new version goes straight to choosing which clauses to bring forward.
+      else if (fields.previousVersionId) router.push(`/documents/${done.id}/carry?after=upload`);
+      else router.push(`/documents/${done.id}`);
     } catch (error) {
       const code = error instanceof Error ? error.message : 'failed';
       setProblem(
-        ['type', 'extension', 'size', 'content', 'missing', 'issuer'].includes(code)
+        ['type', 'extension', 'size', 'content', 'missing', 'issuer', 'dates', 'version'].includes(
+          code,
+        )
           ? code
           : 'failed',
       );
@@ -124,12 +151,23 @@ export function UploadForm({
       </label>
       <label className="block">
         <span className="text-sm font-medium">{t('form.title')}</span>
-        <input name="title" required maxLength={300} className={input} />
+        <input
+          name="title"
+          required
+          maxLength={300}
+          defaultValue={preset?.title ?? ''}
+          className={input}
+        />
       </label>
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="text-sm font-medium">{t('form.kind')}</span>
-          <select name="kind" required defaultValue="regulation" className={input}>
+          <select
+            name="kind"
+            required
+            defaultValue={preset?.kind ?? 'regulation'}
+            className={input}
+          >
             {kinds.map((k) => (
               <option key={k} value={k}>
                 {t(`kinds.${k as 'other'}`)}
@@ -139,7 +177,7 @@ export function UploadForm({
         </label>
         <label className="block">
           <span className="text-sm font-medium">{t('form.issuer')}</span>
-          <select name="issuerId" defaultValue="" className={input}>
+          <select name="issuerId" defaultValue={preset?.issuerId ?? ''} className={input}>
             <option value="">{t('form.noIssuer')}</option>
             {issuers.map((i) => (
               <option key={i.id} value={i.id}>
@@ -163,7 +201,7 @@ export function UploadForm({
         <input name="reference" maxLength={500} className={input} />
         <span className="mt-1 block text-xs text-slate-500">{t('form.referenceHint')}</span>
       </label>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-3">
         <label className="block">
           <span className="text-sm font-medium">{t('form.issuedOn')}</span>
           <input name="issuedOn" type="date" className={input} />
@@ -172,11 +210,68 @@ export function UploadForm({
           <span className="text-sm font-medium">{t('form.effectiveOn')}</span>
           <input name="effectiveOn" type="date" className={input} />
         </label>
+        <label className="block">
+          <span className="text-sm font-medium">{t('form.expiresOn')}</span>
+          <input name="expiresOn" type="date" className={input} />
+        </label>
       </div>
+      <fieldset className="rounded-md border border-slate-200 p-4">
+        <legend className="px-1 text-sm font-medium">{t('form.versioning')}</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="radio"
+            name="versioning"
+            value="standalone"
+            checked={mode === 'standalone'}
+            onChange={() => setMode('standalone')}
+            className="mt-1"
+          />
+          <span>
+            {t('form.standalone')}
+            <span className="block text-xs text-slate-500">{t('form.standaloneHint')}</span>
+          </span>
+        </label>
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input
+            type="radio"
+            name="versioning"
+            value="version"
+            checked={mode === 'version'}
+            onChange={() => setMode('version')}
+            disabled={candidates.length === 0}
+            className="mt-1"
+          />
+          <span>
+            {t('form.newVersion')}
+            <span className="block text-xs text-slate-500">{t('form.newVersionHint')}</span>
+          </span>
+        </label>
+        {mode === 'version' ? (
+          <label className="mt-3 block">
+            <span className="text-sm font-medium">{t('form.previousVersion')}</span>
+            <select
+              name="previousVersionId"
+              required
+              defaultValue={preset?.id ?? ''}
+              className={input}
+            >
+              <option value="" disabled>
+                {t('form.choosePrevious')}
+              </option>
+              {candidates.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {(c.versionNo ? `${c.familyTitle} · v${c.versionNo}: ${c.title}` : c.title) +
+                    ` · ${t(`kinds.${c.kind as 'other'}`)}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+      </fieldset>
       {legalEntities.length > 1 ? (
         <label className="block">
           <span className="text-sm font-medium">{t('form.legalEntity')}</span>
-          <select name="legalEntityId" defaultValue="" className={input}>
+          <select name="legalEntityId" defaultValue={preset?.legalEntityId ?? ''} className={input}>
             <option value="">{t('form.anyEntity')}</option>
             {legalEntities.map((e) => (
               <option key={e.id} value={e.id}>

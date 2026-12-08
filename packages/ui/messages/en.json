@@ -122,12 +122,15 @@
       "kind": "Type",
       "reference": "Reference",
       "issuer": "Issued by",
+      "version": "Version",
+      "expires": "Expires",
       "uploaded": "Uploaded",
       "size": "Size"
     },
     "kinds": {
       "regulation": "Regulation",
       "contract": "Contract",
+      "deed": "Deed",
       "license": "License or permit",
       "regulator_letter": "Regulator letter",
       "internal_policy": "Internal policy",
@@ -144,6 +147,7 @@
       "issuer": "Issued by",
       "issuedOn": "Issue date",
       "effectiveOn": "Effective date",
+      "expiresOn": "Expiry date",
       "legalEntity": "Applies to",
       "anyEntity": "Whole company",
       "submit": "Upload",
@@ -152,7 +156,14 @@
       "cancel": "Cancel",
       "noIssuer": "Not set",
       "manageIssuers": "Add or edit issuers in Settings",
-      "issuerHint": "Issuers are kept in Settings by an administrator."
+      "issuerHint": "Issuers are kept in Settings by an administrator.",
+      "versioning": "Version history",
+      "standalone": "Standalone document",
+      "standaloneHint": "For example a deed, regulation or letter. No version history.",
+      "newVersion": "New version of an existing document",
+      "newVersionHint": "For example a renewed agreement or license. Same type as the earlier document.",
+      "previousVersion": "Earlier version",
+      "choosePrevious": "Choose a document"
     },
     "problems": {
       "type": "This file type is not supported.",
@@ -162,7 +173,9 @@
       "missing": "The upload did not arrive. Try again.",
       "failed": "The upload failed. Try again.",
       "issuer": "Choose an issuer from the list. That one is not available.",
-      "invalid": "Some details are not valid. Check them and try again."
+      "invalid": "Some details are not valid. Check them and try again.",
+      "dates": "The expiry date cannot be before the effective date.",
+      "version": "That document cannot take this one as its next version. It must be active, of the same type, the newest version, and not take effect later than this one."
     },
     "detail": {
       "back": "All documents",
@@ -218,7 +231,93 @@
       "apply": "Search",
       "clear": "Clear",
       "count": "{count, plural, one {# document} other {# documents}} found",
-      "noMatch": "No documents match this search."
+      "noMatch": "No documents match this search.",
+      "latestOnly": "Latest versions only"
+    },
+    "statuses": {
+      "upcoming": "Upcoming",
+      "current": "Current",
+      "superseded": "Superseded",
+      "expired": "Expired"
+    },
+    "relationKinds": {
+      "amends": "Amends",
+      "supplements": "Supplements",
+      "relates_to": "Relates to"
+    },
+    "relationKindsIncoming": {
+      "amends": "Amended by",
+      "supplements": "Supplemented by",
+      "relates_to": "Related to"
+    },
+    "linkage": {
+      "versionsTitle": "Version history",
+      "historyTitle": "Version history: {title}",
+      "rename": "Rename",
+      "renameSave": "Save name",
+      "colVersion": "Version",
+      "colTitle": "Title",
+      "colEffective": "Effective",
+      "colExpires": "Expires",
+      "colStatus": "Status",
+      "versionLabel": "v{n}",
+      "thisVersion": "(this document)",
+      "standaloneNote": "Standalone document, not part of a version history.",
+      "uploadNewVersion": "Upload new version",
+      "linkEarlier": "Link to an earlier version",
+      "linkEarlierHint": "Use this when this document turns out to be the renewal or replacement of one already in the library.",
+      "linkEarlierSubmit": "Make this the next version",
+      "bringClauses": "Bring clauses from an earlier version",
+      "removeFromHistory": "Remove from version history",
+      "removeHint": "Only the newest version can be removed. If one version is left, it becomes standalone again.",
+      "olderObligations": "{count, plural, one {# obligation still points} other {# obligations still point}} to superseded versions.",
+      "ownObligationsSuperseded": "This version is superseded, but {count, plural, one {# obligation still points} other {# obligations still point}} to it.",
+      "carryLink": "Bring them forward",
+      "relatedTitle": "Related documents",
+      "noRelated": "No related documents.",
+      "addRelated": "Add a link",
+      "thisDocument": "This document",
+      "chooseDocument": "Choose a document",
+      "addRelatedSubmit": "Add link",
+      "removeRelated": "Remove",
+      "archivedOther": "archived",
+      "carriedFrom": "Carried from {source}, {reference}",
+      "changedSinceCarried": "Changed since carried",
+      "linked": "Version history updated.",
+      "unlinked": "Removed from the version history.",
+      "relationAdded": "Link added.",
+      "relationRemoved": "Link removed.",
+      "carried": "{carried, plural, one {# clause} other {# clauses}} brought forward, {moved, plural, one {# obligation} other {# obligations}} moved."
+    },
+    "linkProblems": {
+      "same": "A document cannot be linked to itself.",
+      "archived": "Both documents must be active.",
+      "kind": "A new version must have the same type as the earlier one.",
+      "notLatest": "That document already has a later version. Choose the newest one.",
+      "alreadyVersioned": "This document is already in a version history.",
+      "order": "The new version cannot take effect before the one it replaces.",
+      "missing": "That document or link was not found.",
+      "notInFamily": "This document is not in a version history.",
+      "hasLaterVersion": "This version has a later version. Remove or archive the later versions first.",
+      "notEarlierVersion": "Clauses can only come from an earlier version of the same history.",
+      "relationDuplicate": "That link already exists.",
+      "invalid": "Some details are not valid. Check them and try again."
+    },
+    "carry": {
+      "heading": "Bring clauses into v{n}",
+      "intro": "Each version keeps its own clauses. Tick the clauses to copy into this version; you can edit the copies afterwards. The earlier version does not change.",
+      "from": "From",
+      "change": "Show",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
+      "noClauses": "That version has no clauses.",
+      "noSources": "There is no earlier version to bring clauses from.",
+      "alreadyCarried": "Already in this version",
+      "obligations": "{count, plural, =0 {No obligations} one {# obligation} other {# obligations}}",
+      "moveObligations": "Move its obligations to the new clause",
+      "moveHint": "Ticked by default only when this version is already in effect.",
+      "submit": "Bring the ticked clauses into v{n}",
+      "skip": "Skip for now"
     }
   },
   "obligations": {

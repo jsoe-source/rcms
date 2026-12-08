@@ -13,11 +13,12 @@ import {
 } from '@/lib/documents/service';
 import { ISSUER_KINDS } from '@/lib/company/service';
 import { formatBytes } from './format';
+import { StatusBadge } from './[id]/linkage-section';
 
 export const dynamic = 'force-dynamic';
 
 const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
-const PARAMS = ['q', 'kind', 'issuer', 'issuerKind', 'from', 'to'] as const;
+const PARAMS = ['q', 'kind', 'issuer', 'issuerKind', 'from', 'to', 'latest'] as const;
 
 export default async function DocumentsPage({
   searchParams,
@@ -111,6 +112,15 @@ export default async function DocumentsPage({
           {t('search.uploadedTo')}
           <input type="date" name="to" defaultValue={filters.uploadedTo ?? ''} className={field} />
         </label>
+        <label className="flex items-center gap-2 py-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            name="latest"
+            value="1"
+            defaultChecked={filters.latestOnly ?? false}
+          />
+          {t('search.latestOnly')}
+        </label>
         <button
           type="submit"
           className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
@@ -140,6 +150,8 @@ export default async function DocumentsPage({
                 <th className="px-4 py-2 font-medium">{t('columns.kind')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.reference')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.issuer')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.version')}</th>
+                <th className="px-4 py-2 font-medium">{t('columns.expires')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.uploaded')}</th>
                 <th className="px-4 py-2 text-right font-medium">{t('columns.size')}</th>
               </tr>
@@ -169,6 +181,19 @@ export default async function DocumentsPage({
                     ) : (
                       (d.legacyIssuer ?? '—')
                     )}
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap text-slate-600">
+                    {d.versionNo ? <span className="mr-2">v{d.versionNo}</span> : null}
+                    {d.versionNo || d.status !== 'current' ? (
+                      <StatusBadge status={d.status} />
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap text-slate-600">
+                    {d.expiresOn
+                      ? format.dateTime(new Date(`${d.expiresOn}T12:00:00Z`), {
+                          dateStyle: 'medium',
+                        })
+                      : '—'}
                   </td>
                   <td className="px-4 py-2 text-slate-600">
                     {format.dateTime(d.createdAt, { dateStyle: 'medium' })}

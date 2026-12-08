@@ -197,6 +197,8 @@ export const clause = rcms
       text: text('text').notNull(),
       /** Display order within the document. */
       position: integer('position').notNull(),
+      /** The clause of an earlier version this one was copied from (R8.1.6); null if written here. */
+      carriedFromClauseId: uuid('carried_from_clause_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -207,6 +209,15 @@ export const clause = rcms
         columns: [t.tenantId, t.documentId],
         foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
       }),
+      foreignKey({
+        name: 'clause_carried_from_same_tenant_fk',
+        columns: [t.tenantId, t.carriedFromClauseId],
+        foreignColumns: [t.tenantId, t.id],
+      }),
+      // A source clause is carried into a document at most once while the copy is active.
+      uniqueIndex('clause_document_carried_from_active_key')
+        .on(t.documentId, t.carriedFromClauseId)
+        .where(sql`archived_at is null and carried_from_clause_id is not null`),
       unique('clause_tenant_id_id_key').on(t.tenantId, t.id),
       // Lets an obligation's clause be checked against its document.
       unique('clause_document_id_id_key').on(t.documentId, t.id),

@@ -106,3 +106,13 @@ export function relationDirection(
 ): 'outgoing' | 'incoming' {
   return relation.documentId === viewedFrom ? 'outgoing' : 'incoming';
 }
+
+/**
+ * Whether "Move its obligations to the new clause" starts ticked when clauses
+ * are carried into a version (R8.1.6, decided 8 December 2026): only when that
+ * version is already in effect, so obligations never follow a renewal that
+ * has not started yet.
+ */
+export function moveObligationsByDefault(targetStatus: DocumentStatus): boolean {
+  return targetStatus === 'current' || targetStatus === 'expired';
+}

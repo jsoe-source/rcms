@@ -24,6 +24,7 @@ CREATE TABLE "rcms"."document_relation" (
 );
 --> statement-breakpoint
 ALTER TABLE "rcms"."document_relation" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "rcms"."clause" ADD COLUMN "carried_from_clause_id" uuid;--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD COLUMN "expires_on" date;--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD COLUMN "family_id" uuid;--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD COLUMN "version_no" integer;--> statement-breakpoint
@@ -36,8 +37,10 @@ ALTER TABLE "rcms"."document_relation" ADD CONSTRAINT "document_relation_documen
 ALTER TABLE "rcms"."document_relation" ADD CONSTRAINT "document_relation_related_same_tenant_fk" FOREIGN KEY ("tenant_id","related_document_id") REFERENCES "rcms"."source_document"("tenant_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "document_relation_active_key" ON "rcms"."document_relation" USING btree ("document_id","related_document_id","kind") WHERE archived_at is null;--> statement-breakpoint
 CREATE INDEX "document_relation_related_idx" ON "rcms"."document_relation" USING btree ("related_document_id");--> statement-breakpoint
+ALTER TABLE "rcms"."clause" ADD CONSTRAINT "clause_carried_from_same_tenant_fk" FOREIGN KEY ("tenant_id","carried_from_clause_id") REFERENCES "rcms"."clause"("tenant_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD CONSTRAINT "source_document_family_same_tenant_fk" FOREIGN KEY ("tenant_id","family_id") REFERENCES "rcms"."document_family"("tenant_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD CONSTRAINT "source_document_supersedes_same_tenant_fk" FOREIGN KEY ("tenant_id","supersedes_id") REFERENCES "rcms"."source_document"("tenant_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "clause_document_carried_from_active_key" ON "rcms"."clause" USING btree ("document_id","carried_from_clause_id") WHERE archived_at is null and carried_from_clause_id is not null;--> statement-breakpoint
 CREATE INDEX "source_document_family_idx" ON "rcms"."source_document" USING btree ("family_id");--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD CONSTRAINT "source_document_family_version_key" UNIQUE("family_id","version_no");--> statement-breakpoint
 ALTER TABLE "rcms"."source_document" ADD CONSTRAINT "source_document_supersedes_key" UNIQUE("supersedes_id");--> statement-breakpoint

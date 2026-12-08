@@ -88,6 +88,7 @@ export {
 export {
   DOCUMENT_RELATION_KINDS,
   DOCUMENT_STATUSES,
+  moveObligationsByDefault,
   relationDirection,
   renewalDate,
   standaloneStatus,
