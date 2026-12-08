@@ -1,7 +1,7 @@
 # RCMS Project Context
 
 Regulatory Compliance Management System (RCMS) — project brief and source of truth
-Last updated: 5 December 2026
+Last updated: 8 December 2026
 
 ## 1. Purpose
 
@@ -38,6 +38,7 @@ Requirements added later in the project (beyond the spreadsheet):
 - **People licensing:** track licensed staff, license validity, mandatory and recurring training, renewals, with reminders before deadlines (R5.1, module M7).
 - **Audit readiness:** produce reports and evidence quickly for regulator and internal audits (R6.1, module M8).
 - **Regulatory events:** track regulator queries, formal audits, and formal letters to and from regulators such as OJK, with PICs, SLAs and follow-ups (R7.1, module M9).
+- **Document versions and links:** link a renewed or replaced document to the version it supersedes, so one version is current and renewal dates come from the newest one; link related documents (amends, supplements, relates to); documents such as deeds and regulations stay standalone with no linkage required (R8.1, shared document repository; spec in `docs/modules/document-repository.md`).
 
 ## 3. Root-cause pains
 
