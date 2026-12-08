@@ -3,7 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { type ReactNode, Suspense } from 'react';
 import { navFor } from '@/lib/navigation';
+import { currentTheme } from '@/lib/theme/current';
 import { LanguageSwitcher } from './language-switcher';
+import { ThemeSwitcher } from './theme-switcher';
 import { NavLink } from './nav-link';
 
 interface ShellProps {
@@ -73,6 +75,7 @@ export async function AppShell({
           </div>
           <div className="flex items-center gap-4">
             <Suspense>
+              <ThemeSwitcher current={await currentTheme()} />
               <LanguageSwitcher />
             </Suspense>
             <span className="hidden text-sm text-slate-600 sm:inline">

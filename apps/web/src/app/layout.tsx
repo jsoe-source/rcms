@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { currentTheme } from '@/lib/theme/current';
+import { themeClass } from '@/lib/theme/theme';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const locale = await getLocale();
+  const [locale, theme] = await Promise.all([getLocale(), currentTheme()]);
   return (
-    <html lang={locale}>
+    <html lang={locale} className={themeClass(theme)}>
       <body className="min-h-screen bg-white text-slate-900 antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

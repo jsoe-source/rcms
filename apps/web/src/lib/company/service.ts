@@ -1,5 +1,5 @@
 /**
- * Company admin (S2.4b): departments and members. Callers check permissions
+ * Company admin (S2.4b): departments, members and document issuers. Callers check permissions
  * first (tenant.manage for departments, members.manage for members);
  * everything runs inside withTenant() and audits its writes in the same
  * transaction. Nothing is deleted: departments and memberships are archived.
@@ -11,7 +11,11 @@ import { and, asc, count, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
-const { appUser, department, legalEntity, membership, obligation, tenant } = schema;
+const { appUser, department, issuer, legalEntity, membership, obligation, sourceDocument, tenant } =
+  schema;
+
+export const ISSUER_KINDS = schema.issuerKindEnum.enumValues;
+export type IssuerKind = (typeof ISSUER_KINDS)[number];
 
 export const SECTORS = schema.sectorEnum.enumValues;
 
@@ -546,6 +550,125 @@ export async function removeMember(db: Db, actor: Actor, id: string) {
       entityType: 'membership',
       entityId: id,
       before: { userId: current.userId, role: current.role },
+    });
+  });
+}
+
+// ---------------------------------------------------------------- issuers
+
+export const issuerInput = z.object({
+  name: z.string().trim().min(1).max(200),
+  shortName: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
+  kind: z.enum(ISSUER_KINDS),
+});
+
+/** Every issuer, active first, with how many active documents point to it. */
+export async function listIssuers(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const [rows, docs] = await Promise.all([
+      tx.select().from(issuer).orderBy(asc(issuer.name)),
+      tx
+        .select({ issuerId: sourceDocument.issuerId, n: count() })
+        .from(sourceDocument)
+        .where(isNull(sourceDocument.archivedAt))
+        .groupBy(sourceDocument.issuerId),
+    ]);
+    const byIssuer = new Map(docs.map((d) => [d.issuerId, d.n]));
+    return rows.map((r) => ({ ...r, documentCount: byIssuer.get(r.id) ?? 0 }));
+  });
+}
+
+const issuerSnapshot = (r: { name: string; shortName: string | null; kind: string }) => ({
+  name: r.name,
+  shortName: r.shortName,
+  kind: r.kind,
+});
+
+export async function createIssuer(db: Db, actor: Actor, input: unknown) {
+  const data = parse(issuerInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    try {
+      const [row] = await tx
+        .insert(issuer)
+        .values({ tenantId: actor.tenantId, ...data, createdBy: actor.userId })
+        .returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'issuer.created',
+        entityType: 'issuer',
+        entityId: row!.id,
+        after: issuerSnapshot(row!),
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+async function loadIssuer(tx: Tx, id: string) {
+  if (!isId(id)) throw new CompanyError(['not_found']);
+  const [row] = await tx
+    .select()
+    .from(issuer)
+    .where(and(eq(issuer.id, id), isNull(issuer.archivedAt)))
+    .for('update');
+  if (!row) throw new CompanyError(['not_found']);
+  return row;
+}
+
+export async function updateIssuer(db: Db, actor: Actor, id: string, input: unknown) {
+  const data = parse(issuerInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadIssuer(tx, id);
+    const before = issuerSnapshot(current);
+    const after = issuerSnapshot(data);
+    const changed = (Object.keys(after) as (keyof typeof after)[]).filter(
+      (k) => before[k] !== after[k],
+    );
+    if (changed.length === 0) return current;
+    try {
+      const [row] = await tx.update(issuer).set(data).where(eq(issuer.id, id)).returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'issuer.updated',
+        entityType: 'issuer',
+        entityId: id,
+        before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+        after: Object.fromEntries(changed.map((k) => [k, after[k]])),
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+/**
+ * Archives an issuer: it disappears from the pickers, and documents that point
+ * to it keep showing it. Nothing is deleted.
+ */
+export async function archiveIssuer(db: Db, actor: Actor, id: string) {
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadIssuer(tx, id);
+    await tx.update(issuer).set({ archivedAt: new Date() }).where(eq(issuer.id, id));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'issuer.archived',
+      entityType: 'issuer',
+      entityId: id,
+      before: issuerSnapshot(current),
     });
   });
 }

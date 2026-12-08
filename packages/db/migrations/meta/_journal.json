@@ -57,6 +57,13 @@
       "when": 1796707882638,
       "tag": "0007_company_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796710842641,
+      "tag": "0008_issuers",
+      "breakpoints": true
     }
   ]
 }

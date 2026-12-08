@@ -13,6 +13,7 @@ import {
   applyBusinessDayRule,
   dueDateEndsAt,
   isOverdue,
+  jakartaStartOfDay,
   jakartaToday,
   nextOccurrence,
   nominalDate,
@@ -409,5 +410,6 @@ describe('Asia/Jakarta time', () => {
     expect(dueDateEndsAt('2026-03-31').toISOString()).toBe('2026-03-31T16:59:59.999Z');
     expect(isOverdue('2026-03-31', new Date('2026-03-31T16:59:59.999Z'))).toBe(false);
     expect(isOverdue('2026-03-31', new Date('2026-03-31T17:00:00Z'))).toBe(true);
+    expect(jakartaStartOfDay('2026-04-01').toISOString()).toBe('2026-03-31T17:00:00.000Z');
   });
 });

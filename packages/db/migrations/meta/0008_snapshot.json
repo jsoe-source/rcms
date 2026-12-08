@@ -1,0 +1,1847 @@
+{
+  "id": "2743c502-c20a-498e-9dd1-5d50ae55c02c",
+  "prevId": "ed8711b3-6873-4b36-bd26-ae890cec3b6f",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "rcms.app_user": {
+      "name": "app_user",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "auth_user_id": {
+          "name": "auth_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "app_user_email_lower_key": {
+          "name": "app_user_email_lower_key",
+          "columns": [
+            {
+              "expression": "lower(\"email\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "app_user_auth_user_id_unique": {
+          "name": "app_user_auth_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": ["auth_user_id"]
+        }
+      },
+      "policies": {
+        "app_user_visible_to_tenant_members": {
+          "name": "app_user_visible_to_tenant_members",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["rcms_app"],
+          "using": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")"
+        },
+        "app_user_insert": {
+          "name": "app_user_insert",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["rcms_app"],
+          "withCheck": "true"
+        },
+        "app_user_update_by_tenant_members": {
+          "name": "app_user_update_by_tenant_members",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["rcms_app"],
+          "using": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")",
+          "withCheck": "exists (select 1 from rcms.membership m where m.user_id = \"rcms\".\"app_user\".\"id\")"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.department": {
+      "name": "department",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "legal_entity_id": {
+          "name": "legal_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "head_user_id": {
+          "name": "head_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "department_tenant_idx": {
+          "name": "department_tenant_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "department_tenant_id_tenant_id_fk": {
+          "name": "department_tenant_id_tenant_id_fk",
+          "tableFrom": "department",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "department_head_user_id_app_user_id_fk": {
+          "name": "department_head_user_id_app_user_id_fk",
+          "tableFrom": "department",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["head_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "department_created_by_app_user_id_fk": {
+          "name": "department_created_by_app_user_id_fk",
+          "tableFrom": "department",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "department_legal_entity_same_tenant_fk": {
+          "name": "department_legal_entity_same_tenant_fk",
+          "tableFrom": "department",
+          "tableTo": "legal_entity",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "department_tenant_id_id_key": {
+          "name": "department_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        },
+        "department_entity_name_key": {
+          "name": "department_entity_name_key",
+          "nullsNotDistinct": false,
+          "columns": ["legal_entity_id", "name"]
+        }
+      },
+      "policies": {
+        "department_tenant_isolation": {
+          "name": "department_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.legal_entity": {
+      "name": "legal_entity",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sector": {
+          "name": "sector",
+          "type": "sector",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "regulators": {
+          "name": "regulators",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "legal_entity_tenant_idx": {
+          "name": "legal_entity_tenant_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "legal_entity_tenant_id_tenant_id_fk": {
+          "name": "legal_entity_tenant_id_tenant_id_fk",
+          "tableFrom": "legal_entity",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "legal_entity_created_by_app_user_id_fk": {
+          "name": "legal_entity_created_by_app_user_id_fk",
+          "tableFrom": "legal_entity",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "legal_entity_tenant_id_id_key": {
+          "name": "legal_entity_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        }
+      },
+      "policies": {
+        "legal_entity_tenant_isolation": {
+          "name": "legal_entity_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.membership": {
+      "name": "membership",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "member_role",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "membership_user_idx": {
+          "name": "membership_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "membership_tenant_id_tenant_id_fk": {
+          "name": "membership_tenant_id_tenant_id_fk",
+          "tableFrom": "membership",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "membership_user_id_app_user_id_fk": {
+          "name": "membership_user_id_app_user_id_fk",
+          "tableFrom": "membership",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "membership_created_by_app_user_id_fk": {
+          "name": "membership_created_by_app_user_id_fk",
+          "tableFrom": "membership",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "membership_department_same_tenant_fk": {
+          "name": "membership_department_same_tenant_fk",
+          "tableFrom": "membership",
+          "tableTo": "department",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "department_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "membership_tenant_user_key": {
+          "name": "membership_tenant_user_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "user_id"]
+        }
+      },
+      "policies": {
+        "membership_tenant_isolation": {
+          "name": "membership_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.tenant": {
+      "name": "tenant",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan": {
+          "name": "plan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'prototype'"
+        },
+        "data_region": {
+          "name": "data_region",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ap-southeast-1'"
+        },
+        "collective_leave_policy": {
+          "name": "collective_leave_policy",
+          "type": "collective_leave_policy",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tenant_created_by_app_user_id_fk": {
+          "name": "tenant_created_by_app_user_id_fk",
+          "tableFrom": "tenant",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tenant_slug_unique": {
+          "name": "tenant_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
+        }
+      },
+      "policies": {
+        "tenant_select_own": {
+          "name": "tenant_select_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["rcms_app"],
+          "using": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        },
+        "tenant_update_own": {
+          "name": "tenant_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": ["rcms_app"],
+          "using": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "\"rcms\".\"tenant\".\"id\" = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.audit_event": {
+      "name": "audit_event",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_type": {
+          "name": "entity_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "before": {
+          "name": "before",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prev_hash": {
+          "name": "prev_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "audit_event_entity_idx": {
+          "name": "audit_event_entity_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entity_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "audit_event_tenant_id_tenant_id_fk": {
+          "name": "audit_event_tenant_id_tenant_id_fk",
+          "tableFrom": "audit_event",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "audit_event_actor_user_id_app_user_id_fk": {
+          "name": "audit_event_actor_user_id_app_user_id_fk",
+          "tableFrom": "audit_event",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "audit_event_tenant_seq_key": {
+          "name": "audit_event_tenant_seq_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "seq"]
+        }
+      },
+      "policies": {
+        "audit_event_tenant_read": {
+          "name": "audit_event_tenant_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        },
+        "audit_event_tenant_append": {
+          "name": "audit_event_tenant_append",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": ["rcms_app"],
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.clause": {
+      "name": "clause",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "document_id": {
+          "name": "document_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "heading": {
+          "name": "heading",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "clause_document_position_idx": {
+          "name": "clause_document_position_idx",
+          "columns": [
+            {
+              "expression": "document_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "clause_tenant_id_tenant_id_fk": {
+          "name": "clause_tenant_id_tenant_id_fk",
+          "tableFrom": "clause",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "clause_created_by_app_user_id_fk": {
+          "name": "clause_created_by_app_user_id_fk",
+          "tableFrom": "clause",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "clause_document_same_tenant_fk": {
+          "name": "clause_document_same_tenant_fk",
+          "tableFrom": "clause",
+          "tableTo": "source_document",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "document_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "clause_tenant_id_id_key": {
+          "name": "clause_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        },
+        "clause_document_id_id_key": {
+          "name": "clause_document_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["document_id", "id"]
+        }
+      },
+      "policies": {
+        "clause_tenant_isolation": {
+          "name": "clause_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.issuer": {
+      "name": "issuer",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "short_name": {
+          "name": "short_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "issuer_kind",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "issuer_tenant_name_active_key": {
+          "name": "issuer_tenant_name_active_key",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "archived_at is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "issuer_tenant_id_tenant_id_fk": {
+          "name": "issuer_tenant_id_tenant_id_fk",
+          "tableFrom": "issuer",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "issuer_created_by_app_user_id_fk": {
+          "name": "issuer_created_by_app_user_id_fk",
+          "tableFrom": "issuer",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "issuer_tenant_id_id_key": {
+          "name": "issuer_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        }
+      },
+      "policies": {
+        "issuer_tenant_isolation": {
+          "name": "issuer_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.source_document": {
+      "name": "source_document",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "legal_entity_id": {
+          "name": "legal_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "source_document_kind",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issuer": {
+          "name": "issuer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issuer_id": {
+          "name": "issuer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_on": {
+          "name": "issued_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "effective_on": {
+          "name": "effective_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "storage_key": {
+          "name": "storage_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_name": {
+          "name": "file_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mime_type": {
+          "name": "mime_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size_bytes": {
+          "name": "size_bytes",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "source_document_issuer_idx": {
+          "name": "source_document_issuer_idx",
+          "columns": [
+            {
+              "expression": "issuer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "source_document_tenant_sha256_active_key": {
+          "name": "source_document_tenant_sha256_active_key",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sha256",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "archived_at is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "source_document_tenant_created_idx": {
+          "name": "source_document_tenant_created_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "source_document_tenant_id_tenant_id_fk": {
+          "name": "source_document_tenant_id_tenant_id_fk",
+          "tableFrom": "source_document",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "source_document_created_by_app_user_id_fk": {
+          "name": "source_document_created_by_app_user_id_fk",
+          "tableFrom": "source_document",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "source_document_legal_entity_same_tenant_fk": {
+          "name": "source_document_legal_entity_same_tenant_fk",
+          "tableFrom": "source_document",
+          "tableTo": "legal_entity",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "source_document_issuer_same_tenant_fk": {
+          "name": "source_document_issuer_same_tenant_fk",
+          "tableFrom": "source_document",
+          "tableTo": "issuer",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "issuer_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "source_document_tenant_id_id_key": {
+          "name": "source_document_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        },
+        "source_document_storage_key_key": {
+          "name": "source_document_storage_key_key",
+          "nullsNotDistinct": false,
+          "columns": ["storage_key"]
+        }
+      },
+      "policies": {
+        "source_document_tenant_isolation": {
+          "name": "source_document_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "rcms.obligation": {
+      "name": "obligation",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "legal_entity_id": {
+          "name": "legal_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_document_id": {
+          "name": "source_document_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_clause_id": {
+          "name": "source_clause_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pic_user_id": {
+          "name": "pic_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "backup_pic_user_id": {
+          "name": "backup_pic_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "frequency": {
+          "name": "frequency",
+          "type": "obligation_frequency",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "first_due_on": {
+          "name": "first_due_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "business_day_rule": {
+          "name": "business_day_rule",
+          "type": "business_day_rule",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "risk_rating": {
+          "name": "risk_rating",
+          "type": "risk_rating",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "evidence_required": {
+          "name": "evidence_required",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "obligation_status",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "schedule_version": {
+          "name": "schedule_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "origin": {
+          "name": "origin",
+          "type": "obligation_origin",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'manual'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "obligation_tenant_status_idx": {
+          "name": "obligation_tenant_status_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "obligation_pic_idx": {
+          "name": "obligation_pic_idx",
+          "columns": [
+            {
+              "expression": "pic_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "obligation_tenant_id_tenant_id_fk": {
+          "name": "obligation_tenant_id_tenant_id_fk",
+          "tableFrom": "obligation",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_pic_user_id_app_user_id_fk": {
+          "name": "obligation_pic_user_id_app_user_id_fk",
+          "tableFrom": "obligation",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["pic_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_backup_pic_user_id_app_user_id_fk": {
+          "name": "obligation_backup_pic_user_id_app_user_id_fk",
+          "tableFrom": "obligation",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["backup_pic_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_created_by_app_user_id_fk": {
+          "name": "obligation_created_by_app_user_id_fk",
+          "tableFrom": "obligation",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_legal_entity_same_tenant_fk": {
+          "name": "obligation_legal_entity_same_tenant_fk",
+          "tableFrom": "obligation",
+          "tableTo": "legal_entity",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "legal_entity_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_department_same_tenant_fk": {
+          "name": "obligation_department_same_tenant_fk",
+          "tableFrom": "obligation",
+          "tableTo": "department",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "department_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_document_same_tenant_fk": {
+          "name": "obligation_document_same_tenant_fk",
+          "tableFrom": "obligation",
+          "tableTo": "source_document",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "source_document_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_clause_same_tenant_fk": {
+          "name": "obligation_clause_same_tenant_fk",
+          "tableFrom": "obligation",
+          "tableTo": "clause",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "source_clause_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obligation_clause_in_document_fk": {
+          "name": "obligation_clause_in_document_fk",
+          "tableFrom": "obligation",
+          "tableTo": "clause",
+          "schemaTo": "rcms",
+          "columnsFrom": ["source_document_id", "source_clause_id"],
+          "columnsTo": ["document_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "obligation_tenant_id_id_key": {
+          "name": "obligation_tenant_id_id_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "id"]
+        },
+        "obligation_tenant_number_key": {
+          "name": "obligation_tenant_number_key",
+          "nullsNotDistinct": false,
+          "columns": ["tenant_id", "number"]
+        }
+      },
+      "policies": {
+        "obligation_tenant_isolation": {
+          "name": "obligation_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "obligation_backup_differs_from_pic": {
+          "name": "obligation_backup_differs_from_pic",
+          "value": "\"rcms\".\"obligation\".\"backup_pic_user_id\" is null or \"rcms\".\"obligation\".\"backup_pic_user_id\" <> \"rcms\".\"obligation\".\"pic_user_id\""
+        },
+        "obligation_active_is_complete": {
+          "name": "obligation_active_is_complete",
+          "value": "\"rcms\".\"obligation\".\"status\" <> 'active' or (\"rcms\".\"obligation\".\"pic_user_id\" is not null and \"rcms\".\"obligation\".\"first_due_on\" is not null and \"rcms\".\"obligation\".\"business_day_rule\" is not null)"
+        },
+        "obligation_clause_needs_document": {
+          "name": "obligation_clause_needs_document",
+          "value": "\"rcms\".\"obligation\".\"source_clause_id\" is null or \"rcms\".\"obligation\".\"source_document_id\" is not null"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "rcms.occurrence": {
+      "name": "occurrence",
+      "schema": "rcms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "obligation_id": {
+          "name": "obligation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schedule_version": {
+          "name": "schedule_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seq": {
+          "name": "seq",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nominal_on": {
+          "name": "nominal_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "due_on": {
+          "name": "due_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "occurrence_status",
+          "typeSchema": "rcms",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "status_note": {
+          "name": "status_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_changed_at": {
+          "name": "status_changed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status_changed_by": {
+          "name": "status_changed_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "occurrence_obligation_version_seq_key": {
+          "name": "occurrence_obligation_version_seq_key",
+          "columns": [
+            {
+              "expression": "obligation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "schedule_version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "occurrence_tenant_due_idx": {
+          "name": "occurrence_tenant_due_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "due_on",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "occurrence_obligation_idx": {
+          "name": "occurrence_obligation_idx",
+          "columns": [
+            {
+              "expression": "obligation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "occurrence_tenant_id_tenant_id_fk": {
+          "name": "occurrence_tenant_id_tenant_id_fk",
+          "tableFrom": "occurrence",
+          "tableTo": "tenant",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "occurrence_status_changed_by_app_user_id_fk": {
+          "name": "occurrence_status_changed_by_app_user_id_fk",
+          "tableFrom": "occurrence",
+          "tableTo": "app_user",
+          "schemaTo": "rcms",
+          "columnsFrom": ["status_changed_by"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "occurrence_obligation_same_tenant_fk": {
+          "name": "occurrence_obligation_same_tenant_fk",
+          "tableFrom": "occurrence",
+          "tableTo": "obligation",
+          "schemaTo": "rcms",
+          "columnsFrom": ["tenant_id", "obligation_id"],
+          "columnsTo": ["tenant_id", "id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "occurrence_tenant_isolation": {
+          "name": "occurrence_tenant_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["rcms_app"],
+          "using": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid",
+          "withCheck": "tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {
+    "rcms.collective_leave_policy": {
+      "name": "collective_leave_policy",
+      "schema": "rcms",
+      "values": ["non_business_day", "business_day"]
+    },
+    "rcms.member_role": {
+      "name": "member_role",
+      "schema": "rcms",
+      "values": ["admin", "compliance", "pic", "viewer", "auditor"]
+    },
+    "rcms.sector": {
+      "name": "sector",
+      "schema": "rcms",
+      "values": ["multifinance", "insurance", "securities", "bank", "listed_company", "other"]
+    },
+    "rcms.issuer_kind": {
+      "name": "issuer_kind",
+      "schema": "rcms",
+      "values": ["regulator", "government", "counterparty", "vendor", "other"]
+    },
+    "rcms.source_document_kind": {
+      "name": "source_document_kind",
+      "schema": "rcms",
+      "values": [
+        "regulation",
+        "contract",
+        "license",
+        "regulator_letter",
+        "internal_policy",
+        "other"
+      ]
+    },
+    "rcms.business_day_rule": {
+      "name": "business_day_rule",
+      "schema": "rcms",
+      "values": ["keep", "previous_business_day", "next_business_day"]
+    },
+    "rcms.obligation_frequency": {
+      "name": "obligation_frequency",
+      "schema": "rcms",
+      "values": ["once", "monthly", "quarterly", "semiannual", "annual"]
+    },
+    "rcms.obligation_origin": {
+      "name": "obligation_origin",
+      "schema": "rcms",
+      "values": ["manual", "import", "ai_confirmed"]
+    },
+    "rcms.obligation_status": {
+      "name": "obligation_status",
+      "schema": "rcms",
+      "values": ["draft", "active", "retired"]
+    },
+    "rcms.occurrence_status": {
+      "name": "occurrence_status",
+      "schema": "rcms",
+      "values": ["open", "in_progress", "submitted", "completed", "not_applicable", "cancelled"]
+    },
+    "rcms.risk_rating": {
+      "name": "risk_rating",
+      "schema": "rcms",
+      "values": ["low", "medium", "high", "critical"]
+    }
+  },
+  "schemas": {
+    "rcms": "rcms"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

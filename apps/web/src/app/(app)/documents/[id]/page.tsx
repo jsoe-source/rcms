@@ -6,13 +6,19 @@ import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { clauseMatches } from '@/lib/documents/clause-search';
-import { getDocument } from '@/lib/documents/service';
+import {
+  DOCUMENT_KINDS,
+  getDocument,
+  listActiveIssuers,
+  listLegalEntities,
+} from '@/lib/documents/service';
 import {
   addClauseAction,
   archiveClauseAction,
   archiveDocumentAction,
   moveClauseAction,
   updateClauseAction,
+  updateDocumentAction,
 } from '../actions';
 import { formatBytes } from '../format';
 
@@ -25,15 +31,32 @@ export default async function DocumentPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ duplicate?: string; q?: string }>;
+  searchParams: Promise<{ duplicate?: string; q?: string; saved?: string; editError?: string }>;
 }) {
   const session = await requirePermission('obligation.read');
-  const [{ id }, { duplicate, q: rawQuery }] = await Promise.all([params, searchParams]);
+  const [{ id }, { duplicate, q: rawQuery, saved, editError }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const q = (typeof rawQuery === 'string' ? rawQuery : '').trim().slice(0, 200);
   const doc = await getDocument(getDb(), session.tenantId, id);
   if (!doc) notFound();
-  const [t, format] = await Promise.all([getTranslations('documents'), getFormatter()]);
   const canWrite = can(session.role, 'obligation.write') && !doc.archivedAt;
+  const db = getDb();
+  const [t, format, issuers, entities] = await Promise.all([
+    getTranslations('documents'),
+    getFormatter(),
+    canWrite ? listActiveIssuers(db, session.tenantId) : Promise.resolve([]),
+    canWrite ? listLegalEntities(db, session.tenantId) : Promise.resolve([]),
+  ]);
+  // Keep an archived issuer selectable on the document that already has it.
+  const issuerChoices =
+    doc.issuerId && !issuers.some((i) => i.id === doc.issuerId)
+      ? [...issuers, { id: doc.issuerId, name: doc.issuerName ?? '', shortName: null }]
+      : issuers;
+  const issuerLabel = doc.issuerName
+    ? `${doc.issuerName}${doc.issuerShortName ? ` (${doc.issuerShortName})` : ''} · ${t(`issuerKinds.${doc.issuerKind!}`)}`
+    : (doc.issuer ?? '—');
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' }) : '—';
 
@@ -43,7 +66,7 @@ export default async function DocumentPage({
   const facts: [string, string][] = [
     [t('form.kind'), t(`kinds.${doc.kind}`)],
     [t('form.reference'), doc.reference ?? '—'],
-    [t('form.issuer'), doc.issuer ?? '—'],
+    [t('form.issuer'), issuerLabel],
     [t('form.issuedOn'), date(doc.issuedOn)],
     [t('form.effectiveOn'), date(doc.effectiveOn)],
     [t('form.legalEntity'), doc.legalEntityName ?? t('form.anyEntity')],
@@ -93,6 +116,121 @@ export default async function DocumentPage({
           <dd className="mt-1 text-xs text-slate-500">{t('detail.fingerprintHint')}</dd>
         </div>
       </dl>
+
+      {saved ? (
+        <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
+          {t('detail.saved')}
+        </p>
+      ) : null}
+      {canWrite ? (
+        <details
+          id="details"
+          open={Boolean(editError)}
+          className="mt-4 rounded-lg border border-slate-200 bg-white p-5"
+        >
+          <summary className="cursor-pointer text-sm font-medium">
+            {t('detail.editDetails')}
+          </summary>
+          {editError ? (
+            <p role="alert" className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900">
+              {t(editError === 'issuer' ? 'problems.issuer' : 'problems.invalid')}
+            </p>
+          ) : null}
+          <form action={updateDocumentAction} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="documentId" value={doc.id} />
+            <label className="block sm:col-span-2">
+              <span className="text-sm font-medium">{t('form.title')}</span>
+              <input
+                name="title"
+                required
+                maxLength={300}
+                defaultValue={doc.title}
+                className={input}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t('form.kind')}</span>
+              <select name="kind" defaultValue={doc.kind} className={input}>
+                {DOCUMENT_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`kinds.${k}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t('form.issuer')}</span>
+              <select name="issuerId" defaultValue={doc.issuerId ?? ''} className={input}>
+                <option value="">{t('form.noIssuer')}</option>
+                {issuerChoices.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.shortName ? `${i.name} (${i.shortName})` : i.name}
+                  </option>
+                ))}
+              </select>
+              {!doc.issuerId && doc.issuer ? (
+                <span className="mt-1 block text-xs text-slate-500">
+                  {t('detail.legacyIssuer', { issuer: doc.issuer })}
+                </span>
+              ) : null}
+            </label>
+            <label className="block sm:col-span-2">
+              <span className="text-sm font-medium">{t('form.reference')}</span>
+              <input
+                name="reference"
+                maxLength={500}
+                defaultValue={doc.reference ?? ''}
+                className={input}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t('form.issuedOn')}</span>
+              <input
+                name="issuedOn"
+                type="date"
+                defaultValue={doc.issuedOn ?? ''}
+                className={input}
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t('form.effectiveOn')}</span>
+              <input
+                name="effectiveOn"
+                type="date"
+                defaultValue={doc.effectiveOn ?? ''}
+                className={input}
+              />
+            </label>
+            {entities.length > 1 ? (
+              <label className="block sm:col-span-2">
+                <span className="text-sm font-medium">{t('form.legalEntity')}</span>
+                <select
+                  name="legalEntityId"
+                  defaultValue={doc.legalEntityId ?? ''}
+                  className={input}
+                >
+                  <option value="">{t('form.anyEntity')}</option>
+                  {entities.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <input type="hidden" name="legalEntityId" value={doc.legalEntityId ?? ''} />
+            )}
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+              >
+                {t('detail.saveDetails')}
+              </button>
+            </div>
+          </form>
+        </details>
+      ) : null}
 
       <section id="clauses" className="mt-10">
         <h2 className="text-lg font-semibold">{t('detail.clauses')}</h2>

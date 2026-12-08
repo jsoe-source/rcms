@@ -82,7 +82,8 @@
     "language": "Language",
     "mainNav": "Main navigation",
     "soon": "Soon",
-    "signedInAs": "Signed in as {name}"
+    "signedInAs": "Signed in as {name}",
+    "theme": "Theme"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -148,7 +149,10 @@
       "submit": "Upload",
       "uploading": "Uploading…",
       "checking": "Checking and fingerprinting the file…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "noIssuer": "Not set",
+      "manageIssuers": "Add or edit issuers in Settings",
+      "issuerHint": "Issuers are kept in Settings by an administrator."
     },
     "problems": {
       "type": "This file type is not supported.",
@@ -156,7 +160,9 @@
       "size": "The file is larger than 50 MB.",
       "content": "The file's contents do not match its type, so it was not saved.",
       "missing": "The upload did not arrive. Try again.",
-      "failed": "The upload failed. Try again."
+      "failed": "The upload failed. Try again.",
+      "issuer": "Choose an issuer from the list. That one is not available.",
+      "invalid": "Some details are not valid. Check them and try again."
     },
     "detail": {
       "back": "All documents",
@@ -180,7 +186,11 @@
       "searchClauses": "Search clauses by reference, heading or text",
       "search": "Search",
       "clearSearch": "Clear",
-      "searchResults": "{shown} of {total} clauses match."
+      "searchResults": "{shown} of {total} clauses match.",
+      "editDetails": "Edit details",
+      "saveDetails": "Save details",
+      "saved": "Details saved.",
+      "legacyIssuer": "Previously entered as text: \"{issuer}\". Pick the matching issuer to group it."
     },
     "clauseActions": {
       "createObligation": "Create obligation",
@@ -190,6 +200,25 @@
       "archiveClause": "Archive",
       "saveClause": "Save",
       "cancelEdit": "Cancel"
+    },
+    "issuerKinds": {
+      "regulator": "Regulator",
+      "government": "Government",
+      "counterparty": "Counterparty",
+      "vendor": "Vendor",
+      "other": "Other"
+    },
+    "search": {
+      "words": "Search",
+      "placeholder": "Title, reference, file name or issuer",
+      "any": "Any",
+      "issuerKind": "Issuer type",
+      "uploadedFrom": "Uploaded from",
+      "uploadedTo": "Uploaded to",
+      "apply": "Search",
+      "clear": "Clear",
+      "count": "{count, plural, one {# document} other {# documents}} found",
+      "noMatch": "No documents match this search."
     }
   },
   "obligations": {
@@ -449,7 +478,8 @@
       "entities": "Legal entities",
       "departments": "Departments",
       "members": "Members",
-      "roles": "Roles"
+      "roles": "Roles",
+      "issuers": "Issuers"
     },
     "save": "Save",
     "add": "Add",
@@ -520,6 +550,17 @@
       "last_admin": "The company needs at least one administrator.",
       "is_pic": "This person is PIC or backup on open obligations. Reassign them first.",
       "last_entity": "The company needs at least one legal entity."
+    },
+    "issuers": {
+      "title": "Document issuers",
+      "intro": "Regulators, government bodies, counterparties and vendors that issue your documents. Documents point to an issuer instead of free text, so you can group and search them by who issued them.",
+      "add": "Add an issuer",
+      "name": "Name",
+      "shortName": "Short name (e.g. OJK)",
+      "kind": "Type",
+      "documents": "Documents",
+      "empty": "No issuers yet.",
+      "archiveHint": "Archiving hides an issuer from the lists. Documents that already point to it keep it."
     }
   },
   "deadlines": {
@@ -560,5 +601,10 @@
     "truncated": "Showing the first {limit}. Narrow the filters to see the rest.",
     "empty": "No deadlines match these filters.",
     "pending": "Pending ({year} holiday list)"
+  },
+  "themes": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Same as device"
   }
 }

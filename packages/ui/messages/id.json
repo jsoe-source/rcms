@@ -82,7 +82,8 @@
     "language": "Bahasa",
     "mainNav": "Navigasi utama",
     "soon": "Segera",
-    "signedInAs": "Masuk sebagai {name}"
+    "signedInAs": "Masuk sebagai {name}",
+    "theme": "Tema"
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -148,7 +149,10 @@
       "submit": "Unggah",
       "uploading": "Mengunggah…",
       "checking": "Memeriksa dan membuat sidik jari berkas…",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "noIssuer": "Belum diisi",
+      "manageIssuers": "Tambah atau ubah penerbit di Pengaturan",
+      "issuerHint": "Daftar penerbit dikelola administrator di Pengaturan."
     },
     "problems": {
       "type": "Jenis berkas ini tidak didukung.",
@@ -156,7 +160,9 @@
       "size": "Ukuran berkas lebih dari 50 MB.",
       "content": "Isi berkas tidak sesuai dengan jenisnya, sehingga tidak disimpan.",
       "missing": "Unggahan tidak diterima. Coba lagi.",
-      "failed": "Unggahan gagal. Coba lagi."
+      "failed": "Unggahan gagal. Coba lagi.",
+      "issuer": "Pilih penerbit dari daftar. Penerbit tersebut tidak tersedia.",
+      "invalid": "Ada detail yang tidak valid. Periksa lalu coba lagi."
     },
     "detail": {
       "back": "Semua dokumen",
@@ -180,7 +186,11 @@
       "searchClauses": "Cari klausul berdasarkan nomor, judul, atau isi",
       "search": "Cari",
       "clearSearch": "Hapus",
-      "searchResults": "{shown} dari {total} klausul cocok."
+      "searchResults": "{shown} dari {total} klausul cocok.",
+      "editDetails": "Ubah detail",
+      "saveDetails": "Simpan detail",
+      "saved": "Detail tersimpan.",
+      "legacyIssuer": "Sebelumnya diisi sebagai teks: \"{issuer}\". Pilih penerbit yang sesuai agar terkelompok."
     },
     "clauseActions": {
       "createObligation": "Buat kewajiban",
@@ -190,6 +200,25 @@
       "archiveClause": "Arsipkan",
       "saveClause": "Simpan",
       "cancelEdit": "Batal"
+    },
+    "issuerKinds": {
+      "regulator": "Regulator",
+      "government": "Pemerintah",
+      "counterparty": "Pihak lawan kontrak",
+      "vendor": "Vendor",
+      "other": "Lainnya"
+    },
+    "search": {
+      "words": "Cari",
+      "placeholder": "Judul, nomor, nama file, atau penerbit",
+      "any": "Semua",
+      "issuerKind": "Jenis penerbit",
+      "uploadedFrom": "Diunggah dari",
+      "uploadedTo": "Diunggah sampai",
+      "apply": "Cari",
+      "clear": "Hapus",
+      "count": "{count} dokumen ditemukan",
+      "noMatch": "Tidak ada dokumen yang cocok dengan pencarian ini."
     }
   },
   "obligations": {
@@ -449,7 +478,8 @@
       "entities": "Badan hukum",
       "departments": "Departemen",
       "members": "Anggota",
-      "roles": "Peran"
+      "roles": "Peran",
+      "issuers": "Penerbit"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -520,6 +550,17 @@
       "last_admin": "Perusahaan memerlukan setidaknya satu administrator.",
       "is_pic": "Orang ini menjadi PIC atau cadangan pada kewajiban terbuka. Alihkan dulu.",
       "last_entity": "Perusahaan memerlukan setidaknya satu badan hukum."
+    },
+    "issuers": {
+      "title": "Penerbit dokumen",
+      "intro": "Regulator, instansi pemerintah, pihak lawan kontrak, dan vendor yang menerbitkan dokumen Anda. Dokumen merujuk ke penerbit, bukan teks bebas, sehingga dapat dikelompokkan dan dicari berdasarkan penerbitnya.",
+      "add": "Tambah penerbit",
+      "name": "Nama",
+      "shortName": "Nama singkat (mis. OJK)",
+      "kind": "Jenis",
+      "documents": "Dokumen",
+      "empty": "Belum ada penerbit.",
+      "archiveHint": "Mengarsipkan penerbit menyembunyikannya dari daftar. Dokumen yang sudah merujuk ke penerbit itu tetap menampilkannya."
     }
   },
   "deadlines": {
@@ -560,5 +601,10 @@
     "truncated": "Menampilkan {limit} pertama. Persempit filter untuk melihat sisanya.",
     "empty": "Tidak ada tenggat yang cocok dengan filter ini.",
     "pending": "Tertunda (daftar libur {year})"
+  },
+  "themes": {
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Ikuti perangkat"
   }
 }

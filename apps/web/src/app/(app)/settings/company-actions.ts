@@ -5,6 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { requirePermission } from '@/lib/authorize';
 import {
   archiveDepartment,
+  archiveIssuer,
+  createIssuer,
+  updateIssuer,
   archiveLegalEntity,
   createLegalEntity,
   renameCompany,
@@ -110,4 +113,26 @@ export async function archiveLegalEntityAction(_: CompanyFormState, f: FormData)
   return run('tenant.manage', '/settings/entities', (a) =>
     archiveLegalEntity(getDb(), a, str(f, 'id')),
   );
+}
+
+const issuerFields = (f: FormData) => ({
+  name: str(f, 'name'),
+  shortName: str(f, 'shortName'),
+  kind: str(f, 'kind'),
+});
+
+export async function createIssuerAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/issuers', (a) =>
+    createIssuer(getDb(), a, issuerFields(f)),
+  );
+}
+
+export async function updateIssuerAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/issuers', (a) =>
+    updateIssuer(getDb(), a, str(f, 'id'), issuerFields(f)),
+  );
+}
+
+export async function archiveIssuerAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/issuers', (a) => archiveIssuer(getDb(), a, str(f, 'id')));
 }
