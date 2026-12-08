@@ -122,12 +122,15 @@
       "kind": "Jenis",
       "reference": "Nomor",
       "issuer": "Diterbitkan oleh",
+      "version": "Versi",
+      "expires": "Berakhir",
       "uploaded": "Diunggah",
       "size": "Ukuran"
     },
     "kinds": {
       "regulation": "Peraturan",
       "contract": "Kontrak",
+      "deed": "Akta",
       "license": "Izin",
       "regulator_letter": "Surat regulator",
       "internal_policy": "Kebijakan internal",
@@ -144,6 +147,7 @@
       "issuer": "Diterbitkan oleh",
       "issuedOn": "Tanggal terbit",
       "effectiveOn": "Tanggal berlaku",
+      "expiresOn": "Tanggal berakhir",
       "legalEntity": "Berlaku untuk",
       "anyEntity": "Seluruh perusahaan",
       "submit": "Unggah",
@@ -152,7 +156,14 @@
       "cancel": "Batal",
       "noIssuer": "Belum diisi",
       "manageIssuers": "Tambah atau ubah penerbit di Pengaturan",
-      "issuerHint": "Daftar penerbit dikelola administrator di Pengaturan."
+      "issuerHint": "Daftar penerbit dikelola administrator di Pengaturan.",
+      "versioning": "Riwayat versi",
+      "standalone": "Dokumen mandiri",
+      "standaloneHint": "Misalnya akta, peraturan atau surat. Tanpa riwayat versi.",
+      "newVersion": "Versi baru dari dokumen yang ada",
+      "newVersionHint": "Misalnya perjanjian atau izin yang diperpanjang. Jenisnya sama dengan dokumen sebelumnya.",
+      "previousVersion": "Versi sebelumnya",
+      "choosePrevious": "Pilih dokumen"
     },
     "problems": {
       "type": "Jenis berkas ini tidak didukung.",
@@ -162,7 +173,9 @@
       "missing": "Unggahan tidak diterima. Coba lagi.",
       "failed": "Unggahan gagal. Coba lagi.",
       "issuer": "Pilih penerbit dari daftar. Penerbit tersebut tidak tersedia.",
-      "invalid": "Ada detail yang tidak valid. Periksa lalu coba lagi."
+      "invalid": "Ada detail yang tidak valid. Periksa lalu coba lagi.",
+      "dates": "Tanggal berakhir tidak boleh sebelum tanggal berlaku.",
+      "version": "Dokumen itu tidak dapat menerima dokumen ini sebagai versi berikutnya. Dokumen harus aktif, jenisnya sama, versi terbaru, dan tidak berlaku lebih lambat dari dokumen ini."
     },
     "detail": {
       "back": "Semua dokumen",
@@ -218,7 +231,93 @@
       "apply": "Cari",
       "clear": "Hapus",
       "count": "{count} dokumen ditemukan",
-      "noMatch": "Tidak ada dokumen yang cocok dengan pencarian ini."
+      "noMatch": "Tidak ada dokumen yang cocok dengan pencarian ini.",
+      "latestOnly": "Hanya versi terbaru"
+    },
+    "statuses": {
+      "upcoming": "Akan berlaku",
+      "current": "Berlaku",
+      "superseded": "Digantikan",
+      "expired": "Berakhir"
+    },
+    "relationKinds": {
+      "amends": "Mengubah",
+      "supplements": "Melengkapi",
+      "relates_to": "Terkait dengan"
+    },
+    "relationKindsIncoming": {
+      "amends": "Diubah oleh",
+      "supplements": "Dilengkapi oleh",
+      "relates_to": "Terkait dengan"
+    },
+    "linkage": {
+      "versionsTitle": "Riwayat versi",
+      "historyTitle": "Riwayat versi: {title}",
+      "rename": "Ganti nama",
+      "renameSave": "Simpan nama",
+      "colVersion": "Versi",
+      "colTitle": "Judul",
+      "colEffective": "Berlaku",
+      "colExpires": "Berakhir",
+      "colStatus": "Status",
+      "versionLabel": "v{n}",
+      "thisVersion": "(dokumen ini)",
+      "standaloneNote": "Dokumen mandiri, bukan bagian dari riwayat versi.",
+      "uploadNewVersion": "Unggah versi baru",
+      "linkEarlier": "Tautkan ke versi sebelumnya",
+      "linkEarlierHint": "Gunakan ini jika dokumen ini ternyata perpanjangan atau pengganti dokumen yang sudah ada di pustaka.",
+      "linkEarlierSubmit": "Jadikan versi berikutnya",
+      "bringClauses": "Bawa klausul dari versi sebelumnya",
+      "removeFromHistory": "Keluarkan dari riwayat versi",
+      "removeHint": "Hanya versi terbaru yang dapat dikeluarkan. Jika tersisa satu versi, dokumen itu kembali mandiri.",
+      "olderObligations": "{count} kewajiban masih mengacu pada versi yang sudah digantikan.",
+      "ownObligationsSuperseded": "Versi ini sudah digantikan, tetapi {count} kewajiban masih mengacu padanya.",
+      "carryLink": "Bawa ke versi terbaru",
+      "relatedTitle": "Dokumen terkait",
+      "noRelated": "Tidak ada dokumen terkait.",
+      "addRelated": "Tambah tautan",
+      "thisDocument": "Dokumen ini",
+      "chooseDocument": "Pilih dokumen",
+      "addRelatedSubmit": "Tambah tautan",
+      "removeRelated": "Hapus",
+      "archivedOther": "diarsipkan",
+      "carriedFrom": "Dibawa dari {source}, {reference}",
+      "changedSinceCarried": "Diubah sejak dibawa",
+      "linked": "Riwayat versi diperbarui.",
+      "unlinked": "Dikeluarkan dari riwayat versi.",
+      "relationAdded": "Tautan ditambahkan.",
+      "relationRemoved": "Tautan dihapus.",
+      "carried": "{carried} klausul dibawa, {moved} kewajiban dipindahkan."
+    },
+    "linkProblems": {
+      "same": "Dokumen tidak dapat ditautkan ke dirinya sendiri.",
+      "archived": "Kedua dokumen harus aktif.",
+      "kind": "Versi baru harus memiliki jenis yang sama dengan versi sebelumnya.",
+      "notLatest": "Dokumen itu sudah memiliki versi yang lebih baru. Pilih versi terbaru.",
+      "alreadyVersioned": "Dokumen ini sudah berada dalam riwayat versi.",
+      "order": "Versi baru tidak boleh berlaku sebelum versi yang digantikannya.",
+      "missing": "Dokumen atau tautan itu tidak ditemukan.",
+      "notInFamily": "Dokumen ini tidak berada dalam riwayat versi.",
+      "hasLaterVersion": "Versi ini memiliki versi yang lebih baru. Keluarkan atau arsipkan versi yang lebih baru terlebih dahulu.",
+      "notEarlierVersion": "Klausul hanya dapat diambil dari versi sebelumnya dalam riwayat yang sama.",
+      "relationDuplicate": "Tautan itu sudah ada.",
+      "invalid": "Beberapa data tidak valid. Periksa lalu coba lagi."
+    },
+    "carry": {
+      "heading": "Bawa klausul ke v{n}",
+      "intro": "Setiap versi memiliki klausulnya sendiri. Centang klausul yang akan disalin ke versi ini; salinannya dapat diubah setelahnya. Versi sebelumnya tidak berubah.",
+      "from": "Dari",
+      "change": "Tampilkan",
+      "selectAll": "Pilih semua",
+      "selectNone": "Kosongkan",
+      "noClauses": "Versi itu tidak memiliki klausul.",
+      "noSources": "Tidak ada versi sebelumnya untuk diambil klausulnya.",
+      "alreadyCarried": "Sudah ada di versi ini",
+      "obligations": "{count} kewajiban",
+      "moveObligations": "Pindahkan kewajibannya ke klausul baru",
+      "moveHint": "Dicentang secara bawaan hanya jika versi ini sudah berlaku.",
+      "submit": "Bawa klausul yang dicentang ke v{n}",
+      "skip": "Lewati dulu"
     }
   },
   "obligations": {

@@ -21,6 +21,13 @@ import {
   updateDocumentAction,
 } from '../actions';
 import { formatBytes } from '../format';
+import {
+  carriedSources,
+  getLinkage,
+  listLinkableDocuments,
+  listVersionCandidates,
+} from '@/lib/documents/linkage';
+import { LinkageSection, StatusBadge } from './linkage-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,24 +38,59 @@ export default async function DocumentPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ duplicate?: string; q?: string; saved?: string; editError?: string }>;
+  searchParams: Promise<{
+    duplicate?: string;
+    q?: string;
+    saved?: string;
+    editError?: string;
+    linkError?: string;
+    notice?: string;
+    carried?: string;
+    moved?: string;
+  }>;
 }) {
   const session = await requirePermission('obligation.read');
-  const [{ id }, { duplicate, q: rawQuery, saved, editError }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ id }, { duplicate, q: rawQuery, saved, editError, linkError, notice, carried, moved }] =
+    await Promise.all([params, searchParams]);
   const q = (typeof rawQuery === 'string' ? rawQuery : '').trim().slice(0, 200);
   const doc = await getDocument(getDb(), session.tenantId, id);
   if (!doc) notFound();
   const canWrite = can(session.role, 'obligation.write') && !doc.archivedAt;
   const db = getDb();
-  const [t, format, issuers, entities] = await Promise.all([
+  const carriedIds = doc.clauses.flatMap((c) =>
+    c.carriedFromClauseId ? [c.carriedFromClauseId] : [],
+  );
+  const [t, format, issuers, entities, linkage, candidates, linkable, sources] = await Promise.all([
     getTranslations('documents'),
     getFormatter(),
     canWrite ? listActiveIssuers(db, session.tenantId) : Promise.resolve([]),
     canWrite ? listLegalEntities(db, session.tenantId) : Promise.resolve([]),
+    getLinkage(db, session.tenantId, doc.id),
+    canWrite && !doc.familyId
+      ? listVersionCandidates(db, session.tenantId)
+      : Promise.resolve([] as Awaited<ReturnType<typeof listVersionCandidates>>),
+    canWrite
+      ? listLinkableDocuments(db, session.tenantId)
+      : Promise.resolve([] as Awaited<ReturnType<typeof listLinkableDocuments>>),
+    carriedSources(db, session.tenantId, carriedIds),
   ]);
+  const LINK_PROBLEMS = [
+    'same',
+    'archived',
+    'kind',
+    'notLatest',
+    'alreadyVersioned',
+    'order',
+    'missing',
+    'notInFamily',
+    'hasLaterVersion',
+    'notEarlierVersion',
+    'relationDuplicate',
+    'invalid',
+  ] as const;
+  const linkProblem = LINK_PROBLEMS.find((p) => p === linkError);
+  const NOTICES = ['linked', 'unlinked', 'relationAdded', 'relationRemoved'] as const;
+  const noticeKey = NOTICES.find((n) => n === notice);
   // Keep an archived issuer selectable on the document that already has it.
   const issuerChoices =
     doc.issuerId && !issuers.some((i) => i.id === doc.issuerId)
@@ -69,6 +111,7 @@ export default async function DocumentPage({
     [t('form.issuer'), issuerLabel],
     [t('form.issuedOn'), date(doc.issuedOn)],
     [t('form.effectiveOn'), date(doc.effectiveOn)],
+    [t('form.expiresOn'), date(doc.expiresOn)],
     [t('form.legalEntity'), doc.legalEntityName ?? t('form.anyEntity')],
     [t('detail.fileName'), `${doc.fileName} · ${formatBytes(doc.sizeBytes)}`],
     [
@@ -94,7 +137,13 @@ export default async function DocumentPage({
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <PageHeading>{doc.title}</PageHeading>
+        <div className="flex flex-wrap items-center gap-3">
+          <PageHeading>{doc.title}</PageHeading>
+          {/* A standalone document with no dates is simply current: no badge needed. */}
+          {linkage && (doc.familyId || doc.effectiveOn || doc.expiresOn) ? (
+            <StatusBadge status={linkage.status} />
+          ) : null}
+        </div>
         <a
           href={`/documents/${doc.id}/file`}
           className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
@@ -117,6 +166,21 @@ export default async function DocumentPage({
         </div>
       </dl>
 
+      {linkProblem ? (
+        <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
+          {t(`linkProblems.${linkProblem}`)}
+        </p>
+      ) : null}
+      {noticeKey ? (
+        <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
+          {t(`linkage.${noticeKey}`)}
+        </p>
+      ) : null}
+      {carried !== undefined ? (
+        <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
+          {t('linkage.carried', { carried: Number(carried) || 0, moved: Number(moved) || 0 })}
+        </p>
+      ) : null}
       {saved ? (
         <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
           {t('detail.saved')}
@@ -133,7 +197,13 @@ export default async function DocumentPage({
           </summary>
           {editError ? (
             <p role="alert" className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900">
-              {t(editError === 'issuer' ? 'problems.issuer' : 'problems.invalid')}
+              {t(
+                editError === 'issuer'
+                  ? 'problems.issuer'
+                  : editError === 'dates'
+                    ? 'problems.dates'
+                    : 'problems.invalid',
+              )}
             </p>
           ) : null}
           <form action={updateDocumentAction} className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -201,6 +271,15 @@ export default async function DocumentPage({
                 className={input}
               />
             </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t('form.expiresOn')}</span>
+              <input
+                name="expiresOn"
+                type="date"
+                defaultValue={doc.expiresOn ?? ''}
+                className={input}
+              />
+            </label>
             {entities.length > 1 ? (
               <label className="block sm:col-span-2">
                 <span className="text-sm font-medium">{t('form.legalEntity')}</span>
@@ -230,6 +309,16 @@ export default async function DocumentPage({
             </div>
           </form>
         </details>
+      ) : null}
+
+      {linkage ? (
+        <LinkageSection
+          doc={doc}
+          linkage={linkage}
+          canWrite={canWrite}
+          candidates={candidates}
+          linkable={linkable}
+        />
       ) : null}
 
       <section id="clauses" className="mt-10">
@@ -323,6 +412,21 @@ export default async function DocumentPage({
                     </div>
                   ) : null}
                 </div>
+                {c.carriedFromClauseId && sources.get(c.carriedFromClauseId) ? (
+                  <p className="mt-1 text-xs text-slate-500">
+                    {t('linkage.carriedFrom', {
+                      source: sources.get(c.carriedFromClauseId)!.versionNo
+                        ? `v${sources.get(c.carriedFromClauseId)!.versionNo}`
+                        : sources.get(c.carriedFromClauseId)!.documentTitle,
+                      reference: sources.get(c.carriedFromClauseId)!.reference,
+                    })}
+                    {sources.get(c.carriedFromClauseId)!.text !== c.text ? (
+                      <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-amber-900">
+                        {t('linkage.changedSinceCarried')}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
                 <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{c.text}</p>
                 {canWrite ? (
                   <details className="mt-2">

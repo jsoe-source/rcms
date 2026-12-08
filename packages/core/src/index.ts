@@ -85,3 +85,18 @@ export {
   type ImportRow,
   type RowProblem,
 } from './obligation-import';
+export {
+  DOCUMENT_RELATION_KINDS,
+  DOCUMENT_STATUSES,
+  moveObligationsByDefault,
+  relationDirection,
+  renewalDate,
+  standaloneStatus,
+  versionLinkProblems,
+  versionStatuses,
+  type DocumentRelationKind,
+  type DocumentStatus,
+  type LinkableDocument,
+  type VersionDates,
+  type VersionLinkProblem,
+} from './document-versions';

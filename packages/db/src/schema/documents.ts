@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  check,
   date,
   foreignKey,
   index,
@@ -18,6 +19,7 @@ import { appUser, legalEntity, tenant } from './tenancy';
 export const sourceDocumentKindEnum = rcms.enum('source_document_kind', [
   'regulation',
   'contract',
+  'deed',
   'license',
   'regulator_letter',
   'internal_policy',
@@ -65,6 +67,31 @@ export const issuer = rcms
   .enableRLS();
 
 /**
+ * The version history of a document that is renewed or replaced over time,
+ * for example "Supplier X Service Agreement" (R8.1, docs/modules/document-repository.md).
+ * Standalone documents have no family.
+ */
+export const documentFamily = rcms
+  .table(
+    'document_family',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      title: text('title').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      unique('document_family_tenant_id_id_key').on(t.tenantId, t.id),
+      tenantIsolation('document_family'),
+    ],
+  )
+  .enableRLS();
+
+/**
  * A document that obligations come from (M1): a regulation, contract, license,
  * regulator letter or policy. The file lives in object storage under
  * `storage_key`; `sha256` fingerprints its exact bytes (docs/adr/0006).
@@ -88,6 +115,14 @@ export const sourceDocument = rcms
       issuerId: uuid('issuer_id'),
       issuedOn: date('issued_on'),
       effectiveOn: date('effective_on'),
+      /** Optional end of validity (contracts, licenses); drives renewal dates (R8.1.4). */
+      expiresOn: date('expires_on'),
+      /** Version history this document belongs to; null for a standalone document. */
+      familyId: uuid('family_id'),
+      /** 1, 2, 3, … within the family; set exactly when family_id is set. */
+      versionNo: integer('version_no'),
+      /** The previous version this one replaces. */
+      supersedesId: uuid('supersedes_id'),
       storageKey: text('storage_key').notNull(),
       fileName: text('file_name').notNull(),
       mimeType: text('mime_type').notNull(),
@@ -108,7 +143,29 @@ export const sourceDocument = rcms
         columns: [t.tenantId, t.issuerId],
         foreignColumns: [issuer.tenantId, issuer.id],
       }),
+      foreignKey({
+        name: 'source_document_family_same_tenant_fk',
+        columns: [t.tenantId, t.familyId],
+        foreignColumns: [documentFamily.tenantId, documentFamily.id],
+      }),
+      foreignKey({
+        name: 'source_document_supersedes_same_tenant_fk',
+        columns: [t.tenantId, t.supersedesId],
+        foreignColumns: [t.tenantId, t.id],
+      }),
+      // A family has one version per number, and each version at most one successor.
+      unique('source_document_family_version_key').on(t.familyId, t.versionNo),
+      unique('source_document_supersedes_key').on(t.supersedesId),
+      check(
+        'source_document_version_shape',
+        sql`(${t.familyId} is null) = (${t.versionNo} is null) and (${t.supersedesId} is null or ${t.familyId} is not null) and (${t.versionNo} is null or ${t.versionNo} >= 1) and (${t.supersedesId} is null or ${t.supersedesId} <> ${t.id})`,
+      ),
+      check(
+        'source_document_expiry_after_effective',
+        sql`${t.expiresOn} is null or ${t.effectiveOn} is null or ${t.expiresOn} >= ${t.effectiveOn}`,
+      ),
       unique('source_document_tenant_id_id_key').on(t.tenantId, t.id),
+      index('source_document_family_idx').on(t.familyId),
       index('source_document_issuer_idx').on(t.issuerId),
       unique('source_document_storage_key_key').on(t.storageKey),
       // The same file is stored once per tenant while it is active.
@@ -140,6 +197,8 @@ export const clause = rcms
       text: text('text').notNull(),
       /** Display order within the document. */
       position: integer('position').notNull(),
+      /** The clause of an earlier version this one was copied from (R8.1.6); null if written here. */
+      carriedFromClauseId: uuid('carried_from_clause_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -150,11 +209,66 @@ export const clause = rcms
         columns: [t.tenantId, t.documentId],
         foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
       }),
+      foreignKey({
+        name: 'clause_carried_from_same_tenant_fk',
+        columns: [t.tenantId, t.carriedFromClauseId],
+        foreignColumns: [t.tenantId, t.id],
+      }),
+      // A source clause is carried into a document at most once while the copy is active.
+      uniqueIndex('clause_document_carried_from_active_key')
+        .on(t.documentId, t.carriedFromClauseId)
+        .where(sql`archived_at is null and carried_from_clause_id is not null`),
       unique('clause_tenant_id_id_key').on(t.tenantId, t.id),
       // Lets an obligation's clause be checked against its document.
       unique('clause_document_id_id_key').on(t.documentId, t.id),
       index('clause_document_position_idx').on(t.documentId, t.position),
       tenantIsolation('clause'),
+    ],
+  )
+  .enableRLS();
+
+export const documentRelationKindEnum = rcms.enum('document_relation_kind', [
+  'amends',
+  'supplements',
+  'relates_to',
+]);
+
+/**
+ * An optional typed link between two documents of the same company (R8.1.5):
+ * `document_id` amends, supplements or relates to `related_document_id`.
+ */
+export const documentRelation = rcms
+  .table(
+    'document_relation',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      documentId: uuid('document_id').notNull(),
+      relatedDocumentId: uuid('related_document_id').notNull(),
+      kind: documentRelationKindEnum('kind').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'document_relation_document_same_tenant_fk',
+        columns: [t.tenantId, t.documentId],
+        foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
+      foreignKey({
+        name: 'document_relation_related_same_tenant_fk',
+        columns: [t.tenantId, t.relatedDocumentId],
+        foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
+      check('document_relation_not_self', sql`${t.documentId} <> ${t.relatedDocumentId}`),
+      uniqueIndex('document_relation_active_key')
+        .on(t.documentId, t.relatedDocumentId, t.kind)
+        .where(sql`archived_at is null`),
+      index('document_relation_related_idx').on(t.relatedDocumentId),
+      tenantIsolation('document_relation'),
     ],
   )
   .enableRLS();
