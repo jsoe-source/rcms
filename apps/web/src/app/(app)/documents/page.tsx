@@ -3,6 +3,7 @@ import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
+import { searchKey } from '@/lib/search-key';
 import { getDb } from '@/lib/db';
 import {
   DOCUMENT_KINDS,
@@ -52,7 +53,7 @@ export default async function DocumentsPage({
         ) : null}
       </div>
 
-      <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
+      <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-xs text-slate-500">
           {t('search.words')}
           <input

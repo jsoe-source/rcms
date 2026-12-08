@@ -235,7 +235,13 @@ export default async function DocumentPage({
       <section id="clauses" className="mt-10">
         <h2 className="text-lg font-semibold">{t('detail.clauses')}</h2>
         {doc.clauses.length > 0 ? (
-          <form method="get" action="#clauses" role="search" className="mt-3 flex gap-2">
+          <form
+            key={q || 'none'}
+            method="get"
+            action="#clauses"
+            role="search"
+            className="mt-3 flex gap-2"
+          >
             <input
               type="search"
               name="q"
