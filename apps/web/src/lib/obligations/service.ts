@@ -11,6 +11,9 @@ import {
   FREQUENCIES,
   isEditable,
   type ActivationProblem,
+  type CivilDate,
+  type CollectiveLeavePolicy,
+  type ObligationOrigin,
   type ObligationStatus,
   RISK_RATINGS,
 } from '@rcms/core';
@@ -107,7 +110,8 @@ export const obligationInput = z.object({
   evidenceRequired: optionalText(2000),
 });
 export type ObligationInput = z.input<typeof obligationInput>;
-type ParsedInput = z.output<typeof obligationInput>;
+export type ParsedInput = z.output<typeof obligationInput>;
+type ObligationRow = typeof obligation.$inferSelect;
 
 /** Fields compared for "updated" audit events, in display order. */
 const TRACKED = [
@@ -127,7 +131,7 @@ const TRACKED = [
 ] as const;
 
 /** Checks that only make sense against this tenant's data. */
-async function validate(tx: Tx, input: ParsedInput): Promise<ParsedInput> {
+export async function validate(tx: Tx, input: ParsedInput): Promise<ParsedInput> {
   const problems: ObligationProblem[] = [];
   if (input.backupPicUserId && input.backupPicUserId === input.picUserId) {
     problems.push('backup_same_as_pic');
@@ -168,37 +172,108 @@ async function validate(tx: Tx, input: ParsedInput): Promise<ParsedInput> {
 const snapshot = (o: Record<(typeof TRACKED)[number], unknown>) =>
   Object.fromEntries(TRACKED.map((k) => [k, o[k] ?? null]));
 
+/** Next per-company running number. Holds a lock until the transaction ends. */
+async function lockNextNumber(tx: Tx, tenantId: string): Promise<number> {
+  // Per-tenant numbering: one writer at a time, released at commit.
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${'rcms.obligation.number:' + tenantId}, 0))`,
+  );
+  const [last] = await tx.select({ n: max(obligation.number) }).from(obligation);
+  return (last?.n ?? 0) + 1;
+}
+
+/**
+ * Inserts a draft obligation from validated input and audits it. Shared by the
+ * form (origin "manual") and the spreadsheet import (origin "import").
+ */
+export async function insertObligation(
+  tx: Tx,
+  actor: Actor,
+  data: ParsedInput,
+  opts: { number: number; origin: ObligationOrigin; audit?: Record<string, unknown> },
+) {
+  const [row] = await tx
+    .insert(obligation)
+    .values({
+      ...data,
+      legalEntityId: data.legalEntityId!,
+      tenantId: actor.tenantId,
+      number: opts.number,
+      status: 'draft',
+      origin: opts.origin,
+      createdBy: actor.userId,
+    })
+    .returning();
+  await recordAudit(tx, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.userId,
+    action: 'obligation.created',
+    entityType: 'obligation',
+    entityId: row!.id,
+    after: {
+      number: row!.number,
+      status: row!.status,
+      ...(opts.origin === 'manual' ? {} : { origin: opts.origin }),
+      ...snapshot(row!),
+      ...opts.audit,
+    },
+  });
+  return row!;
+}
+
 export async function createObligation(db: Db, actor: Actor, input: ObligationInput) {
   const parsed = obligationInput.parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
     const data = await validate(tx, parsed);
-    // Per-tenant numbering: one writer at a time, released at commit.
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtextextended(${'rcms.obligation.number:' + actor.tenantId}, 0))`,
-    );
-    const [last] = await tx.select({ n: max(obligation.number) }).from(obligation);
-    const [row] = await tx
-      .insert(obligation)
-      .values({
-        ...data,
-        legalEntityId: data.legalEntityId!,
-        tenantId: actor.tenantId,
-        number: (last?.n ?? 0) + 1,
-        status: 'draft',
-        origin: 'manual',
-        createdBy: actor.userId,
-      })
-      .returning();
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'obligation.created',
-      entityType: 'obligation',
-      entityId: row!.id,
-      after: { number: row!.number, status: row!.status, ...snapshot(row!) },
-    });
-    return row!;
+    const number = await lockNextNumber(tx, actor.tenantId);
+    return insertObligation(tx, actor, data, { number, origin: 'manual' });
   });
+}
+
+/** Many obligations in one transaction, numbered in order (used by the import). */
+export async function insertObligations(
+  tx: Tx,
+  actor: Actor,
+  items: { data: ParsedInput; audit?: Record<string, unknown> }[],
+  origin: ObligationOrigin,
+) {
+  let number = await lockNextNumber(tx, actor.tenantId);
+  const rows = [];
+  for (const item of items) {
+    rows.push(
+      await insertObligation(tx, actor, item.data, { number: number++, origin, audit: item.audit }),
+    );
+  }
+  return rows;
+}
+
+/**
+ * Makes a draft active and creates its deadlines. The caller has checked
+ * activationProblems; the database check enforces it as well.
+ */
+export async function activateInTx(
+  tx: Tx,
+  actor: Actor,
+  current: ObligationRow,
+  policy: CollectiveLeavePolicy | null,
+  today: CivilDate,
+) {
+  const [row] = await tx
+    .update(obligation)
+    .set({ status: 'active' })
+    .where(eq(obligation.id, current.id))
+    .returning();
+  await recordAudit(tx, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.userId,
+    action: 'obligation.activated',
+    entityType: 'obligation',
+    entityId: current.id,
+    before: { status: current.status },
+    after: { status: 'active' },
+  });
+  await ensureOccurrences(tx, row!, policy, actor.userId, today);
+  return row!;
 }
 
 async function load(tx: Tx, id: string) {
@@ -281,6 +356,7 @@ export async function changeObligationStatus(
     if (to === 'active') {
       const missing = activationProblems(current, { collectiveLeavePolicy: policy });
       if (missing.length) throw new ObligationError(missing);
+      return activateInTx(tx, actor, current, policy, todayOf(clock));
     }
     const [row] = await tx
       .update(obligation)
@@ -290,21 +366,17 @@ export async function changeObligationStatus(
     await recordAudit(tx, {
       tenantId: actor.tenantId,
       actorUserId: actor.userId,
-      action: to === 'active' ? 'obligation.activated' : 'obligation.retired',
+      action: 'obligation.retired',
       entityType: 'obligation',
       entityId: id,
       before: { status: current.status },
       after: { status: to },
     });
-    if (to === 'active') {
-      await ensureOccurrences(tx, row!, policy, actor.userId, todayOf(clock));
-    } else {
-      // Submitted work stays so it can still be approved or returned.
-      await cancelOccurrences(tx, current, actor.userId, 'obligation_retired', [
-        'open',
-        'in_progress',
-      ]);
-    }
+    // Submitted work stays so it can still be approved or returned.
+    await cancelOccurrences(tx, current, actor.userId, 'obligation_retired', [
+      'open',
+      'in_progress',
+    ]);
     return row!;
   });
 }
