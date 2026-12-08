@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
+import { clauseMatches } from '@/lib/documents/clause-search';
 import { getDocument } from '@/lib/documents/service';
 import {
   addClauseAction,
@@ -24,16 +25,20 @@ export default async function DocumentPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ duplicate?: string }>;
+  searchParams: Promise<{ duplicate?: string; q?: string }>;
 }) {
   const session = await requirePermission('obligation.read');
-  const [{ id }, { duplicate }] = await Promise.all([params, searchParams]);
+  const [{ id }, { duplicate, q: rawQuery }] = await Promise.all([params, searchParams]);
+  const q = (typeof rawQuery === 'string' ? rawQuery : '').trim().slice(0, 200);
   const doc = await getDocument(getDb(), session.tenantId, id);
   if (!doc) notFound();
   const [t, format] = await Promise.all([getTranslations('documents'), getFormatter()]);
   const canWrite = can(session.role, 'obligation.write') && !doc.archivedAt;
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' }) : '—';
+
+  // Keep each clause's position in the full list so move up/down stays correct.
+  const shown = doc.clauses.map((c, i) => ({ c, i })).filter(({ c }) => clauseMatches(c, q));
 
   const facts: [string, string][] = [
     [t('form.kind'), t(`kinds.${doc.kind}`)],
@@ -91,11 +96,43 @@ export default async function DocumentPage({
 
       <section id="clauses" className="mt-10">
         <h2 className="text-lg font-semibold">{t('detail.clauses')}</h2>
+        {doc.clauses.length > 0 ? (
+          <form method="get" action="#clauses" role="search" className="mt-3 flex gap-2">
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              maxLength={200}
+              placeholder={t('detail.searchClauses')}
+              aria-label={t('detail.searchClauses')}
+              className="w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50"
+            >
+              {t('detail.search')}
+            </button>
+            {q ? (
+              <Link
+                href={`/documents/${doc.id}#clauses`}
+                className="self-center text-sm text-slate-600 underline"
+              >
+                {t('detail.clearSearch')}
+              </Link>
+            ) : null}
+          </form>
+        ) : null}
+        {q ? (
+          <p className="mt-2 text-sm text-slate-500">
+            {t('detail.searchResults', { shown: shown.length, total: doc.clauses.length })}
+          </p>
+        ) : null}
         {doc.clauses.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">{t('detail.noClauses')}</p>
         ) : (
           <ol className="mt-3 space-y-3">
-            {doc.clauses.map((c, i) => (
+            {shown.map(({ c, i }) => (
               <li key={c.id} className="rounded-lg border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <p className="text-sm font-semibold">

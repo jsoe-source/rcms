@@ -135,7 +135,11 @@
       "clauseReferenceHint": "Misalnya Pasal 5 ayat (2) atau Article 5(2).",
       "clauseHeading": "Judul (opsional)",
       "clauseText": "Teks",
-      "saveClause": "Tambah klausul"
+      "saveClause": "Tambah klausul",
+      "searchClauses": "Cari klausul berdasarkan nomor, judul, atau isi",
+      "search": "Cari",
+      "clearSearch": "Hapus",
+      "searchResults": "{shown} dari {total} klausul cocok."
     },
     "clauseActions": {
       "createObligation": "Buat kewajiban",
