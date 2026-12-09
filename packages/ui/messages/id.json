@@ -216,7 +216,20 @@
       "editDetails": "Ubah detail",
       "saveDetails": "Simpan detail",
       "saved": "Detail tersimpan.",
-      "legacyIssuer": "Sebelumnya diisi sebagai teks: \"{issuer}\". Pilih penerbit yang sesuai agar terkelompok."
+      "legacyIssuer": "Sebelumnya diisi sebagai teks: \"{issuer}\". Pilih penerbit yang sesuai agar terkelompok.",
+      "clausesCount": "Klausul ({count})",
+      "needsAttention": "Perlu perhatian ({count})",
+      "attentionOpen": "Tinjau",
+      "sections": "Bagian halaman",
+      "sectionDocument": "Dokumen",
+      "sectionRelations": "Versi & terkait ({count})",
+      "sectionClauses": "Klausul ({count})",
+      "versionOf": "Versi {n} dari {total}",
+      "moreActions": "Tindakan lain",
+      "fileTitle": "Berkas",
+      "closeEdit": "Tutup pengeditan",
+      "effectiveShort": "Berlaku {date}",
+      "expiresShort": "Berakhir {date}"
     },
     "clauseActions": {
       "createObligation": "Buat kewajiban",
@@ -300,7 +313,8 @@
       "unlinked": "Dikeluarkan dari riwayat versi.",
       "relationAdded": "Tautan ditambahkan.",
       "relationRemoved": "Tautan dihapus.",
-      "carried": "{carried} klausul dibawa, {moved} kewajiban dipindahkan."
+      "carried": "{carried} klausul dibawa, {moved} kewajiban dipindahkan.",
+      "sectionTitle": "Versi & dokumen terkait"
     },
     "linkProblems": {
       "same": "Dokumen tidak dapat ditautkan ke dirinya sendiri.",
@@ -390,7 +404,8 @@
         "invalid": "Beberapa isian kosong atau terlalu panjang.",
         "conflict": "Departemen atau orang tersebut tidak valid untuk perusahaan ini.",
         "collective_leave_policy": "Perusahaan Anda belum memilih apakah cuti bersama dihitung sebagai hari kerja. Admin mengaturnya di Pengaturan."
-      }
+      },
+      "change": "Ubah perpanjangan"
     },
     "attachments": {
       "title": "Lampiran",
@@ -427,7 +442,9 @@
         "content": "Isi berkas tidak sesuai dengan jenisnya.",
         "missing": "Berkas tidak terkirim. Coba lagi.",
         "failed": "Unggahan gagal. Coba lagi."
-      }
+      },
+      "titleCount": "Lampiran ({count})",
+      "missingRow": "{type}: diharapkan, belum diunggah"
     }
   },
   "obligations": {

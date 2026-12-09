@@ -6,6 +6,18 @@ import { RenewalForm } from './renewal-form';
 
 type Renewal = NonNullable<Awaited<ReturnType<typeof getRenewal>>>;
 
+/** What on the renewal still needs someone, for the page's attention box. */
+export function renewalAttention(
+  renewal: Renewal,
+): 'missing' | 'missingObligation' | 'draft' | null {
+  if (!renewal.expiresOn || renewal.plan === 'not_renewed') return null;
+  if (renewal.plan === 'renew') {
+    if (!renewal.obligation) return 'missingObligation';
+    return renewal.obligation.status === 'draft' ? 'draft' : null;
+  }
+  return renewal.required ? 'missing' : null;
+}
+
 /** Who renews this document, and the renewal obligation it created (R8.2). */
 export async function RenewalSection({
   documentId,
@@ -48,29 +60,36 @@ export async function RenewalSection({
     tone = 'bg-amber-50 text-amber-900';
   } else summary = t('undecided');
 
+  const needsAction = tone.startsWith('bg-amber');
   return (
-    <section id="renewal" className="mt-10">
-      <h2 className="text-lg font-semibold">{t('title')}</h2>
-      <p className="mt-1 text-sm text-slate-600">{t('intro')}</p>
-      <div role="status" className={`mt-3 rounded-md p-3 text-sm ${tone}`}>
+    <section id="renewal" className="scroll-mt-16 rounded-lg border border-slate-200 bg-white p-4">
+      <h2 className="font-semibold">{t('title')}</h2>
+      <div role="status" className={`mt-2 rounded-md p-3 text-sm ${tone}`}>
         {summary}
       </div>
       {canWrite && renewal.expiresOn ? (
-        <RenewalForm
-          documentId={documentId}
-          kind={renewal.kind}
-          options={options}
-          initial={{
-            plan: renewal.plan,
-            leadDays: renewal.leadDays,
-            reason: renewal.reason,
-            picUserId: o?.picUserId ?? null,
-            backupPicUserId: o?.backupPicUserId ?? null,
-            departmentId: o?.departmentId ?? null,
-            businessDayRule: o?.businessDayRule ?? null,
-            riskRating: o?.riskRating ?? null,
-          }}
-        />
+        // Open straight away when a decision is still missing.
+        <details open={needsAction && renewal.plan !== 'renew'} className="mt-3">
+          <summary className="cursor-pointer text-sm text-slate-600 underline">
+            {t('change')}
+          </summary>
+          <p className="mt-2 text-xs text-slate-500">{t('intro')}</p>
+          <RenewalForm
+            documentId={documentId}
+            kind={renewal.kind}
+            options={options}
+            initial={{
+              plan: renewal.plan,
+              leadDays: renewal.leadDays,
+              reason: renewal.reason,
+              picUserId: o?.picUserId ?? null,
+              backupPicUserId: o?.backupPicUserId ?? null,
+              departmentId: o?.departmentId ?? null,
+              businessDayRule: o?.businessDayRule ?? null,
+              riskRating: o?.riskRating ?? null,
+            }}
+          />
+        </details>
       ) : null}
     </section>
   );

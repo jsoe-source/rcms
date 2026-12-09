@@ -22,7 +22,7 @@ export function RenewalForm({
   const [pending, startTransition] = useTransition();
   return (
     <form
-      className="mt-4 rounded-lg border border-slate-200 bg-white p-5"
+      className="mt-3"
       aria-busy={pending}
       onSubmit={(event) => {
         event.preventDefault();
