@@ -268,7 +268,13 @@ export const reminderPolicy = rcms
   )
   .enableRLS();
 
-export const notificationKindEnum = rcms.enum('notification_kind', ['deadline_reminder']);
+export const notificationKindEnum = rcms.enum('notification_kind', [
+  'deadline_reminder',
+  // Overdue escalation steps (S3.2): PIC and backup, department head, compliance team.
+  'overdue',
+  'escalation_head',
+  'escalation_compliance',
+]);
 
 /**
  * In-app notifications (S3.1; email delivery records come in S3.3). The
@@ -291,7 +297,10 @@ export const notification = rcms
       occurrenceId: uuid('occurrence_id').notNull(),
       /** The due date the reminder was about, as it was when sent. */
       dueOn: date('due_on').notNull(),
+      /** Reminders: days before the due date. Escalations: 0 (each step is sent once). */
       daysBefore: integer('days_before').notNull(),
+      /** Escalations: how many days overdue the deadline was when sent. */
+      daysOverdue: integer('days_overdue'),
       createdAt: createdAt(),
       readAt: timestamp('read_at', { withTimezone: true }),
     },

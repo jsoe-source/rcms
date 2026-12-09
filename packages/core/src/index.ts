@@ -115,6 +115,11 @@ export {
 } from './renewal';
 export { missingAttachmentTypes, type ExpectableAttachmentType } from './attachments';
 export {
+  ESCALATION_STEPS,
+  escalationEnabled,
+  escalationsDueToday,
+  type EscalationPolicy,
+  type EscalationStep,
   formatReminderDays,
   MAX_REMINDER_DAYS,
   MAX_REMINDERS,

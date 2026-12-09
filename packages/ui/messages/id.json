@@ -774,7 +774,9 @@
       "name": "Nama departemen",
       "entity": "Badan hukum",
       "members": "Anggota",
-      "empty": "Belum ada departemen."
+      "empty": "Belum ada departemen.",
+      "head": "Kepala",
+      "noHead": "Tanpa kepala"
     },
     "members": {
       "title": "Anggota",
@@ -857,6 +859,17 @@
       "notSet": "Belum diatur: belum ada pengingat",
       "none": "Tanpa pengingat",
       "hint": "Pisahkan hari dengan koma. 0 berarti pada tanggal jatuh tempo. Maksimal 10 pengingat, masing-masing 0 sampai 365 hari. Kosongkan lalu simpan agar tingkat ini tidak mengirim pengingat."
+    },
+    "escalation": {
+      "title": "Eskalasi keterlambatan",
+      "intro": "Siapa yang diberi tahu ketika tenggat lewat tanpa diserahkan. Tidak ada nilai bawaan: eskalasi nonaktif sampai setidaknya satu tahap memiliki jumlah hari.",
+      "overdueStep": "Pada hari pertama terlambat: PIC dan PIC cadangan.",
+      "headStep": "Kemudian kepala departemen, setelah",
+      "complianceStep": "Kemudian tim kepatuhan (semua dengan peran Compliance), setelah",
+      "daysOverdue": "hari terlambat",
+      "headDays": "Hari terlambat sebelum kepala departemen diberi tahu",
+      "complianceDays": "Hari terlambat sebelum tim kepatuhan diberi tahu",
+      "hint": "Kosongkan suatu tahap untuk menonaktifkannya. Setiap tahap dikirim sekali per tenggat. Atur kepala departemen di Pengaturan → Departemen; kewajiban tanpa departemen atau kepala melewati tahap itu."
     }
   },
   "deadlines": {
@@ -905,10 +918,15 @@
   },
   "notifications": {
     "title": "Notifikasi",
-    "intro": "Pengingat tentang tenggat yang menjadi tanggung jawab Anda.",
+    "intro": "Pengingat dan pemberitahuan keterlambatan untuk tenggat yang menjadi tanggung jawab atau pengawasan Anda.",
     "markAllRead": "Tandai semua sudah dibaca",
     "empty": "Belum ada notifikasi.",
     "dueToday": "Jatuh tempo hari ini, {date}:",
-    "dueIn": "Jatuh tempo dalam {days} hari, pada {date}:"
+    "dueIn": "Jatuh tempo dalam {days} hari, pada {date}:",
+    "kinds": {
+      "overdue": "Terlambat {days} hari (jatuh tempo {date}):",
+      "escalation_head": "Dieskalasi kepada Anda sebagai kepala departemen, terlambat {days} hari (jatuh tempo {date}):",
+      "escalation_compliance": "Dieskalasi ke tim kepatuhan, terlambat {days} hari (jatuh tempo {date}):"
+    }
   }
 }

@@ -47,14 +47,16 @@ export default async function NotificationsPage() {
             <li
               key={n.id}
               className={`flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm ${
-                n.readAt ? '' : 'bg-sky-50'
-              }`}
+                n.kind === 'deadline_reminder' ? '' : 'border-l-4 border-red-400'
+              } ${n.readAt ? '' : 'bg-sky-50'}`}
             >
               <div>
                 <p>
-                  {n.daysBefore === 0
-                    ? t('dueToday', { date: date(n.dueOn) })
-                    : t('dueIn', { days: n.daysBefore, date: date(n.dueOn) })}
+                  {n.kind === 'deadline_reminder'
+                    ? n.daysBefore === 0
+                      ? t('dueToday', { date: date(n.dueOn) })
+                      : t('dueIn', { days: n.daysBefore, date: date(n.dueOn) })
+                    : t(`kinds.${n.kind}`, { days: n.daysOverdue ?? 0, date: date(n.dueOn) })}
                 </p>
                 <Link
                   href={`/obligations/${n.obligationId}`}

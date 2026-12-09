@@ -1,6 +1,6 @@
 # M5 Reminders (S3)
 
-Decisions: `docs/adr/0019-deadline-reminders.md`. Escalation (S3.2), email (S3.3) and evidence approval (S3.4) will be added here when they are built.
+Decisions: `docs/adr/0019-deadline-reminders.md`, `docs/adr/0020-overdue-escalation.md`. Email (S3.3) and evidence approval (S3.4) will be added here when they are built.
 
 ## S3.1 Deadline reminders
 
@@ -12,3 +12,13 @@ Decisions: `docs/adr/0019-deadline-reminders.md`. Escalation (S3.2), email (S3.3
 - **Document expiry:** handled through renewal obligations (R8.2), so their reminders count from the newest version's expiry date.
 
 Acceptance: a simulated 12-month clock fires every reminder exactly once (`apps/web/src/lib/reminders/service.test.ts`).
+
+## S3.2 Overdue escalation
+
+- **Settings → Reminders → Overdue escalation** (admin): "Then the department head, after N days overdue" and "Then the compliance team, after M days overdue" (each 1 to 365, empty = off). Escalation is off until at least one is set. There are no built-in values.
+- **Steps:** on the first day overdue, the PIC and backup PIC; after N days, the department head; after M days, everyone with the Compliance role. Each step goes once per deadline. If a deadline is already far overdue, every step whose day has passed goes out on the next run.
+- **Settings → Departments** gains a *Head* choice, limited to members of the company. An obligation without a department or head skips that step.
+- **What escalates:** open and in-progress deadlines of active obligations. Submitted work awaiting approval does not.
+- **Notifications** show "Overdue by N days", "Escalated to you as department head" or "Escalated to compliance", with the due date and a link to the obligation, marked with a red edge.
+
+Acceptance: a simulated clock sends each step exactly once and skips a submitted deadline (`apps/web/src/lib/reminders/escalation.test.ts`).
