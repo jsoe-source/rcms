@@ -316,8 +316,53 @@ export const notification = rcms
         foreignColumns: [occurrence.tenantId, occurrence.id],
       }),
       unique('notification_once_key').on(t.occurrenceId, t.userId, t.kind, t.daysBefore),
+      unique('notification_tenant_id_id_key').on(t.tenantId, t.id),
       index('notification_user_idx').on(t.tenantId, t.userId, t.createdAt),
       tenantIsolation('notification'),
+    ],
+  )
+  .enableRLS();
+
+export const deliveryChannelEnum = rcms.enum('delivery_channel', ['email']);
+export const deliveryStatusEnum = rcms.enum('delivery_status', [
+  'pending',
+  'sent',
+  'failed',
+  'skipped',
+]);
+
+/**
+ * Delivery record of a notification on an outside channel (S3.3, ADR 0021):
+ * one row per notification and channel, with attempts and the outcome.
+ * Errors are stored as a short code only, never addresses or message text.
+ */
+export const notificationDelivery = rcms
+  .table(
+    'notification_delivery',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      notificationId: uuid('notification_id').notNull(),
+      channel: deliveryChannelEnum('channel').notNull(),
+      status: deliveryStatusEnum('status').notNull().default('pending'),
+      attempts: integer('attempts').notNull().default(0),
+      lastError: text('last_error'),
+      providerMessageId: text('provider_message_id'),
+      createdAt: createdAt(),
+      lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true }),
+      sentAt: timestamp('sent_at', { withTimezone: true }),
+    },
+    (t) => [
+      foreignKey({
+        name: 'notification_delivery_notification_same_tenant_fk',
+        columns: [t.tenantId, t.notificationId],
+        foreignColumns: [notification.tenantId, notification.id],
+      }),
+      unique('notification_delivery_once_key').on(t.notificationId, t.channel),
+      index('notification_delivery_status_idx').on(t.tenantId, t.status),
+      tenantIsolation('notification_delivery'),
     ],
   )
   .enableRLS();

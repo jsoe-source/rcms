@@ -870,6 +870,13 @@
       "headDays": "Hari terlambat sebelum kepala departemen diberi tahu",
       "complianceDays": "Hari terlambat sebelum tim kepatuhan diberi tahu",
       "hint": "Kosongkan suatu tahap untuk menonaktifkannya. Setiap tahap dikirim sekali per tenggat. Atur kepala departemen di Pengaturan → Departemen; kewajiban tanpa departemen atau kepala melewati tahap itu."
+    },
+    "email": {
+      "title": "Email",
+      "intro": "Kirim juga setiap notifikasi baru melalui email kepada orang yang dituju.",
+      "enable": "Kirim notifikasi melalui email",
+      "notConfigured": "Email belum diatur di server ini (SMTP_URL dan EMAIL_FROM). Sampai diatur, email dicatat sebagai dilewati.",
+      "hint": "Hanya notifikasi yang dibuat setelah email diaktifkan yang dikirim. Setiap email dicoba hingga 3 kali; hasilnya tampil di halaman Notifikasi."
     }
   },
   "deadlines": {
@@ -927,6 +934,12 @@
       "overdue": "Terlambat {days} hari (jatuh tempo {date}):",
       "escalation_head": "Dieskalasi kepada Anda sebagai kepala departemen, terlambat {days} hari (jatuh tempo {date}):",
       "escalation_compliance": "Dieskalasi ke tim kepatuhan, terlambat {days} hari (jatuh tempo {date}):"
+    },
+    "email": {
+      "pending": "Email dalam antrean",
+      "sent": "Terkirim lewat email",
+      "failed": "Email gagal",
+      "skipped": "Email tidak dikirim"
     }
   }
 }

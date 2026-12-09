@@ -16,7 +16,8 @@ function authorized(header: string | null): boolean {
 /**
  * Called by Supabase Cron (docs/adr/0001). Each job is idempotent, so a repeated
  * or late tick does no harm. Reminders run after occurrences so new deadlines
- * are included; escalation joins in S3.2. Date logic lives in @rcms/core.
+ * are included; the reminder job also escalates and sends queued emails
+ * (ADR 0020, 0021). Date logic lives in @rcms/core.
  */
 export async function POST(request: Request) {
   if (!authorized(request.headers.get('authorization'))) {

@@ -870,6 +870,13 @@
       "headDays": "Days overdue before the department head is told",
       "complianceDays": "Days overdue before the compliance team is told",
       "hint": "Leave a step empty to turn it off. Each step is sent once per deadline. Set department heads in Settings → Departments; obligations without a department or head skip that step."
+    },
+    "email": {
+      "title": "Email",
+      "intro": "Also send each new notification by email to the person it is for.",
+      "enable": "Send notifications by email",
+      "notConfigured": "Email is not set up on this server yet (SMTP_URL and EMAIL_FROM). Until it is, emails are recorded as skipped.",
+      "hint": "Only notifications created after email is turned on are emailed. Each email is tried up to 3 times; the result shows on the Notifications page."
     }
   },
   "deadlines": {
@@ -927,6 +934,12 @@
       "overdue": "Overdue by {days, plural, one {# day} other {# days}} (was due {date}):",
       "escalation_head": "Escalated to you as department head, overdue by {days, plural, one {# day} other {# days}} (was due {date}):",
       "escalation_compliance": "Escalated to compliance, overdue by {days, plural, one {# day} other {# days}} (was due {date}):"
+    },
+    "email": {
+      "pending": "Email queued",
+      "sent": "Emailed",
+      "failed": "Email failed",
+      "skipped": "Email not sent"
     }
   }
 }

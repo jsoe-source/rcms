@@ -30,7 +30,12 @@ import {
   updateAttachmentType,
 } from '@/lib/documents/attachments';
 import { RenewalError, setRenewalDefault } from '@/lib/documents/renewal';
-import { ReminderError, setEscalationPolicy, setReminderPolicy } from '@/lib/reminders/service';
+import {
+  ReminderError,
+  setEscalationPolicy,
+  setEmailNotifications,
+  setReminderPolicy,
+} from '@/lib/reminders/service';
 import { getTranslations } from 'next-intl/server';
 
 export interface CompanyFormState {
@@ -246,5 +251,12 @@ export async function setEscalationPolicyAction(_: CompanyFormState, f: FormData
       if (error instanceof ReminderError) throw new CompanyError(['invalid']);
       throw error;
     }
+  });
+}
+
+/** Email notifications on or off (S3.3). */
+export async function setEmailNotificationsAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/reminders', async (a) => {
+    await setEmailNotifications(getDb(), a, f.get('emailNotifications') === 'on');
   });
 }
