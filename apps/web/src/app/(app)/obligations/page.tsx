@@ -1,10 +1,17 @@
-import { can, OBLIGATION_STATUSES, obligationCode, type ObligationStatus } from '@rcms/core';
+import {
+  can,
+  documentCode,
+  OBLIGATION_STATUSES,
+  obligationCode,
+  type ObligationStatus,
+} from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { searchKey } from '@/lib/search-key';
 import { getDb } from '@/lib/db';
+import { getDocument } from '@/lib/documents/service';
 import { listObligations, obligationFormOptions } from '@/lib/obligations/service';
 import { RiskBadge, StatusBadge } from './badges';
 
@@ -15,16 +22,24 @@ const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 export default async function ObligationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; pic?: string; department?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    pic?: string;
+    department?: string;
+    document?: string;
+  }>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
   const status = (OBLIGATION_STATUSES as readonly string[]).includes(params.status ?? '')
     ? (params.status as ObligationStatus)
     : undefined;
-  const filtered = Boolean(params.q || status || params.pic || params.department);
+  const filtered = Boolean(
+    params.q || status || params.pic || params.department || params.document,
+  );
   const db = getDb();
-  const [t, format, rows, options] = await Promise.all([
+  const [t, format, rows, options, doc] = await Promise.all([
     getTranslations('obligations'),
     getFormatter(),
     listObligations(db, session.tenantId, {
@@ -32,8 +47,10 @@ export default async function ObligationsPage({
       status,
       picUserId: params.pic,
       departmentId: params.department,
+      documentId: params.document,
     }),
     obligationFormOptions(db, session.tenantId),
+    params.document ? getDocument(db, session.tenantId, params.document) : Promise.resolve(null),
   ]);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
@@ -63,7 +80,16 @@ export default async function ObligationsPage({
         ) : null}
       </div>
 
+      {doc ? (
+        <p className="mt-6 rounded-md bg-sky-50 p-3 text-sm text-sky-900">
+          {t('filters.fromDocument')}{' '}
+          <Link href={`/documents/${doc.id}`} className="font-medium underline">
+            {documentCode(doc.number)} · {doc.title}
+          </Link>
+        </p>
+      ) : null}
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {doc ? <input type="hidden" name="document" value={doc.id} /> : null}
         <input
           name="q"
           defaultValue={params.q ?? ''}

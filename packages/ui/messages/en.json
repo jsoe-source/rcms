@@ -233,7 +233,12 @@
       "clauseObligations": "{count, plural, one {Obligation:} other {Obligations:}}",
       "obligationDraft": "draft",
       "noClauseObligations": "No obligation from this clause yet.",
-      "clausesCovered": "· {count} with obligations"
+      "clausesCovered": "· {count} with obligations",
+      "obligationsTitle": "Obligations from this document",
+      "obligationsBreakdown": "{active} active · {draft} draft{retired, plural, =0 {} other { · # retired}}",
+      "obligationsNextDue": "Next due {date}",
+      "obligationsView": "View obligations",
+      "obligationsNone": "None yet. Create one from a clause below."
     },
     "clauseActions": {
       "createObligation": "Create obligation",
@@ -464,7 +469,8 @@
       "pic": "PIC",
       "department": "Department",
       "apply": "Filter",
-      "clear": "Clear"
+      "clear": "Clear",
+      "fromDocument": "Showing obligations from"
     },
     "columns": {
       "code": "No.",
