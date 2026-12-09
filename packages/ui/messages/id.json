@@ -233,7 +233,12 @@
       "clauseObligations": "Kewajiban:",
       "obligationDraft": "draf",
       "noClauseObligations": "Belum ada kewajiban dari klausul ini.",
-      "clausesCovered": "· {count} dengan kewajiban"
+      "clausesCovered": "· {count} dengan kewajiban",
+      "obligationsTitle": "Kewajiban dari dokumen ini",
+      "obligationsBreakdown": "{active} aktif · {draft} draf{retired, plural, =0 {} other { · # dihentikan}}",
+      "obligationsNextDue": "Jatuh tempo berikutnya {date}",
+      "obligationsView": "Lihat kewajiban",
+      "obligationsNone": "Belum ada. Buat dari klausul di bawah."
     },
     "clauseActions": {
       "createObligation": "Buat kewajiban",
@@ -464,7 +469,8 @@
       "pic": "PIC",
       "department": "Departemen",
       "apply": "Saring",
-      "clear": "Hapus filter"
+      "clear": "Hapus filter",
+      "fromDocument": "Menampilkan kewajiban dari"
     },
     "columns": {
       "code": "No.",

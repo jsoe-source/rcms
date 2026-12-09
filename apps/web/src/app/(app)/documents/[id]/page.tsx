@@ -29,6 +29,7 @@ import {
 } from '@/lib/documents/linkage';
 import { listAttachments, listAttachmentTypes } from '@/lib/documents/attachments';
 import { getRenewal, renewalFormOptions } from '@/lib/documents/renewal';
+import { documentObligationSummary } from '@/lib/obligations/service';
 import { LinkageSection, StatusBadge } from './linkage-section';
 import { AttachmentsSection } from './attachments-section';
 import { RenewalSection, renewalAttention } from './renewal-section';
@@ -64,14 +65,16 @@ export default async function DocumentPage({
   const carriedIds = doc.clauses.flatMap((c) =>
     c.carriedFromClauseId ? [c.carriedFromClauseId] : [],
   );
-  const [attachments, attachmentTypes, renewal, renewalOptions] = await Promise.all([
-    listAttachments(db, session.tenantId, doc.id),
-    listAttachmentTypes(db, session.tenantId),
-    getRenewal(db, session.tenantId, doc.id),
-    canWrite
-      ? renewalFormOptions(db, session.tenantId)
-      : Promise.resolve({ members: [], departments: [], defaults: [] }),
-  ]);
+  const [attachments, attachmentTypes, renewal, renewalOptions, obligationSummary] =
+    await Promise.all([
+      listAttachments(db, session.tenantId, doc.id),
+      listAttachmentTypes(db, session.tenantId),
+      getRenewal(db, session.tenantId, doc.id),
+      canWrite
+        ? renewalFormOptions(db, session.tenantId)
+        : Promise.resolve({ members: [], departments: [], defaults: [] }),
+      documentObligationSummary(db, session.tenantId, doc.id),
+    ]);
   const [t, format, issuers, entities, linkage, candidates, linkable, sources] = await Promise.all([
     getTranslations('documents'),
     getFormatter(),
@@ -740,6 +743,34 @@ export default async function DocumentPage({
               canWrite={canWrite}
             />
           ) : null}
+          <section
+            id="obligations"
+            className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-600"
+          >
+            <h2 className="font-semibold text-slate-900">{t('detail.obligationsTitle')}</h2>
+            <p className="text-3xl font-semibold text-slate-900">{obligationSummary.total}</p>
+            {obligationSummary.total ? (
+              <>
+                <p>
+                  {t('detail.obligationsBreakdown', {
+                    active: obligationSummary.active,
+                    draft: obligationSummary.draft,
+                    retired: obligationSummary.retired,
+                  })}
+                </p>
+                {obligationSummary.nextDueOn ? (
+                  <p>
+                    {t('detail.obligationsNextDue', { date: date(obligationSummary.nextDueOn) })}
+                  </p>
+                ) : null}
+                <Link href={`/obligations?document=${doc.id}`} className="inline-block underline">
+                  {t('detail.obligationsView')}
+                </Link>
+              </>
+            ) : (
+              <p>{t('detail.obligationsNone')}</p>
+            )}
+          </section>
           <section className="space-y-1.5 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-600">
             <h2 className="font-semibold text-slate-900">{t('detail.fileTitle')}</h2>
             <p>

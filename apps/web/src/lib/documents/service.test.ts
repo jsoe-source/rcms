@@ -14,7 +14,11 @@ import {
   prepareUpload,
   UploadError,
 } from './service';
-import { createObligation } from '../obligations/service';
+import {
+  createObligation,
+  documentObligationSummary,
+  listObligations,
+} from '../obligations/service';
 import { MemoryStorage } from './storage';
 
 const { appUser, auditEvent, legalEntity, sourceDocument, tenant } = schema;
@@ -271,6 +275,18 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
       ['Article 4', []],
     ]);
     expect(doc?.clauses[0]!.obligations[0]).toMatchObject({ number: o.number, status: 'draft' });
+    // The side card's counts and the obligations list filtered to this document.
+    expect(await documentObligationSummary(db, ids.tenantA, d.id)).toEqual({
+      active: 0,
+      draft: 1,
+      retired: 0,
+      total: 1,
+      nextDueOn: null,
+    });
+    expect((await listObligations(db, ids.tenantA, { documentId: d.id })).map((x) => x.id)).toEqual(
+      [o.id],
+    );
+    expect(await listObligations(db, ids.tenantB, { documentId: d.id })).toEqual([]);
   });
 
   it('archives instead of deleting, and allows re-uploading the file afterwards', async () => {

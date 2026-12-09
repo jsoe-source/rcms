@@ -50,6 +50,7 @@ const {
   legalEntity,
   membership,
   obligation,
+  occurrence,
   sourceDocument,
 } = schema;
 
@@ -426,6 +427,8 @@ export interface ObligationFilters {
   q?: string;
   picUserId?: string;
   departmentId?: string;
+  /** Only obligations drawn from this source document. */
+  documentId?: string;
 }
 
 export async function listObligations(db: Db, tenantId: string, filters: ObligationFilters = {}) {
@@ -436,6 +439,9 @@ export async function listObligations(db: Db, tenantId: string, filters: Obligat
   }
   if (filters.departmentId && z.uuid().safeParse(filters.departmentId).success) {
     conditions.push(eq(obligation.departmentId, filters.departmentId));
+  }
+  if (filters.documentId && z.uuid().safeParse(filters.documentId).success) {
+    conditions.push(eq(obligation.sourceDocumentId, filters.documentId));
   }
   const q = filters.q?.trim();
   if (q) {
@@ -461,6 +467,40 @@ export async function listObligations(db: Db, tenantId: string, filters: Obligat
       .where(and(...conditions))
       .orderBy(desc(obligation.number)),
   );
+}
+
+/**
+ * Counts of the obligations drawn from one document and its next open
+ * deadline, for the document page's side card.
+ */
+export async function documentObligationSummary(db: Db, tenantId: string, documentId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const counts = await tx
+      .select({ status: obligation.status, n: sql<number>`count(*)::int` })
+      .from(obligation)
+      .where(and(eq(obligation.sourceDocumentId, documentId), isNull(obligation.archivedAt)))
+      .groupBy(obligation.status);
+    const [next] = await tx
+      .select({ dueOn: sql<string | null>`min(${occurrence.dueOn})::text` })
+      .from(occurrence)
+      .innerJoin(obligation, eq(obligation.id, occurrence.obligationId))
+      .where(
+        and(
+          eq(obligation.sourceDocumentId, documentId),
+          isNull(obligation.archivedAt),
+          eq(obligation.status, 'active'),
+          inArray(occurrence.status, ['open', 'in_progress', 'submitted']),
+        ),
+      );
+    const by = (s: ObligationStatus) => counts.find((c) => c.status === s)?.n ?? 0;
+    return {
+      active: by('active'),
+      draft: by('draft'),
+      retired: by('retired'),
+      total: counts.reduce((sum, c) => sum + c.n, 0),
+      nextDueOn: next?.dueOn ?? null,
+    };
+  });
 }
 
 export async function getObligation(db: Db, tenantId: string, id: string) {
