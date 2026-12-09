@@ -229,7 +229,11 @@
       "fileTitle": "File",
       "closeEdit": "Close editing",
       "effectiveShort": "Effective {date}",
-      "expiresShort": "Expires {date}"
+      "expiresShort": "Expires {date}",
+      "clauseObligations": "{count, plural, one {Obligation:} other {Obligations:}}",
+      "obligationDraft": "draft",
+      "noClauseObligations": "No obligation from this clause yet.",
+      "clausesCovered": "· {count} with obligations"
     },
     "clauseActions": {
       "createObligation": "Create obligation",
