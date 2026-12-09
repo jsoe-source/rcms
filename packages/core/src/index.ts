@@ -100,3 +100,14 @@ export {
   type VersionDates,
   type VersionLinkProblem,
 } from './document-versions';
+export {
+  MAX_RENEWAL_LEAD_DAYS,
+  RENEWAL_DECISION_KINDS,
+  RENEWAL_PLANS,
+  renewalDecisionRequired,
+  renewalDueOn,
+  renewalProblems,
+  type RenewalChoice,
+  type RenewalPlan,
+  type RenewalProblem,
+} from './renewal';

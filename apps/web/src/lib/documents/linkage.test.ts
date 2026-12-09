@@ -66,6 +66,8 @@ describe.skipIf(!testDatabaseUrl)('document versions and links', () => {
       mimeType: PDF,
       kind: 'contract',
       title: name,
+      // Renewal obligations have their own tests (renewal.test.ts).
+      renewal: extra.expiresOn ? { plan: 'not_renewed', reason: 'Test fixture' } : undefined,
       ...extra,
     });
     docs[name] = r.id;

@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { archivedAt, createdAt, id } from './columns';
-import { clause, sourceDocument } from './documents';
+import { clause, sourceDocument, sourceDocumentKindEnum } from './documents';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { appUser, department, legalEntity, tenant } from './tenancy';
@@ -36,6 +36,7 @@ export const obligationOriginEnum = rcms.enum('obligation_origin', [
   'manual',
   'import',
   'ai_confirmed',
+  'document_renewal',
 ]);
 
 /** The unit of control in M1: something the company must do, by when, owned by whom. */
@@ -67,6 +68,8 @@ export const obligation = rcms
       /** Raised when the schedule of an active obligation changes; occurrences belong to one version. */
       scheduleVersion: integer('schedule_version').notNull().default(1),
       origin: obligationOriginEnum('origin').notNull().default('manual'),
+      /** Set on the renewal obligation of a document with an expiry date (R8.2). */
+      renewalDocumentId: uuid('renewal_document_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -113,6 +116,15 @@ export const obligation = rcms
         sql`${t.sourceClauseId} is null or ${t.sourceDocumentId} is not null`,
       ),
       index('obligation_tenant_status_idx').on(t.tenantId, t.status),
+      // A document has at most one live renewal obligation (R8.2).
+      uniqueIndex('obligation_renewal_document_live_key')
+        .on(t.renewalDocumentId)
+        .where(sql`status <> 'retired' and archived_at is null`),
+      foreignKey({
+        name: 'obligation_renewal_document_same_tenant_fk',
+        columns: [t.tenantId, t.renewalDocumentId],
+        foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
       index('obligation_pic_idx').on(t.picUserId),
       tenantIsolation('obligation'),
     ],
@@ -168,6 +180,33 @@ export const occurrence = rcms
       index('occurrence_tenant_due_idx').on(t.tenantId, t.dueOn),
       index('occurrence_obligation_idx').on(t.obligationId),
       tenantIsolation('occurrence'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * Company defaults for renewal obligations, per document type (R8.2): how many
+ * days before expiry the renewal is due and the weekend/holiday rule. There is
+ * no built-in default; an admin sets them in Settings.
+ */
+export const renewalDefault = rcms
+  .table(
+    'renewal_default',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      documentKind: sourceDocumentKindEnum('document_kind').notNull(),
+      leadDays: integer('lead_days').notNull(),
+      businessDayRule: businessDayRuleEnum('business_day_rule').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+    },
+    (t) => [
+      unique('renewal_default_tenant_kind_key').on(t.tenantId, t.documentKind),
+      check('renewal_default_lead_days', sql`${t.leadDays} between 0 and 3650`),
+      tenantIsolation('renewal_default'),
     ],
   )
   .enableRLS();

@@ -1,4 +1,4 @@
-# Document repository: versions and links (R8.1)
+# Document repository: versions, links and renewals (R8.1, R8.2)
 
 - Status: specified 8 December 2026, design reviewed and approved by Julius Soesantio the same day
 - Design review doc: https://claude.ai/artifact/4nijmVTFricQdjgzzHYMkE
@@ -68,6 +68,27 @@ A standalone document is treated as a family of one: it is current, upcoming or 
 
 **R8.1.9 Permissions and tenancy.** Viewing follows `obligation.read`; linking, unlinking and renaming follow `obligation.write`, like other document changes. New tables have `tenant_id`, forced RLS and same-tenant foreign keys, so a document can never link to another company's document.
 
+## Requirement R8.2: renewal obligations
+
+Asked by Julius on 9 December 2026: a document with an expiry date (an agreement, a license) must not be forgotten. Renewal is tracked as an obligation so it gets a PIC, a deadline, the dashboards and (from S3) reminders and escalation.
+
+**R8.2.1 Renewal decision.** A document with an expiry date has a renewal section with three choices: *Track renewal*, *Renewal not required* (with a short reason, for example a one-off agreement that simply ends) or, for other document types, *Not decided yet*. Contracts and licenses with an expiry date must choose *Track renewal* or *Renewal not required*; the upload is refused until they do (the uploaded file is discarded, as for other refusals).
+
+**R8.2.2 Renewal obligation.** *Track renewal* asks for the renewal PIC (named by the uploader; never guessed), optional backup PIC and department, risk rating, lead time in days (0 to 3,650) and the weekend and public holiday rule. Saving creates one one-off obligation (origin `document_renewal`, linked to the document, title "Renew: {document title}") due on the expiry date minus the lead time. It is activated straight away when complete; otherwise it stays a draft and the document page says so (for example when the company has not chosen its cuti bersama treatment). A document has at most one live renewal obligation.
+
+**R8.2.3 Defaults.** An admin can set, per document type, a default lead time and weekend rule in Settings → Renewals. They only prefill the form and can be changed per document. There is no built-in default (we do not invent an SLA).
+
+**R8.2.4 Keeping it in step.**
+
+- Changing the expiry date moves the due date; removing it retires the obligation.
+- Changing the decision to *Renewal not required* (or *Not decided yet*) retires the obligation; changing back creates a new one.
+- Uploading the next version (R8.1) completes the previous version's open renewal deadline with the new version as evidence and retires its obligation. The new version gets its own renewal decision; the form is prefilled from the previous version's PIC, backup, department, lead time, rule and risk.
+- Archiving the document retires its renewal obligation.
+
+**R8.2.5 Gaps on the dashboard.** The company dashboard lists expiring documents nobody owns the renewal of: newest versions of contracts and licenses with an expiry date and no decision (for example an expiry date added later by editing), and tracked renewals with no live obligation.
+
+**R8.2.6 Audit and permissions.** Saving the decision writes `source_document.renewal_updated`; the obligation writes its usual `obligation.*` and `occurrence.*` events (retirements carry a reason such as `renewed`, `renewal_not_required`, `expiry_removed` or `document_archived`); defaults write `renewal_default.set`. Saving a decision follows `obligation.write`; defaults follow `tenant.manage`. `renewal_default` has `tenant_id` and forced RLS.
+
 ## Screens
 
 - **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *New document* (default; includes the first version of a document that will be renewed) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
@@ -76,6 +97,9 @@ A standalone document is treated as a family of one: it is current, upcoming or 
   - *Version history*: for a versioned document, the family title (renamable) and every version with number, effective and expiry dates and status, the open one highlighted; on the latest version, "Upload new version" and "Remove from version history". For a standalone document, a one-line note that it is standalone, with "Upload new version" and "Link to an earlier version" for documents that turn out to be renewals.
   - *Related documents*: links in both directions with their type, a form to add one, and a remove button.
 - **Bring clauses forward** (new screen, `/documents/{id}/carry`): source version picker, the clause list with checkboxes (all ticked), the obligation count and "Move its obligations" per clause, Select all / Select none, and "Bring N clauses into vM".
+- **Renewal (R8.2).** On upload, a renewal section appears once an expiry date is entered. On the document page (newest version only), a *Renewal* section shows who renews it and when, links to the obligation, warns when it is still a draft, and lets the decision be changed.
+- **Settings → Renewals.** Lead time and weekend rule per document type.
+- **Home dashboard.** "Expiring documents with no renewal owner".
 - **Document list.** A version and status column, an expiry column, and a "Latest versions only" filter that hides superseded versions.
 
 ## Data model
@@ -89,10 +113,14 @@ A standalone document is treated as a family of one: it is current, upcoming or 
 | `source_document.expires_on` | Optional; not before `effective_on` |
 | `document_relation` | `tenant_id`, `document_id`, `related_document_id`, `kind` (amends, supplements, relates_to), `created_at`, `created_by`, `archived_at`. One active link per pair and type; never to itself. RLS forced |
 | `clause.carried_from_clause_id` | The clause it was copied from; same tenant; at most one active copy of a source clause per document |
+| `source_document.renewal_plan` | `renew`, `not_renewed` or null (not decided). R8.2 |
+| `source_document.renewal_lead_days`, `no_renewal_reason` | Lead days only when tracked (0 to 3,650); a reason is required for `not_renewed` |
+| `obligation.renewal_document_id` | The document this obligation renews; at most one live (not retired, not archived) per document; same tenant. Origin `document_renewal` |
+| `renewal_default` | `tenant_id`, `document_kind` (unique per tenant), `lead_days`, `business_day_rule`. RLS forced |
 | `source_document_kind` | Gains `deed` (deeds of establishment and amendment, notarial deeds) |
 
 ## Out of scope here
 
-- Reminder schedules and notifications for expiry (S3, S4.1).
+- Reminder schedules and notifications (S3, S4.1); renewal obligations get them like any other obligation.
 - Comparing two versions' text or clauses (M3 comparison, later phase).
 - Branching histories (two parallel successors). A split is modeled as a new family with a "relates to" link.

@@ -59,6 +59,12 @@
       "within30": "30 days",
       "awaitingApproval": "Awaiting approval",
       "outstanding": "All outstanding"
+    },
+    "renewalGaps": {
+      "title": "Expiring documents with no renewal owner",
+      "hint": "Contracts and licenses with an expiry date and no renewal decision, and tracked renewals without a live obligation.",
+      "expires": "Expires {date}",
+      "more": "and {count} more"
     }
   },
   "selectTenant": {
@@ -175,7 +181,8 @@
       "issuer": "Choose an issuer from the list. That one is not available.",
       "invalid": "Some details are not valid. Check them and try again.",
       "dates": "The expiry date cannot be before the effective date.",
-      "version": "That document cannot take this one as its next version. It must be active, of the same type, the newest version, and not take effect later than this one."
+      "version": "That document cannot take this one as its next version. It must be active, of the same type, the newest version, and not take effect later than this one.",
+      "renewal": "Complete the renewal section: name who renews this document, or mark it as not requiring renewal and say why."
     },
     "detail": {
       "back": "All documents",
@@ -318,6 +325,66 @@
       "moveHint": "Ticked by default only when this version is already in effect.",
       "submit": "Bring the ticked clauses into v{n}",
       "skip": "Skip for now"
+    },
+    "renewal": {
+      "title": "Renewal",
+      "intro": "Who makes sure this document is renewed before it expires. Tracking a renewal creates a one-off obligation with a deadline, so it shows up in deadlines and dashboards.",
+      "requiredHint": "Required for contracts and licenses with an expiry date.",
+      "noExpiry": "This document has no expiry date, so there is nothing to renew. Add an expiry date in the details to track a renewal.",
+      "plan": "Renewal",
+      "undecided": "Not decided yet",
+      "plans": {
+        "renew": "Track renewal",
+        "not_renewed": "Renewal not required"
+      },
+      "planHints": {
+        "renew": "Creates an obligation for the person below, due before the expiry date.",
+        "not_renewed": "For example a one-off agreement that simply ends. No obligation is created."
+      },
+      "pic": "Responsible person (PIC)",
+      "backupPic": "Backup PIC",
+      "department": "Department",
+      "none": "None",
+      "choose": "Choose…",
+      "leadDays": "Due this many days before expiry",
+      "leadDaysHint": "Prefilled from the company default for this document type when one is set.",
+      "leadDaysDefault": "Company default for this type: {days} days.",
+      "noDefault": "No company default for this type yet.",
+      "businessDayRule": "If the due date falls on a weekend or public holiday",
+      "risk": "Risk rating",
+      "reason": "Why renewal is not required",
+      "save": "Save renewal",
+      "saved": "Renewal saved.",
+      "tracked": "Renewal tracked by {pic}, due {due}.",
+      "trackedNoPic": "Renewal tracked, due {due}.",
+      "openObligation": "Open obligation {number}",
+      "draft": "The renewal obligation is still a draft and has no deadline yet. Open it to see what is missing.",
+      "notRequired": "Renewal not required: {reason}",
+      "missing": "No renewal decision yet. Name who renews this document, or mark it as not requiring renewal.",
+      "missingObligation": "Renewal is marked as tracked, but there is no live renewal obligation. Save the renewal again to create one.",
+      "obligationTitle": "Renew: {title}",
+      "evidence": "The renewed document, uploaded as the next version.",
+      "uploadHint": "Shown because this document has an expiry date.",
+      "prefilledFromPrevious": "Prefilled from the previous version's renewal.",
+      "problems": {
+        "decision": "Contracts and licenses with an expiry date need a renewal decision: track the renewal or mark it as not required.",
+        "no_expiry": "Set an expiry date before tracking a renewal.",
+        "pic": "Choose who is responsible for the renewal.",
+        "lead_days": "Enter how many days before expiry the renewal is due (0 to 3,650).",
+        "business_day_rule": "Choose what happens when the due date falls on a weekend or public holiday.",
+        "risk": "Choose a risk rating.",
+        "reason": "Say briefly why this document does not need renewing.",
+        "not_found": "This document no longer exists.",
+        "not_editable": "The renewal obligation is retired and cannot be edited.",
+        "transition": "That status change is not allowed.",
+        "pic_not_member": "The PIC and backup must be members of this company.",
+        "backup_same_as_pic": "The backup PIC must be a different person.",
+        "entity_required": "Choose a legal entity for this document first.",
+        "first_due": "The renewal due date could not be worked out.",
+        "invalid": "Some fields are missing or too long.",
+        "conflict": "The department or person is not valid for this company.",
+        "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings."
+      }
     }
   },
   "obligations": {
@@ -371,7 +438,8 @@
     "origins": {
       "manual": "Entered by hand",
       "import": "Imported",
-      "ai_confirmed": "AI suggestion, confirmed by a person"
+      "ai_confirmed": "AI suggestion, confirmed by a person",
+      "document_renewal": "Renewal of a document"
     },
     "form": {
       "newHeading": "New obligation",
@@ -578,7 +646,8 @@
       "departments": "Departments",
       "members": "Members",
       "roles": "Roles",
-      "issuers": "Issuers"
+      "issuers": "Issuers",
+      "renewals": "Renewals"
     },
     "save": "Save",
     "add": "Add",
@@ -660,6 +729,14 @@
       "documents": "Documents",
       "empty": "No issuers yet.",
       "archiveHint": "Archiving hides an issuer from the lists. Documents that already point to it keep it."
+    },
+    "renewals": {
+      "title": "Renewal defaults",
+      "intro": "For each document type, how many days before expiry a renewal is due, and what happens when that day is a weekend or public holiday. These prefill the renewal section when someone uploads a document; they can change it per document. There is no built-in default.",
+      "kind": "Document type",
+      "leadDays": "Days before expiry",
+      "businessDayRule": "Weekends and public holidays",
+      "notSet": "Not set"
     }
   },
   "deadlines": {

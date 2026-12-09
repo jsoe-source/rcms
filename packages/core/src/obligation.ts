@@ -20,7 +20,7 @@ export type BusinessDayRule = (typeof BUSINESS_DAY_RULES)[number];
 export const RISK_RATINGS = ['low', 'medium', 'high', 'critical'] as const;
 export type RiskRating = (typeof RISK_RATINGS)[number];
 
-export const OBLIGATION_ORIGINS = ['manual', 'import', 'ai_confirmed'] as const;
+export const OBLIGATION_ORIGINS = ['manual', 'import', 'ai_confirmed', 'document_renewal'] as const;
 export type ObligationOrigin = (typeof OBLIGATION_ORIGINS)[number];
 
 const TRANSITIONS: Record<ObligationStatus, readonly ObligationStatus[]> = {

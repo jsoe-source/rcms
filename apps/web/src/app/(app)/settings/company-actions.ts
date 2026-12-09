@@ -21,6 +21,7 @@ import {
   updateMember,
 } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
+import { RenewalError, setRenewalDefault } from '@/lib/documents/renewal';
 
 export interface CompanyFormState {
   problems: CompanyProblem[];
@@ -135,4 +136,20 @@ export async function updateIssuerAction(_: CompanyFormState, f: FormData) {
 
 export async function archiveIssuerAction(_: CompanyFormState, f: FormData) {
   return run('tenant.manage', '/settings/issuers', (a) => archiveIssuer(getDb(), a, str(f, 'id')));
+}
+
+/** Sets the renewal lead time and weekend rule for one document type (R8.2). */
+export async function setRenewalDefaultAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/renewals', async (a) => {
+    try {
+      await setRenewalDefault(getDb(), a, {
+        documentKind: str(f, 'documentKind') as 'contract',
+        leadDays: str(f, 'leadDays'),
+        businessDayRule: str(f, 'businessDayRule') as 'keep',
+      });
+    } catch (error) {
+      if (error instanceof RenewalError) throw new CompanyError(['invalid']);
+      throw error;
+    }
+  });
 }

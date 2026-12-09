@@ -34,6 +34,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { z } from 'zod';
+import { completeRenewalInTx } from './renewal';
 
 const { clause, documentFamily, documentRelation, obligation, sourceDocument } = schema;
 
@@ -156,6 +157,8 @@ export async function linkVersionInTx(tx: Tx, actor: Actor, previousId: string, 
     before: { familyId: null, versionNo: null, supersedesId: null },
     after: { familyId, versionNo, supersedesId: previous.id },
   });
+  // The earlier version has been renewed: its renewal deadline is done (R8.2).
+  await completeRenewalInTx(tx, actor, previous.id, next.id);
   return { familyId, versionNo };
 }
 

@@ -26,6 +26,8 @@ export const sourceDocumentKindEnum = rcms.enum('source_document_kind', [
   'other',
 ]);
 
+export const renewalPlanEnum = rcms.enum('renewal_plan', ['renew', 'not_renewed']);
+
 export const issuerKindEnum = rcms.enum('issuer_kind', [
   'regulator',
   'government',
@@ -117,6 +119,14 @@ export const sourceDocument = rcms
       effectiveOn: date('effective_on'),
       /** Optional end of validity (contracts, licenses); drives renewal dates (R8.1.4). */
       expiresOn: date('expires_on'),
+      /**
+       * Renewal decision for a document with an expiry date (R8.2): renew (a
+       * renewal obligation tracks it) or not_renewed (with a reason). Null = not decided.
+       */
+      renewalPlan: renewalPlanEnum('renewal_plan'),
+      /** Days before expiry that the renewal must be done. */
+      renewalLeadDays: integer('renewal_lead_days'),
+      noRenewalReason: text('no_renewal_reason'),
       /** Version history this document belongs to; null for a standalone document. */
       familyId: uuid('family_id'),
       /** 1, 2, 3, … within the family; set exactly when family_id is set. */
@@ -159,6 +169,10 @@ export const sourceDocument = rcms
       check(
         'source_document_version_shape',
         sql`(${t.familyId} is null) = (${t.versionNo} is null) and (${t.supersedesId} is null or ${t.familyId} is not null) and (${t.versionNo} is null or ${t.versionNo} >= 1) and (${t.supersedesId} is null or ${t.supersedesId} <> ${t.id})`,
+      ),
+      check(
+        'source_document_renewal_shape',
+        sql`(${t.renewalPlan} is distinct from 'not_renewed' or ${t.noRenewalReason} is not null) and (${t.renewalLeadDays} is null or ${t.renewalLeadDays} between 0 and 3650)`,
       ),
       check(
         'source_document_expiry_after_effective',

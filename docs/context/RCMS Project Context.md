@@ -39,6 +39,7 @@ Requirements added later in the project (beyond the spreadsheet):
 - **Audit readiness:** produce reports and evidence quickly for regulator and internal audits (R6.1, module M8).
 - **Regulatory events:** track regulator queries, formal audits, and formal letters to and from regulators such as OJK, with PICs, SLAs and follow-ups (R7.1, module M9).
 - **Document versions and links:** link a renewed or replaced document to the version it supersedes, so one version is current and renewal dates come from the newest one; link related documents (amends, supplements, relates to); documents such as deeds and regulations stay standalone with no linkage required (R8.1, shared document repository; spec in `docs/modules/document-repository.md`).
+- **Document renewals:** a document with an expiry date gets a renewal decision; tracking it creates a one-off obligation with a named PIC, due a set number of days before expiry, completed when the next version is uploaded; contracts and licenses must either track renewal or mark it as not required with a reason (R8.2).
 
 ## 3. Root-cause pains
 

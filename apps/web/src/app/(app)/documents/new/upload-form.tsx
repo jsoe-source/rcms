@@ -7,6 +7,7 @@ import { type FormEvent, useState } from 'react';
 import { SOURCE_DOCUMENTS_BUCKET } from '@/lib/documents/storage';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { completeUploadAction, prepareUploadAction } from '../actions';
+import { RenewalFields, type RenewalOptions, type RenewalValues } from '../renewal-fields';
 
 type Phase = 'idle' | 'uploading' | 'checking';
 
@@ -49,6 +50,8 @@ export function UploadForm({
   canManageIssuers,
   candidates,
   previousId,
+  renewalOptions,
+  previousRenewal,
 }: {
   kinds: string[];
   legalEntities: { id: string; name: string }[];
@@ -58,6 +61,9 @@ export function UploadForm({
   candidates: VersionCandidate[];
   /** Preselected earlier version ("Upload new version" on a document page). */
   previousId?: string;
+  renewalOptions: RenewalOptions;
+  /** The preselected earlier version's renewal, to prefill this one's. */
+  previousRenewal?: Partial<RenewalValues>;
 }) {
   const t = useTranslations('documents');
   const router = useRouter();
@@ -66,6 +72,9 @@ export function UploadForm({
   const preset = candidates.find((c) => c.id === previousId);
   // Standalone is the default (R8.1.1); a version history only when chosen.
   const [mode, setMode] = useState<'standalone' | 'version'>(preset ? 'version' : 'standalone');
+  const [kind, setKind] = useState(preset?.kind ?? 'regulation');
+  const [expiresOn, setExpiresOn] = useState('');
+  const [renewalProblems, setRenewalProblems] = useState<string[]>([]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,6 +83,7 @@ export function UploadForm({
     if (!(file instanceof File) || file.size === 0) return;
     const mimeType = typeOf(file);
     setProblem(null);
+    setRenewalProblems([]);
     setPhase('uploading');
     try {
       const prepared = await prepareUploadAction({
@@ -108,8 +118,26 @@ export function UploadForm({
       }
       fields.previousVersionId =
         mode === 'version' ? String(form.get('previousVersionId') ?? '') : '';
-      const done = await completeUploadAction(fields);
-      if (!done.ok) throw new Error(done.problem);
+      const renewal: Record<string, string> = {};
+      if (fields.expiresOn) {
+        for (const name of [
+          'plan',
+          'picUserId',
+          'backupPicUserId',
+          'departmentId',
+          'leadDays',
+          'businessDayRule',
+          'riskRating',
+          'reason',
+        ]) {
+          renewal[name] = String(form.get(name) ?? '');
+        }
+      }
+      const done = await completeUploadAction({ ...fields, renewal });
+      if (!done.ok) {
+        if (done.problem === 'renewal') setRenewalProblems(done.details ?? []);
+        throw new Error(done.problem);
+      }
       if (done.status === 'duplicate') router.push(`/documents/${done.id}?duplicate=1`);
       // A new version goes straight to choosing which clauses to bring forward.
       else if (fields.previousVersionId) router.push(`/documents/${done.id}/carry?after=upload`);
@@ -117,9 +145,17 @@ export function UploadForm({
     } catch (error) {
       const code = error instanceof Error ? error.message : 'failed';
       setProblem(
-        ['type', 'extension', 'size', 'content', 'missing', 'issuer', 'dates', 'version'].includes(
-          code,
-        )
+        [
+          'type',
+          'extension',
+          'size',
+          'content',
+          'missing',
+          'issuer',
+          'dates',
+          'version',
+          'renewal',
+        ].includes(code)
           ? code
           : 'failed',
       );
@@ -165,7 +201,8 @@ export function UploadForm({
           <select
             name="kind"
             required
-            defaultValue={preset?.kind ?? 'regulation'}
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
             className={input}
           >
             {kinds.map((k) => (
@@ -212,9 +249,30 @@ export function UploadForm({
         </label>
         <label className="block">
           <span className="text-sm font-medium">{t('form.expiresOn')}</span>
-          <input name="expiresOn" type="date" className={input} />
+          <input
+            name="expiresOn"
+            type="date"
+            value={expiresOn}
+            onChange={(e) => setExpiresOn(e.target.value)}
+            className={input}
+          />
         </label>
       </div>
+      {expiresOn ? (
+        <fieldset id="renewal" className="rounded-md border border-slate-200 p-4">
+          <legend className="px-1 text-sm font-medium">{t('renewal.title')}</legend>
+          <p className="mb-3 text-xs text-slate-500">{t('renewal.uploadHint')}</p>
+          <RenewalFields
+            kind={kind}
+            options={renewalOptions}
+            initial={mode === 'version' ? previousRenewal : undefined}
+            note={
+              mode === 'version' && previousRenewal ? t('renewal.prefilledFromPrevious') : undefined
+            }
+            problems={renewalProblems}
+          />
+        </fieldset>
+      ) : null}
       <fieldset className="rounded-md border border-slate-200 p-4">
         <legend className="px-1 text-sm font-medium">{t('form.versioning')}</legend>
         <label className="flex items-start gap-2 text-sm">

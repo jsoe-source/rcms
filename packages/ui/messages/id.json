@@ -59,6 +59,12 @@
       "within30": "30 hari",
       "awaitingApproval": "Menunggu persetujuan",
       "outstanding": "Semua yang belum selesai"
+    },
+    "renewalGaps": {
+      "title": "Dokumen akan berakhir tanpa penanggung jawab perpanjangan",
+      "hint": "Kontrak dan izin yang memiliki tanggal berakhir tanpa keputusan perpanjangan, serta perpanjangan dipantau tanpa kewajiban aktif.",
+      "expires": "Berakhir {date}",
+      "more": "dan {count} lainnya"
     }
   },
   "selectTenant": {
@@ -175,7 +181,8 @@
       "issuer": "Pilih penerbit dari daftar. Penerbit tersebut tidak tersedia.",
       "invalid": "Ada detail yang tidak valid. Periksa lalu coba lagi.",
       "dates": "Tanggal berakhir tidak boleh sebelum tanggal berlaku.",
-      "version": "Dokumen itu tidak dapat menerima dokumen ini sebagai versi berikutnya. Dokumen harus aktif, jenisnya sama, versi terbaru, dan tidak berlaku lebih lambat dari dokumen ini."
+      "version": "Dokumen itu tidak dapat menerima dokumen ini sebagai versi berikutnya. Dokumen harus aktif, jenisnya sama, versi terbaru, dan tidak berlaku lebih lambat dari dokumen ini.",
+      "renewal": "Lengkapi bagian perpanjangan: tunjuk siapa yang memperpanjang dokumen ini, atau tandai tidak perlu diperpanjang beserta alasannya."
     },
     "detail": {
       "back": "Semua dokumen",
@@ -318,6 +325,66 @@
       "moveHint": "Dicentang secara bawaan hanya jika versi ini sudah berlaku.",
       "submit": "Bawa klausul yang dicentang ke v{n}",
       "skip": "Lewati dulu"
+    },
+    "renewal": {
+      "title": "Perpanjangan",
+      "intro": "Siapa yang memastikan dokumen ini diperpanjang sebelum berakhir. Memantau perpanjangan membuat satu kewajiban sekali waktu dengan tenggat, sehingga muncul di daftar tenggat dan dasbor.",
+      "requiredHint": "Wajib untuk kontrak dan izin yang memiliki tanggal berakhir.",
+      "noExpiry": "Dokumen ini tidak memiliki tanggal berakhir, jadi tidak ada yang perlu diperpanjang. Tambahkan tanggal berakhir di rincian untuk memantau perpanjangan.",
+      "plan": "Perpanjangan",
+      "undecided": "Belum diputuskan",
+      "plans": {
+        "renew": "Pantau perpanjangan",
+        "not_renewed": "Tidak perlu diperpanjang"
+      },
+      "planHints": {
+        "renew": "Membuat kewajiban untuk orang di bawah ini, jatuh tempo sebelum tanggal berakhir.",
+        "not_renewed": "Misalnya perjanjian sekali jalan yang memang berakhir. Tidak ada kewajiban yang dibuat."
+      },
+      "pic": "Penanggung jawab (PIC)",
+      "backupPic": "PIC cadangan",
+      "department": "Departemen",
+      "none": "Tidak ada",
+      "choose": "Pilih…",
+      "leadDays": "Jatuh tempo sekian hari sebelum berakhir",
+      "leadDaysHint": "Diisi dari bawaan perusahaan untuk jenis dokumen ini jika sudah diatur.",
+      "leadDaysDefault": "Bawaan perusahaan untuk jenis ini: {days} hari.",
+      "noDefault": "Belum ada bawaan perusahaan untuk jenis ini.",
+      "businessDayRule": "Jika tanggal jatuh tempo jatuh pada akhir pekan atau hari libur",
+      "risk": "Tingkat risiko",
+      "reason": "Alasan tidak perlu diperpanjang",
+      "save": "Simpan perpanjangan",
+      "saved": "Perpanjangan disimpan.",
+      "tracked": "Perpanjangan dipantau oleh {pic}, jatuh tempo {due}.",
+      "trackedNoPic": "Perpanjangan dipantau, jatuh tempo {due}.",
+      "openObligation": "Buka kewajiban {number}",
+      "draft": "Kewajiban perpanjangan masih draf dan belum memiliki tenggat. Buka untuk melihat apa yang kurang.",
+      "notRequired": "Tidak perlu diperpanjang: {reason}",
+      "missing": "Belum ada keputusan perpanjangan. Tunjuk siapa yang memperpanjang dokumen ini, atau tandai tidak perlu diperpanjang.",
+      "missingObligation": "Perpanjangan ditandai dipantau, tetapi tidak ada kewajiban perpanjangan yang aktif. Simpan perpanjangan lagi untuk membuatnya.",
+      "obligationTitle": "Perpanjang: {title}",
+      "evidence": "Dokumen hasil perpanjangan, diunggah sebagai versi berikutnya.",
+      "uploadHint": "Ditampilkan karena dokumen ini memiliki tanggal berakhir.",
+      "prefilledFromPrevious": "Diisi dari perpanjangan versi sebelumnya.",
+      "problems": {
+        "decision": "Kontrak dan izin yang memiliki tanggal berakhir perlu keputusan perpanjangan: pantau perpanjangannya atau tandai tidak perlu diperpanjang.",
+        "no_expiry": "Isi tanggal berakhir sebelum memantau perpanjangan.",
+        "pic": "Pilih siapa yang bertanggung jawab atas perpanjangan.",
+        "lead_days": "Isi berapa hari sebelum tanggal berakhir perpanjangan jatuh tempo (0 sampai 3.650).",
+        "business_day_rule": "Pilih apa yang terjadi jika tanggal jatuh tempo jatuh pada akhir pekan atau hari libur.",
+        "risk": "Pilih tingkat risiko.",
+        "reason": "Jelaskan singkat mengapa dokumen ini tidak perlu diperpanjang.",
+        "not_found": "Dokumen ini sudah tidak ada.",
+        "not_editable": "Kewajiban perpanjangan sudah dihentikan dan tidak dapat diubah.",
+        "transition": "Perubahan status tersebut tidak diizinkan.",
+        "pic_not_member": "PIC dan cadangan harus anggota perusahaan ini.",
+        "backup_same_as_pic": "PIC cadangan harus orang yang berbeda.",
+        "entity_required": "Pilih badan hukum untuk dokumen ini terlebih dahulu.",
+        "first_due": "Tanggal jatuh tempo perpanjangan tidak dapat dihitung.",
+        "invalid": "Beberapa isian kosong atau terlalu panjang.",
+        "conflict": "Departemen atau orang tersebut tidak valid untuk perusahaan ini.",
+        "collective_leave_policy": "Perusahaan Anda belum memilih apakah cuti bersama dihitung sebagai hari kerja. Admin mengaturnya di Pengaturan."
+      }
     }
   },
   "obligations": {
@@ -371,7 +438,8 @@
     "origins": {
       "manual": "Dimasukkan manual",
       "import": "Diimpor",
-      "ai_confirmed": "Saran AI, dikonfirmasi oleh pengguna"
+      "ai_confirmed": "Saran AI, dikonfirmasi oleh pengguna",
+      "document_renewal": "Perpanjangan dokumen"
     },
     "form": {
       "newHeading": "Kewajiban baru",
@@ -578,7 +646,8 @@
       "departments": "Departemen",
       "members": "Anggota",
       "roles": "Peran",
-      "issuers": "Penerbit"
+      "issuers": "Penerbit",
+      "renewals": "Perpanjangan"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -660,6 +729,14 @@
       "documents": "Dokumen",
       "empty": "Belum ada penerbit.",
       "archiveHint": "Mengarsipkan penerbit menyembunyikannya dari daftar. Dokumen yang sudah merujuk ke penerbit itu tetap menampilkannya."
+    },
+    "renewals": {
+      "title": "Bawaan perpanjangan",
+      "intro": "Untuk setiap jenis dokumen, berapa hari sebelum berakhir perpanjangan jatuh tempo, dan apa yang terjadi jika hari itu akhir pekan atau hari libur. Isian ini mengisi bagian perpanjangan saat seseorang mengunggah dokumen; dapat diubah per dokumen. Tidak ada bawaan dari sistem.",
+      "kind": "Jenis dokumen",
+      "leadDays": "Hari sebelum berakhir",
+      "businessDayRule": "Akhir pekan dan hari libur",
+      "notSet": "Belum diatur"
     }
   },
   "deadlines": {
