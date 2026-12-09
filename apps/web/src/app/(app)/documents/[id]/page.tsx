@@ -1,4 +1,4 @@
-import { can } from '@rcms/core';
+import { can, documentCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -152,6 +152,7 @@ export default async function DocumentPage({
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
+          <span className="font-mono text-sm text-slate-500">{documentCode(doc.number)}</span>
           <PageHeading>{doc.title}</PageHeading>
           {/* A standalone document with no dates is simply current: no badge needed. */}
           {linkage && (doc.familyId || doc.effectiveOn || doc.expiresOn) ? (

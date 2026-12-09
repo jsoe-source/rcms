@@ -6,6 +6,7 @@ import {
   isOccurrenceOverdue,
   jakartaToday,
   OCCURRENCE_ACTIONS,
+  documentCode,
   obligationCode,
 } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
@@ -141,6 +142,9 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
         <h2 className="text-slate-500">{t('detail.source')}</h2>
         {o.sourceDocumentId ? (
           <div className="mt-1">
+            <span className="mr-2 font-mono text-xs text-slate-500">
+              {o.documentNumber ? documentCode(o.documentNumber) : null}
+            </span>
             <Link href={`/documents/${o.sourceDocumentId}`} className="font-medium underline">
               {o.documentTitle}
             </Link>

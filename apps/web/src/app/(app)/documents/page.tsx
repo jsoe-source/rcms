@@ -1,4 +1,4 @@
-import { can } from '@rcms/core';
+import { can, documentCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -146,6 +146,7 @@ export default async function DocumentsPage({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
               <tr>
+                <th className="px-4 py-2 font-medium">{t('columns.number')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.title')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.kind')}</th>
                 <th className="px-4 py-2 font-medium">{t('columns.reference')}</th>
@@ -159,6 +160,9 @@ export default async function DocumentsPage({
             <tbody className="divide-y divide-slate-100">
               {docs.map((d) => (
                 <tr key={d.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-mono text-xs whitespace-nowrap text-slate-500">
+                    {documentCode(d.number)}
+                  </td>
                   <td className="px-4 py-2">
                     <Link
                       href={`/documents/${d.id}`}

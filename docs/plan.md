@@ -30,7 +30,7 @@ Every table has `tenant_id`, `created_at`, `created_by` and an RLS policy. No ha
 | `legal_entity` | tenant, name, sector, regulators | A group can hold several licensed entities |
 | `department` | entity, name, head_user | Legal, Compliance, CorSec, HR, Finance, Procurement, Sales, IT |
 | `user`, `membership` | email, name, department, role (admin, compliance, pic, viewer, auditor) | Auditor is read-only |
-| `source_document` | type (regulation, contract, deed, license, policy, regulator_letter), title, reference_no, effective_date, expires_on, file; optional family_id, version_no, supersedes_id | Shared repository; standalone unless linked (R8.1, `docs/modules/document-repository.md`) |
+| `source_document` | number (DOC-0001), type (regulation, contract, deed, license, policy, regulator_letter), title, reference_no, effective_date, expires_on, file; optional family_id, version_no, supersedes_id | Shared repository; standalone unless linked (R8.1, `docs/modules/document-repository.md`) |
 | `document_family` | title | Version history of a renewed or replaced document (R8.1) |
 | `document_relation` | document, related_document, kind (amends, supplements, relates_to) | Optional typed links between documents (R8.1) |
 | `renewal_default` | document_kind, lead_days, business_day_rule | Company default renewal lead time per document type; documents with an expiry date get a renewal obligation (R8.2) |

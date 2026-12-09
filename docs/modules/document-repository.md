@@ -1,4 +1,4 @@
-# Document repository: versions, links, renewals and attachments (R8.1–R8.3)
+# Document repository: versions, links, renewals and attachments (R8.1–R8.4)
 
 - Status: specified 8 December 2026, design reviewed and approved by Julius Soesantio the same day
 - Design review doc: https://claude.ai/artifact/4nijmVTFricQdjgzzHYMkE
@@ -105,6 +105,14 @@ Asked by Julius on 9 December 2026: a deed always comes with its AHU legalizatio
 
 **R8.3.6 Audit and permissions.** `document_attachment.added`, `document_attachment.archived`, `attachment_type.created`, `attachment_type.updated` and `attachment_type.archived` are audited in the same transaction. Viewing and downloading follow `obligation.read`, adding and archiving attachments `obligation.write`, and attachment types `tenant.manage`. Both new tables have `tenant_id`, forced RLS and same-tenant foreign keys.
 
+## Requirement R8.4: document numbers
+
+Asked by Julius on 9 December 2026, so people can refer to a document from other systems: every document gets a per-company running number shown as `DOC-0001`, like obligations (`OBL-0001`). The number is an integer; the four digits are display padding only, so `DOC-9999` is followed by `DOC-10000`.
+
+- Assigned at upload in the same transaction, one writer at a time per company (no gaps, never reused, archived documents keep theirs). A new version is a new document and gets its own number.
+- Existing documents were numbered in upload order by migration 0012.
+- Shown on the document list and page and next to the source document on an obligation. Searching the document list for `DOC-0012`, `doc 12` or `DOC12` finds that document.
+
 ## Screens
 
 - **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *New document* (default; includes the first version of a document that will be renewed) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
@@ -124,6 +132,7 @@ Asked by Julius on 9 December 2026: a deed always comes with its AHU legalizatio
 | Table / column | Notes |
 | --- | --- |
 | `document_family` | `tenant_id`, `title`, `created_at`, `created_by`, `archived_at`. RLS forced |
+| `source_document.number` | Per-company running number (DOC-0001), unique per tenant. R8.4 |
 | `source_document.family_id` | Null for standalone documents |
 | `source_document.version_no` | Set exactly when `family_id` is set; unique per family |
 | `source_document.supersedes_id` | The previous version; same tenant; unique, so each version has at most one successor |

@@ -474,6 +474,7 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
         departmentName: department.name,
         legalEntityName: legalEntity.name,
         documentTitle: sourceDocument.title,
+        documentNumber: sourceDocument.number,
         clauseReference: clause.reference,
         clauseText: clause.text,
         attachmentTitle: documentAttachment.title,

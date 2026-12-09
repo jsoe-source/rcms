@@ -12,7 +12,14 @@ import {
   MAX_SOURCE_FILE_BYTES,
   sha256Hex,
 } from '@rcms/docs-pipeline';
-import { jakartaStartOfDay, jakartaToday, addDays, isCivilDate, type CivilDate } from '@rcms/core';
+import {
+  addDays,
+  isCivilDate,
+  jakartaStartOfDay,
+  jakartaToday,
+  parseDocumentCode,
+  type CivilDate,
+} from '@rcms/core';
 import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, sql, type SQL } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
@@ -186,6 +193,15 @@ export async function checkUploadedFile(
   return { bytes, sha256 };
 }
 
+/** Next per-company document number (DOC-0001). Holds a lock until the transaction ends. */
+async function lockNextDocumentNumber(tx: Tx, tenantId: string): Promise<number> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${'rcms.source_document.number:' + tenantId}, 0))`,
+  );
+  const [last] = await tx.select({ n: max(sourceDocument.number) }).from(sourceDocument);
+  return (last?.n ?? 0) + 1;
+}
+
 export async function completeUpload(
   db: Db,
   storage: ObjectStorage,
@@ -228,10 +244,12 @@ export async function completeUpload(
       };
     }
 
+    const number = await lockNextDocumentNumber(tx, actor.tenantId);
     const [row] = await tx
       .insert(sourceDocument)
       .values({
         tenantId: actor.tenantId,
+        number,
         legalEntityId: doc.legalEntityId,
         kind: doc.kind,
         title: doc.title,
@@ -255,6 +273,7 @@ export async function completeUpload(
       entityType: 'source_document',
       entityId: row!.id,
       after: {
+        number,
         kind: row!.kind,
         title: row!.title,
         reference: row!.reference,
@@ -341,10 +360,14 @@ export async function listDocuments(
 ) {
   const conditions: SQL[] = [isNull(sourceDocument.archivedAt)];
   // Every word must match somewhere, so "ojk 2023" finds an OJK document from 2023.
-  for (const word of filters.q?.split(/\s+/).filter(Boolean) ?? []) {
+  // A typed reference such as "DOC-0012" finds that document (R8.4).
+  const code = filters.q ? parseDocumentCode(filters.q) : null;
+  for (const word of code === null ? (filters.q?.split(/\s+/).filter(Boolean) ?? []) : []) {
     const like = `%${escapeLike(word)}%`;
+    const wordCode = parseDocumentCode(word);
     conditions.push(
       or(
+        ...(wordCode === null ? [] : [eq(sourceDocument.number, wordCode)]),
         ilike(sourceDocument.title, like),
         ilike(sourceDocument.reference, like),
         ilike(sourceDocument.fileName, like),
@@ -354,6 +377,7 @@ export async function listDocuments(
       )!,
     );
   }
+  if (code !== null) conditions.push(eq(sourceDocument.number, code));
   if (filters.kind) conditions.push(eq(sourceDocument.kind, filters.kind));
   if (filters.issuerId) conditions.push(eq(sourceDocument.issuerId, filters.issuerId));
   if (filters.issuerKind) conditions.push(eq(issuer.kind, filters.issuerKind));
@@ -369,6 +393,7 @@ export async function listDocuments(
     const rows = await tx
       .select({
         id: sourceDocument.id,
+        number: sourceDocument.number,
         title: sourceDocument.title,
         kind: sourceDocument.kind,
         reference: sourceDocument.reference,
