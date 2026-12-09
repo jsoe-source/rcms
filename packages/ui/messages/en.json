@@ -128,6 +128,7 @@
     "upload": "Upload document",
     "empty": "No documents yet.",
     "columns": {
+      "number": "Number",
       "title": "Title",
       "kind": "Type",
       "reference": "Reference",
@@ -235,7 +236,7 @@
     },
     "search": {
       "words": "Search",
-      "placeholder": "Title, reference, file name or issuer",
+      "placeholder": "Document number, title, reference, file name or issuer",
       "any": "Any",
       "issuerKind": "Issuer type",
       "uploadedFrom": "Uploaded from",
