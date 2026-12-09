@@ -286,3 +286,85 @@ export const documentRelation = rcms
     ],
   )
   .enableRLS();
+
+/**
+ * Kinds of attachment a company files with its documents, kept in Settings
+ * (R8.3), for example "Lampiran", "Report template" or "Legalization (AHU)".
+ * `expectedFor` lists the document types that should have one; a document of
+ * such a type without it is flagged.
+ */
+export const attachmentType = rcms
+  .table(
+    'attachment_type',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      name: text('name').notNull(),
+      expectedFor: sourceDocumentKindEnum('expected_for')
+        .array()
+        .notNull()
+        .default(sql`'{}'`),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      unique('attachment_type_tenant_id_id_key').on(t.tenantId, t.id),
+      uniqueIndex('attachment_type_tenant_name_active_key')
+        .on(t.tenantId, sql`lower(${t.name})`)
+        .where(sql`archived_at is null`),
+      tenantIsolation('attachment_type'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * A file that belongs to a document and shares its life, such as a
+ * regulation's lampiran, a contract's schedule or a deed's AHU legalization
+ * (R8.3). A new version of the document has its own attachments.
+ */
+export const documentAttachment = rcms
+  .table(
+    'document_attachment',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      documentId: uuid('document_id').notNull(),
+      attachmentTypeId: uuid('attachment_type_id').notNull(),
+      /** Optional label, for example "Lampiran II: report format". */
+      title: text('title'),
+      /** The attachment's own number, for example the AHU decree number. */
+      reference: text('reference'),
+      issuedOn: date('issued_on'),
+      storageKey: text('storage_key').notNull(),
+      fileName: text('file_name').notNull(),
+      mimeType: text('mime_type').notNull(),
+      sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
+      sha256: text('sha256').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'document_attachment_document_same_tenant_fk',
+        columns: [t.tenantId, t.documentId],
+        foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
+      foreignKey({
+        name: 'document_attachment_type_same_tenant_fk',
+        columns: [t.tenantId, t.attachmentTypeId],
+        foreignColumns: [attachmentType.tenantId, attachmentType.id],
+      }),
+      unique('document_attachment_tenant_id_id_key').on(t.tenantId, t.id),
+      unique('document_attachment_document_id_id_key').on(t.documentId, t.id),
+      unique('document_attachment_storage_key_key').on(t.storageKey),
+      index('document_attachment_document_idx').on(t.documentId),
+      tenantIsolation('document_attachment'),
+    ],
+  )
+  .enableRLS();

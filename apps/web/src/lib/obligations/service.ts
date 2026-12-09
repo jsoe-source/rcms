@@ -43,7 +43,9 @@ import {
 const {
   appUser,
   auditEvent,
+  attachmentType,
   clause,
+  documentAttachment,
   department,
   legalEntity,
   membership,
@@ -63,6 +65,7 @@ export type ObligationProblem =
   | 'pic_not_member'
   | 'backup_same_as_pic'
   | 'entity_required'
+  | 'conflict' // a linked document, clause or attachment does not fit
   | ActivationProblem;
 
 export class ObligationError extends Error {
@@ -92,6 +95,8 @@ export const obligationInput = z.object({
   legalEntityId: optionalId,
   sourceDocumentId: optionalId,
   sourceClauseId: optionalId,
+  /** Optional attachment of the source document, such as a report template (R8.3). */
+  sourceAttachmentId: optionalId,
   departmentId: optionalId,
   picUserId: optionalId,
   backupPicUserId: optionalId,
@@ -120,6 +125,7 @@ const TRACKED = [
   'legalEntityId',
   'sourceDocumentId',
   'sourceClauseId',
+  'sourceAttachmentId',
   'departmentId',
   'picUserId',
   'backupPicUserId',
@@ -164,6 +170,21 @@ export async function validate(tx: Tx, input: ParsedInput): Promise<ParsedInput>
       .from(clause)
       .where(eq(clause.id, input.sourceClauseId));
     sourceDocumentId = c?.documentId ?? null;
+  }
+  // So does an attachment.
+  if (input.sourceAttachmentId && !sourceDocumentId) {
+    const [a] = await tx
+      .select({ documentId: documentAttachment.documentId })
+      .from(documentAttachment)
+      .where(eq(documentAttachment.id, input.sourceAttachmentId));
+    sourceDocumentId = a?.documentId ?? null;
+  } else if (input.sourceAttachmentId) {
+    // It must belong to the chosen document (the database checks this too).
+    const [a] = await tx
+      .select({ documentId: documentAttachment.documentId })
+      .from(documentAttachment)
+      .where(eq(documentAttachment.id, input.sourceAttachmentId));
+    if (a?.documentId !== sourceDocumentId) problems.push('conflict');
   }
   if (problems.length) throw new ObligationError(problems);
   return { ...input, legalEntityId, sourceDocumentId };
@@ -455,6 +476,9 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
         documentTitle: sourceDocument.title,
         clauseReference: clause.reference,
         clauseText: clause.text,
+        attachmentTitle: documentAttachment.title,
+        attachmentFileName: documentAttachment.fileName,
+        attachmentTypeName: attachmentType.name,
       })
       .from(obligation)
       .leftJoin(pic, eq(pic.id, obligation.picUserId))
@@ -463,6 +487,8 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
       .leftJoin(legalEntity, eq(legalEntity.id, obligation.legalEntityId))
       .leftJoin(sourceDocument, eq(sourceDocument.id, obligation.sourceDocumentId))
       .leftJoin(clause, eq(clause.id, obligation.sourceClauseId))
+      .leftJoin(documentAttachment, eq(documentAttachment.id, obligation.sourceAttachmentId))
+      .leftJoin(attachmentType, eq(attachmentType.id, documentAttachment.attachmentTypeId))
       .where(and(eq(obligation.id, id), isNull(obligation.archivedAt)));
     if (!row) return null;
     const { obligation: o, ...names } = row;
@@ -493,7 +519,7 @@ export async function obligationHistory(db: Db, tenantId: string, id: string) {
 /** Choices for the obligation form, all from the active tenant. */
 export async function obligationFormOptions(db: Db, tenantId: string) {
   return withTenant(db, tenantId, async (tx) => {
-    const [entities, departments, members, documents, clauses] = await Promise.all([
+    const [entities, departments, members, documents, clauses, attachments] = await Promise.all([
       tx
         .select({ id: legalEntity.id, name: legalEntity.name })
         .from(legalEntity)
@@ -526,7 +552,30 @@ export async function obligationFormOptions(db: Db, tenantId: string) {
         .innerJoin(sourceDocument, eq(sourceDocument.id, clause.documentId))
         .where(and(isNull(clause.archivedAt), isNull(sourceDocument.archivedAt)))
         .orderBy(asc(clause.position)),
+      tx
+        .select({
+          id: documentAttachment.id,
+          documentId: documentAttachment.documentId,
+          typeName: attachmentType.name,
+          title: documentAttachment.title,
+          fileName: documentAttachment.fileName,
+        })
+        .from(documentAttachment)
+        .innerJoin(attachmentType, eq(attachmentType.id, documentAttachment.attachmentTypeId))
+        .where(isNull(documentAttachment.archivedAt))
+        .orderBy(asc(documentAttachment.createdAt)),
     ]);
-    return { entities, departments, members, documents, clauses };
+    return {
+      entities,
+      departments,
+      members,
+      documents,
+      clauses,
+      attachments: attachments.map((a) => ({
+        id: a.id,
+        documentId: a.documentId,
+        label: `${a.typeName}: ${a.title ?? a.fileName}`,
+      })),
+    };
   });
 }

@@ -27,8 +27,11 @@ import {
   listLinkableDocuments,
   listVersionCandidates,
 } from '@/lib/documents/linkage';
+import { listAttachments, listAttachmentTypes } from '@/lib/documents/attachments';
 import { getRenewal, renewalFormOptions } from '@/lib/documents/renewal';
+import { missingAttachmentTypes } from '@rcms/core';
 import { LinkageSection, StatusBadge } from './linkage-section';
+import { AttachmentsSection } from './attachments-section';
 import { RenewalSection } from './renewal-section';
 
 export const dynamic = 'force-dynamic';
@@ -62,7 +65,9 @@ export default async function DocumentPage({
   const carriedIds = doc.clauses.flatMap((c) =>
     c.carriedFromClauseId ? [c.carriedFromClauseId] : [],
   );
-  const [renewal, renewalOptions] = await Promise.all([
+  const [attachments, attachmentTypes, renewal, renewalOptions] = await Promise.all([
+    listAttachments(db, session.tenantId, doc.id),
+    listAttachmentTypes(db, session.tenantId),
     getRenewal(db, session.tenantId, doc.id),
     canWrite
       ? renewalFormOptions(db, session.tenantId)
@@ -98,6 +103,7 @@ export default async function DocumentPage({
   ] as const;
   const linkProblem = LINK_PROBLEMS.find((p) => p === linkError);
   const NOTICES = ['linked', 'unlinked', 'relationAdded', 'relationRemoved'] as const;
+  const attachmentArchived = notice === 'attachmentArchived';
   const noticeKey = NOTICES.find((n) => n === notice);
   // Keep an archived issuer selectable on the document that already has it.
   const issuerChoices =
@@ -182,6 +188,11 @@ export default async function DocumentPage({
       {noticeKey ? (
         <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
           {t(`linkage.${noticeKey}`)}
+        </p>
+      ) : null}
+      {attachmentArchived ? (
+        <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">
+          {t('attachments.archived')}
         </p>
       ) : null}
       {carried !== undefined ? (
@@ -339,6 +350,23 @@ export default async function DocumentPage({
           canWrite={canWrite}
         />
       ) : null}
+
+      <AttachmentsSection
+        documentId={doc.id}
+        attachments={attachments}
+        types={attachmentTypes}
+        missing={
+          doc.archivedAt
+            ? []
+            : missingAttachmentTypes(
+                doc.kind,
+                attachmentTypes,
+                attachments.map((a) => a.attachmentTypeId),
+              )
+        }
+        canWrite={canWrite}
+        canManageTypes={can(session.role, 'tenant.manage')}
+      />
 
       <section id="clauses" className="mt-10">
         <h2 className="text-lg font-semibold">{t('detail.clauses')}</h2>

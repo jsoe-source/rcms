@@ -29,6 +29,7 @@ const FIELD_LABELS: Record<string, string> = {
   legalEntityId: 'legalEntity',
   sourceDocumentId: 'document',
   sourceClauseId: 'clause',
+  sourceAttachmentId: 'attachment',
   departmentId: 'department',
   picUserId: 'pic',
   backupPicUserId: 'backupPic',
@@ -148,6 +149,17 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
                 <p className="font-medium">{o.clauseReference}</p>
                 <p className="mt-1 whitespace-pre-line">{o.clauseText}</p>
               </blockquote>
+            ) : null}
+            {o.sourceAttachmentId ? (
+              <p className="mt-2">
+                <span className="text-slate-500">{t('form.attachment')}:</span>{' '}
+                <a
+                  href={`/documents/${o.sourceDocumentId}/attachments/${o.sourceAttachmentId}`}
+                  className="font-medium underline"
+                >
+                  {o.attachmentTypeName}: {o.attachmentTitle ?? o.attachmentFileName}
+                </a>
+              </p>
             ) : null}
           </div>
         ) : (

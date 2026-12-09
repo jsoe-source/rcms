@@ -14,6 +14,7 @@ export interface ObligationFormOptions {
   members: Option[];
   documents: { id: string; title: string }[];
   clauses: { id: string; documentId: string; reference: string; heading: string | null }[];
+  attachments: { id: string; documentId: string; label: string }[];
 }
 
 export type ObligationFormValues = Partial<
@@ -24,6 +25,7 @@ export type ObligationFormValues = Partial<
     | 'legalEntityId'
     | 'sourceDocumentId'
     | 'sourceClauseId'
+    | 'sourceAttachmentId'
     | 'departmentId'
     | 'picUserId'
     | 'backupPicUserId'
@@ -108,6 +110,7 @@ function Fields({
   const t = useTranslations('obligations');
   const [documentId, setDocumentId] = useState(values.sourceDocumentId ?? '');
   const clauses = options.clauses.filter((c) => c.documentId === documentId);
+  const attachments = options.attachments.filter((a) => a.documentId === documentId);
   const v = (k: keyof ObligationFormValues) => values[k] ?? '';
 
   return (
@@ -179,6 +182,29 @@ function Fields({
             ))}
           </select>
         </label>
+        {attachments.length ? (
+          <label className="block sm:col-span-2">
+            <span className={label}>{t('form.attachment')}</span>
+            <select
+              key={documentId}
+              name="sourceAttachmentId"
+              defaultValue={
+                attachments.some((a) => a.id === values.sourceAttachmentId)
+                  ? v('sourceAttachmentId')
+                  : ''
+              }
+              className={input}
+            >
+              <option value="">{t('form.noAttachment')}</option>
+              {attachments.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs text-slate-500">{t('form.attachmentHint')}</span>
+          </label>
+        ) : null}
       </div>
 
       <div className="grid gap-5 sm:grid-cols-3">

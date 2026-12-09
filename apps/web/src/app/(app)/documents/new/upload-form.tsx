@@ -4,27 +4,12 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
-import { SOURCE_DOCUMENTS_BUCKET } from '@/lib/documents/storage';
-import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
-import { completeUploadAction, prepareUploadAction } from '../actions';
+import { completeUploadAction } from '../actions';
+import { type AttachmentTypeOption, AttachmentRows, readAttachmentRows } from '../attachment-rows';
 import { RenewalFields, type RenewalOptions, type RenewalValues } from '../renewal-fields';
+import { ACCEPTED_FILES, sendFile } from '../send-file';
 
 type Phase = 'idle' | 'uploading' | 'checking';
-
-/** Some systems report no type for Office files; fall back to the extension. */
-const TYPE_BY_EXTENSION: Record<string, string> = {
-  pdf: 'application/pdf',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  doc: 'application/msword',
-  xls: 'application/vnd.ms-excel',
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  txt: 'text/plain',
-};
-const typeOf = (file: File) =>
-  file.type || TYPE_BY_EXTENSION[file.name.toLowerCase().split('.').pop() ?? ''] || '';
 
 const input = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 
@@ -52,6 +37,8 @@ export function UploadForm({
   previousId,
   renewalOptions,
   previousRenewal,
+  attachmentTypes,
+  canManageAttachmentTypes,
 }: {
   kinds: string[];
   legalEntities: { id: string; name: string }[];
@@ -64,6 +51,8 @@ export function UploadForm({
   renewalOptions: RenewalOptions;
   /** The preselected earlier version's renewal, to prefill this one's. */
   previousRenewal?: Partial<RenewalValues>;
+  attachmentTypes: AttachmentTypeOption[];
+  canManageAttachmentTypes: boolean;
 }) {
   const t = useTranslations('documents');
   const router = useRouter();
@@ -75,34 +64,42 @@ export function UploadForm({
   const [kind, setKind] = useState(preset?.kind ?? 'regulation');
   const [expiresOn, setExpiresOn] = useState('');
   const [renewalProblems, setRenewalProblems] = useState<string[]>([]);
+  const [attachmentProblem, setAttachmentProblem] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const file = form.get('file');
     if (!(file instanceof File) || file.size === 0) return;
-    const mimeType = typeOf(file);
     setProblem(null);
     setRenewalProblems([]);
+    setAttachmentProblem(null);
+    const rows = readAttachmentRows(form);
+    if (rows.some((r) => !r.fields.attachmentTypeId)) {
+      setAttachmentProblem('attachment_type');
+      setProblem('attachment');
+      return;
+    }
     setPhase('uploading');
     try {
-      const prepared = await prepareUploadAction({
-        fileName: file.name,
-        size: file.size,
-        mimeType,
-      });
-      if (!prepared.ok) throw new Error(prepared.problem);
-
-      const { error } = await createSupabaseBrowserClient()
-        .storage.from(SOURCE_DOCUMENTS_BUCKET)
-        .uploadToSignedUrl(prepared.path, prepared.token, file, { contentType: mimeType });
-      if (error) throw new Error('failed');
+      const sent = await sendFile(file);
+      if (!sent.ok) throw new Error(sent.problem);
+      // Attachments go to storage the same way; the server saves all in one step (R8.3).
+      const attachments: Record<string, string>[] = [];
+      for (const r of rows) {
+        const a = await sendFile(r.file);
+        if (!a.ok) {
+          setAttachmentProblem(a.problem);
+          throw new Error('attachment');
+        }
+        attachments.push({ key: a.key, fileName: a.fileName, mimeType: a.mimeType, ...r.fields });
+      }
 
       setPhase('checking');
       const fields: Record<string, string> = {
-        key: prepared.path,
-        fileName: file.name,
-        mimeType,
+        key: sent.key,
+        fileName: sent.fileName,
+        mimeType: sent.mimeType,
       };
       for (const name of [
         'kind',
@@ -133,9 +130,10 @@ export function UploadForm({
           renewal[name] = String(form.get(name) ?? '');
         }
       }
-      const done = await completeUploadAction({ ...fields, renewal });
+      const done = await completeUploadAction({ ...fields, renewal, attachments });
       if (!done.ok) {
         if (done.problem === 'renewal') setRenewalProblems(done.details ?? []);
+        if (done.problem === 'attachment') setAttachmentProblem(done.details?.[0] ?? 'failed');
         throw new Error(done.problem);
       }
       if (done.status === 'duplicate') router.push(`/documents/${done.id}?duplicate=1`);
@@ -155,6 +153,7 @@ export function UploadForm({
           'dates',
           'version',
           'renewal',
+          'attachment',
         ].includes(code)
           ? code
           : 'failed',
@@ -172,6 +171,13 @@ export function UploadForm({
       {problem ? (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-900">
           {t(`problems.${problem as 'failed'}`)}
+          {problem === 'attachment' && attachmentProblem ? (
+            <span className="mt-1 block">
+              {t.has(`attachments.problems.${attachmentProblem as 'failed'}`)
+                ? t(`attachments.problems.${attachmentProblem as 'failed'}`)
+                : t('attachments.problems.failed')}
+            </span>
+          ) : null}
         </p>
       ) : null}
       <label className="block">
@@ -180,7 +186,7 @@ export function UploadForm({
           name="file"
           type="file"
           required
-          accept=".pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.txt"
+          accept={ACCEPTED_FILES}
           className="mt-1 block w-full text-sm"
         />
         <span className="mt-1 block text-xs text-slate-500">{t('form.fileHint')}</span>
@@ -325,6 +331,15 @@ export function UploadForm({
             </select>
           </label>
         ) : null}
+      </fieldset>
+      <fieldset className="rounded-md border border-slate-200 p-4">
+        <legend className="px-1 text-sm font-medium">{t('attachments.title')}</legend>
+        <p className="mb-3 text-xs text-slate-500">{t('attachments.uploadIntro')}</p>
+        <AttachmentRows
+          kind={kind}
+          types={attachmentTypes}
+          canManageTypes={canManageAttachmentTypes}
+        />
       </fieldset>
       {legalEntities.length > 1 ? (
         <label className="block">

@@ -1,4 +1,4 @@
-# Document repository: versions, links and renewals (R8.1, R8.2)
+# Document repository: versions, links, renewals and attachments (R8.1–R8.3)
 
 - Status: specified 8 December 2026, design reviewed and approved by Julius Soesantio the same day
 - Design review doc: https://claude.ai/artifact/4nijmVTFricQdjgzzHYMkE
@@ -89,6 +89,22 @@ Asked by Julius on 9 December 2026: a document with an expiry date (an agreement
 
 **R8.2.6 Audit and permissions.** Saving the decision writes `source_document.renewal_updated`; the obligation writes its usual `obligation.*` and `occurrence.*` events (retirements carry a reason such as `renewed`, `renewal_not_required`, `expiry_removed` or `document_archived`); defaults write `renewal_default.set`. Saving a decision follows `obligation.write`; defaults follow `tenant.manage`. `renewal_default` has `tenant_id` and forced RLS.
 
+## Requirement R8.3: attachments
+
+Asked by Julius on 9 December 2026: a deed always comes with its AHU legalization from the Ministry of Law, and other documents have attachments too, such as a regulation's report template. Decided the same day: one attachments feature for every document type, with the AHU as an attachment of the deed (not a separate document).
+
+**R8.3.1 Attachment or related document.** An attachment belongs to one document and shares its life (a lampiran, a schedule or annex, a report template, a deed's AHU approval or notification receipt). A document with its own lifecycle (an amendment, a supplementary agreement) stays a related document (R8.1.5).
+
+**R8.3.2 Attachment types.** An admin keeps the company's attachment types in Settings → Attachment types. Each type can be marked as expected for some document types, for example "Legalization (AHU)" for deeds. A one-click starter set adds Lampiran / annex, Report template and Legalization (AHU) expected for deeds. Archiving a type keeps existing attachments; it can no longer be chosen and is no longer expected.
+
+**R8.3.3 Attachments.** Each attachment has a file, a type, and an optional title, reference number and date. Attachments are uploaded with the document in one step (the upload form starts with one row per expected type) or added later on the document page. All files go through the same checks as documents (type, extension, size, magic bytes); if any attachment is refused, nothing is saved and every uploaded file is discarded. Attachments are archived, never deleted. A new version of a document has its own attachments.
+
+**R8.3.4 Missing expected attachments.** A document without an active attachment of each type expected for its document type shows a notice on its page. The company dashboard lists the newest versions of such documents, one row per missing type.
+
+**R8.3.5 Obligations.** An obligation can point to an attachment of its source document, for example "submit using the template in Lampiran II". Choosing an attachment implies its document; an attachment of another document is refused (also by a foreign key). The obligation page links to the file.
+
+**R8.3.6 Audit and permissions.** `document_attachment.added`, `document_attachment.archived`, `attachment_type.created`, `attachment_type.updated` and `attachment_type.archived` are audited in the same transaction. Viewing and downloading follow `obligation.read`, adding and archiving attachments `obligation.write`, and attachment types `tenant.manage`. Both new tables have `tenant_id`, forced RLS and same-tenant foreign keys.
+
 ## Screens
 
 - **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *New document* (default; includes the first version of a document that will be renewed) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
@@ -100,6 +116,7 @@ Asked by Julius on 9 December 2026: a document with an expiry date (an agreement
 - **Renewal (R8.2).** On upload, a renewal section appears once an expiry date is entered. On the document page (newest version only), a *Renewal* section shows who renews it and when, links to the obligation, warns when it is still a draft, and lets the decision be changed.
 - **Settings → Renewals.** Lead time and weekend rule per document type.
 - **Home dashboard.** "Expiring documents with no renewal owner".
+- **Attachments (R8.3).** An *Attachments* section on the upload form and on the document page (list with download and archive, missing-expected notice, add form). Settings → Attachment types. Home dashboard: "Documents missing expected attachments". The obligation form gains an *Attachment* choice for the chosen document.
 - **Document list.** A version and status column, an expiry column, and a "Latest versions only" filter that hides superseded versions.
 
 ## Data model
@@ -117,6 +134,9 @@ Asked by Julius on 9 December 2026: a document with an expiry date (an agreement
 | `source_document.renewal_lead_days`, `no_renewal_reason` | Lead days only when tracked (0 to 3,650); a reason is required for `not_renewed` |
 | `obligation.renewal_document_id` | The document this obligation renews; at most one live (not retired, not archived) per document; same tenant. Origin `document_renewal` |
 | `renewal_default` | `tenant_id`, `document_kind` (unique per tenant), `lead_days`, `business_day_rule`. RLS forced |
+| `attachment_type` | `tenant_id`, `name` (unique per tenant while active, ignoring case), `expected_for` (document types), `archived_at`. RLS forced. R8.3 |
+| `document_attachment` | `tenant_id`, `document_id`, `attachment_type_id`, optional `title`, `reference`, `issued_on`, file columns as on `source_document` (`storage_key` unique), `archived_at`. RLS forced |
+| `obligation.source_attachment_id` | Optional; must be an attachment of `source_document_id` (composite foreign key) |
 | `source_document_kind` | Gains `deed` (deeds of establishment and amendment, notarial deeds) |
 
 ## Out of scope here

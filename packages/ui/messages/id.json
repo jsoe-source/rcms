@@ -65,6 +65,10 @@
       "hint": "Kontrak dan izin yang memiliki tanggal berakhir tanpa keputusan perpanjangan, serta perpanjangan dipantau tanpa kewajiban aktif.",
       "expires": "Berakhir {date}",
       "more": "dan {count} lainnya"
+    },
+    "attachmentGaps": {
+      "title": "Dokumen tanpa lampiran yang seharusnya ada",
+      "hint": "Versi terbaru dokumen yang belum memiliki lampiran wajib untuk jenisnya, misalnya akta tanpa pengesahan AHU."
     }
   },
   "selectTenant": {
@@ -182,7 +186,8 @@
       "invalid": "Ada detail yang tidak valid. Periksa lalu coba lagi.",
       "dates": "Tanggal berakhir tidak boleh sebelum tanggal berlaku.",
       "version": "Dokumen itu tidak dapat menerima dokumen ini sebagai versi berikutnya. Dokumen harus aktif, jenisnya sama, versi terbaru, dan tidak berlaku lebih lambat dari dokumen ini.",
-      "renewal": "Lengkapi bagian perpanjangan: tunjuk siapa yang memperpanjang dokumen ini, atau tandai tidak perlu diperpanjang beserta alasannya."
+      "renewal": "Lengkapi bagian perpanjangan: tunjuk siapa yang memperpanjang dokumen ini, atau tandai tidak perlu diperpanjang beserta alasannya.",
+      "attachment": "Sebuah lampiran tidak dapat disimpan, jadi tidak ada yang disimpan. Periksa berkas dan jenis lampiran."
     },
     "detail": {
       "back": "Semua dokumen",
@@ -385,6 +390,43 @@
         "conflict": "Departemen atau orang tersebut tidak valid untuk perusahaan ini.",
         "collective_leave_policy": "Perusahaan Anda belum memilih apakah cuti bersama dihitung sebagai hari kerja. Admin mengaturnya di Pengaturan."
       }
+    },
+    "attachments": {
+      "title": "Lampiran",
+      "intro": "Berkas yang menjadi bagian dokumen ini, seperti lampiran, templat laporan, atau pengesahan AHU untuk akta.",
+      "uploadIntro": "Opsional. Berkas yang menjadi bagian dokumen ini, disimpan bersamanya dalam satu langkah. Anda juga dapat menambahkannya nanti dari halaman dokumen.",
+      "empty": "Tidak ada lampiran.",
+      "add": "Tambah lampiran",
+      "addAnother": "Tambah lampiran lain",
+      "remove": "Hapus",
+      "file": "Berkas",
+      "type": "Jenis lampiran",
+      "chooseType": "Pilih jenis",
+      "titleField": "Judul (opsional)",
+      "reference": "Nomor (opsional)",
+      "issuedOn": "Tanggal (opsional)",
+      "save": "Simpan lampiran",
+      "saving": "Mengunggah…",
+      "archive": "Arsipkan",
+      "download": "Unduh",
+      "noTypes": "Belum ada jenis lampiran. Admin menambahkannya di Pengaturan → Jenis lampiran.",
+      "manageTypes": "Kelola jenis lampiran",
+      "missing": "Lampiran yang seharusnya ada belum diunggah: {types}",
+      "usedBy": "{count} kewajiban merujuk ke lampiran ini.",
+      "added": "Lampiran ditambahkan.",
+      "archived": "Lampiran diarsipkan.",
+      "problems": {
+        "invalid": "Pilih berkas dan jenis lampiran.",
+        "duplicate": "Nama itu sudah digunakan.",
+        "not_found": "Dokumen atau lampiran itu sudah tidak ada.",
+        "attachment_type": "Pilih jenis lampiran yang aktif.",
+        "type": "Jenis berkas ini tidak didukung.",
+        "extension": "Nama berkas tidak sesuai dengan jenisnya.",
+        "size": "Berkas lebih dari 50 MB.",
+        "content": "Isi berkas tidak sesuai dengan jenisnya.",
+        "missing": "Berkas tidak terkirim. Coba lagi.",
+        "failed": "Unggahan gagal. Coba lagi."
+      }
     }
   },
   "obligations": {
@@ -468,7 +510,10 @@
       "save": "Simpan perubahan",
       "create": "Buat draf",
       "cancel": "Batal",
-      "draftHint": "Kewajiban baru dimulai sebagai draf. Aktifkan setelah PIC, jatuh tempo pertama, dan aturan hari libur ditentukan."
+      "draftHint": "Kewajiban baru dimulai sebagai draf. Aktifkan setelah PIC, jatuh tempo pertama, dan aturan hari libur ditentukan.",
+      "attachment": "Lampiran",
+      "noAttachment": "Tanpa lampiran",
+      "attachmentHint": "Misalnya templat laporan yang harus digunakan untuk kewajiban ini."
     },
     "problems": {
       "not_found": "Kewajiban ini sudah tidak ada.",
@@ -647,7 +692,8 @@
       "members": "Anggota",
       "roles": "Peran",
       "issuers": "Penerbit",
-      "renewals": "Perpanjangan"
+      "renewals": "Perpanjangan",
+      "attachmentTypes": "Jenis lampiran"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -737,6 +783,24 @@
       "leadDays": "Hari sebelum berakhir",
       "businessDayRule": "Akhir pekan dan hari libur",
       "notSet": "Belum diatur"
+    },
+    "attachmentTypes": {
+      "title": "Jenis lampiran",
+      "intro": "Jenis lampiran yang diunggah bersama dokumen. Tandai jenis dokumen yang harus selalu memilikinya; dokumen tanpa lampiran itu ditandai di halamannya dan di dasbor.",
+      "add": "Tambah jenis lampiran",
+      "name": "Nama",
+      "expectedFor": "Wajib untuk",
+      "expectedForHint": "Jenis dokumen yang harus memiliki lampiran ini",
+      "attachments": "Lampiran",
+      "empty": "Belum ada jenis lampiran.",
+      "starters": "Tambah jenis umum",
+      "startersHint": "Menambahkan Lampiran, Templat laporan, dan Pengesahan (AHU) yang wajib untuk akta. Anda dapat mengganti nama atau mengarsipkannya.",
+      "starterNames": {
+        "annex": "Lampiran",
+        "template": "Templat laporan",
+        "legalization": "Pengesahan (AHU)"
+      },
+      "archiveHint": "Mengarsipkan jenis tetap menyimpan lampiran yang memakainya, tetapi jenis itu tidak dapat dipilih lagi."
     }
   },
   "deadlines": {

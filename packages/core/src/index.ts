@@ -111,3 +111,4 @@ export {
   type RenewalPlan,
   type RenewalProblem,
 } from './renewal';
+export { missingAttachmentTypes, type ExpectableAttachmentType } from './attachments';

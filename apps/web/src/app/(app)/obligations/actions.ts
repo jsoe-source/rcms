@@ -35,6 +35,7 @@ const FIELDS = [
   'legalEntityId',
   'sourceDocumentId',
   'sourceClauseId',
+  'sourceAttachmentId',
   'departmentId',
   'picUserId',
   'backupPicUserId',
