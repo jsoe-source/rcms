@@ -20,7 +20,7 @@ import {
   transitionOccurrence,
 } from '@/lib/occurrences/service';
 
-export type FormProblem = ObligationProblem | 'invalid' | 'conflict';
+export type FormProblem = ObligationProblem | 'invalid' | 'conflict' | 'reminder_days';
 export interface FormState {
   problems: FormProblem[];
   /** What the user submitted, so the form can show it again after an error. */
@@ -44,6 +44,8 @@ const FIELDS = [
   'businessDayRule',
   'riskRating',
   'evidenceRequired',
+  'reminderMode',
+  'reminderDays',
 ] as const;
 
 const fromForm = (formData: FormData) =>
@@ -53,7 +55,9 @@ const fromForm = (formData: FormData) =>
 
 function toProblems(error: unknown): FormProblem[] {
   if (error instanceof ObligationError) return error.problems;
-  if (error instanceof ZodError) return ['invalid'];
+  if (error instanceof ZodError) {
+    return error.issues.some((i) => i.path[0] === 'reminderDays') ? ['reminder_days'] : ['invalid'];
+  }
   // Same-tenant foreign keys reject another company's department, document or clause.
   const cause = (error as { cause?: { code?: string } }).cause;
   if (cause?.code === '23503') return ['conflict'];

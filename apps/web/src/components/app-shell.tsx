@@ -13,6 +13,8 @@ interface ShellProps {
   userName: string;
   role: Role;
   canSwitchCompany: boolean;
+  /** Unread in-app notifications for the signed-in person (S3.1). */
+  unread: number;
   children: ReactNode;
 }
 
@@ -22,6 +24,7 @@ export async function AppShell({
   userName,
   role,
   canSwitchCompany,
+  unread,
   children,
 }: ShellProps) {
   const t = await getTranslations();
@@ -74,6 +77,18 @@ export async function AppShell({
             ) : null}
           </div>
           <div className="flex items-center gap-4">
+            <Link
+              href="/notifications"
+              aria-label={t('shell.notifications', { count: unread })}
+              className="relative rounded-md px-2 py-1 text-lg leading-none text-slate-600 hover:bg-slate-100"
+            >
+              <span aria-hidden="true">🔔</span>
+              {unread > 0 ? (
+                <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-red-600 px-1 text-center text-[11px] font-semibold leading-5 text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              ) : null}
+            </Link>
             <Suspense>
               <ThemeSwitcher current={await currentTheme()} />
               <LanguageSwitcher />

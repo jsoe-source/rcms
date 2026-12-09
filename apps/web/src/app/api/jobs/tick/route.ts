@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { getDb } from '@/lib/db';
 import { runOccurrenceJob } from '@/lib/occurrences/service';
+import { runReminderJob } from '@/lib/reminders/service';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,13 +15,20 @@ function authorized(header: string | null): boolean {
 
 /**
  * Called by Supabase Cron (docs/adr/0001). Each job is idempotent, so a repeated
- * or late tick does no harm. Reminder and escalation jobs join in S3; the date
- * logic itself lives in @rcms/core.
+ * or late tick does no harm. Reminders run after occurrences so new deadlines
+ * are included; escalation joins in S3.2. Date logic lives in @rcms/core.
  */
 export async function POST(request: Request) {
   if (!authorized(request.headers.get('authorization'))) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
   const occurrences = await runOccurrenceJob(getDb());
-  return Response.json({ ok: true, ran: [{ job: 'occurrences', ...occurrences }] });
+  const reminders = await runReminderJob(getDb());
+  return Response.json({
+    ok: true,
+    ran: [
+      { job: 'occurrences', ...occurrences },
+      { job: 'reminders', ...reminders },
+    ],
+  });
 }

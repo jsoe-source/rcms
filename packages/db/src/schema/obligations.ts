@@ -65,6 +65,11 @@ export const obligation = rcms
       firstDueOn: date('first_due_on'),
       businessDayRule: businessDayRuleEnum('business_day_rule'),
       riskRating: riskRatingEnum('risk_rating').notNull(),
+      /**
+       * Days before each due date to remind the PIC (S3.1). Null means the
+       * company default for the risk rating; an empty list means no reminders.
+       */
+      reminderDays: integer('reminder_days').array(),
       evidenceRequired: text('evidence_required'),
       status: obligationStatusEnum('status').notNull().default('draft'),
       /** Raised when the schedule of an active obligation changes; occurrences belong to one version. */
@@ -115,6 +120,10 @@ export const obligation = rcms
         foreignColumns: [documentAttachment.documentId, documentAttachment.id],
       }),
       unique('obligation_tenant_id_id_key').on(t.tenantId, t.id),
+      check(
+        'obligation_reminder_days',
+        sql`${t.reminderDays} is null or (cardinality(${t.reminderDays}) <= 10 and 0 <= all(${t.reminderDays}) and 365 >= all(${t.reminderDays}))`,
+      ),
       unique('obligation_tenant_number_key').on(t.tenantId, t.number),
       check(
         'obligation_backup_differs_from_pic',
@@ -194,6 +203,7 @@ export const occurrence = rcms
         t.scheduleVersion,
         t.seq,
       ),
+      unique('occurrence_tenant_id_id_key').on(t.tenantId, t.id),
       index('occurrence_tenant_due_idx').on(t.tenantId, t.dueOn),
       index('occurrence_obligation_idx').on(t.obligationId),
       tenantIsolation('occurrence'),
@@ -224,6 +234,81 @@ export const renewalDefault = rcms
       unique('renewal_default_tenant_kind_key').on(t.tenantId, t.documentKind),
       check('renewal_default_lead_days', sql`${t.leadDays} between 0 and 3650`),
       tenantIsolation('renewal_default'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * Company reminder schedule per risk rating (S3.1): days before each due date
+ * to remind the PIC and backup. No built-in values; an admin sets them in
+ * Settings, and an obligation can override them.
+ */
+export const reminderPolicy = rcms
+  .table(
+    'reminder_policy',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      riskRating: riskRatingEnum('risk_rating').notNull(),
+      daysBefore: integer('days_before').array().notNull(),
+      createdAt: createdAt(),
+      updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+      updatedBy: uuid('updated_by').references(() => appUser.id),
+    },
+    (t) => [
+      unique('reminder_policy_tenant_risk_key').on(t.tenantId, t.riskRating),
+      check(
+        'reminder_policy_days',
+        sql`cardinality(${t.daysBefore}) <= 10 and 0 <= all(${t.daysBefore}) and 365 >= all(${t.daysBefore})`,
+      ),
+      tenantIsolation('reminder_policy'),
+    ],
+  )
+  .enableRLS();
+
+export const notificationKindEnum = rcms.enum('notification_kind', ['deadline_reminder']);
+
+/**
+ * In-app notifications (S3.1; email delivery records come in S3.3). The
+ * unique key makes each reminder go out exactly once per person, deadline
+ * and offset, however often the daily job runs.
+ */
+export const notification = rcms
+  .table(
+    'notification',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      userId: uuid('user_id')
+        .notNull()
+        .references(() => appUser.id),
+      kind: notificationKindEnum('kind').notNull(),
+      obligationId: uuid('obligation_id').notNull(),
+      occurrenceId: uuid('occurrence_id').notNull(),
+      /** The due date the reminder was about, as it was when sent. */
+      dueOn: date('due_on').notNull(),
+      daysBefore: integer('days_before').notNull(),
+      createdAt: createdAt(),
+      readAt: timestamp('read_at', { withTimezone: true }),
+    },
+    (t) => [
+      foreignKey({
+        name: 'notification_obligation_same_tenant_fk',
+        columns: [t.tenantId, t.obligationId],
+        foreignColumns: [obligation.tenantId, obligation.id],
+      }),
+      foreignKey({
+        name: 'notification_occurrence_same_tenant_fk',
+        columns: [t.tenantId, t.occurrenceId],
+        foreignColumns: [occurrence.tenantId, occurrence.id],
+      }),
+      unique('notification_once_key').on(t.occurrenceId, t.userId, t.kind, t.daysBefore),
+      index('notification_user_idx').on(t.tenantId, t.userId, t.createdAt),
+      tenantIsolation('notification'),
     ],
   )
   .enableRLS();
