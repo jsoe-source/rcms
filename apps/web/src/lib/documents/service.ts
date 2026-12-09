@@ -35,7 +35,7 @@ import { attachmentFileInput, type CheckedAttachment, MAX_ATTACHMENTS } from './
 import { addAttachmentsInTx, AttachmentError } from './attachments';
 import type { ObjectStorage } from './storage';
 
-const { clause, issuer, legalEntity, sourceDocument } = schema;
+const { clause, issuer, legalEntity, obligation, sourceDocument } = schema;
 
 export interface Actor {
   tenantId: string;
@@ -508,6 +508,30 @@ export async function getDocument(db: Db, tenantId: string, id: string) {
       .from(clause)
       .where(and(eq(clause.documentId, id), isNull(clause.archivedAt)))
       .orderBy(asc(clause.position));
+    // Obligations drawn from each clause, so the page shows which are covered.
+    const clauseObligations = await tx
+      .select({
+        id: obligation.id,
+        number: obligation.number,
+        title: obligation.title,
+        status: obligation.status,
+        clauseId: obligation.sourceClauseId,
+      })
+      .from(obligation)
+      .where(
+        and(
+          eq(obligation.sourceDocumentId, id),
+          sql`${obligation.sourceClauseId} is not null`,
+          isNull(obligation.archivedAt),
+        ),
+      )
+      .orderBy(asc(obligation.number));
+    const byClause = new Map<string, Omit<(typeof clauseObligations)[number], 'clauseId'>[]>();
+    for (const { clauseId, ...o } of clauseObligations) {
+      const list = byClause.get(clauseId!) ?? [];
+      list.push(o);
+      byClause.set(clauseId!, list);
+    }
     const [issuerRow] = doc.issuerId
       ? await tx
           .select({ name: issuer.name, shortName: issuer.shortName, kind: issuer.kind })
@@ -526,7 +550,7 @@ export async function getDocument(db: Db, tenantId: string, id: string) {
       issuerName: issuerRow?.name ?? null,
       issuerShortName: issuerRow?.shortName ?? null,
       issuerKind: issuerRow?.kind ?? null,
-      clauses,
+      clauses: clauses.map((c) => ({ ...c, obligations: byClause.get(c.id) ?? [] })),
     };
   });
 }

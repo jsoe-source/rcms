@@ -14,6 +14,7 @@ import {
   prepareUpload,
   UploadError,
 } from './service';
+import { createObligation } from '../obligations/service';
 import { MemoryStorage } from './storage';
 
 const { appUser, auditEvent, legalEntity, sourceDocument, tenant } = schema;
@@ -248,6 +249,28 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
       (e) => e.action,
     );
     expect(actions.filter((a) => a === 'clause.created')).toHaveLength(2);
+  });
+
+  it('lists the obligations drawn from each clause', async () => {
+    const d = await upload(actorA, pdf('clause obligations'));
+    const covered = await addClause(db, actorA, {
+      documentId: d.id,
+      reference: 'Article 3',
+      text: 'Placeholder duty.',
+    });
+    await addClause(db, actorA, { documentId: d.id, reference: 'Article 4', text: 'No duty.' });
+    const o = await createObligation(db, actorA, {
+      title: 'Placeholder report',
+      frequency: 'monthly',
+      riskRating: 'high',
+      sourceClauseId: covered!.id,
+    });
+    const doc = await getDocument(db, ids.tenantA, d.id);
+    expect(doc?.clauses.map((c) => [c.reference, c.obligations.map((x) => x.id)])).toEqual([
+      ['Article 3', [o.id]],
+      ['Article 4', []],
+    ]);
+    expect(doc?.clauses[0]!.obligations[0]).toMatchObject({ number: o.number, status: 'draft' });
   });
 
   it('archives instead of deleting, and allows re-uploading the file afterwards', async () => {

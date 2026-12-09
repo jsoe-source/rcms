@@ -229,7 +229,11 @@
       "fileTitle": "Berkas",
       "closeEdit": "Tutup pengeditan",
       "effectiveShort": "Berlaku {date}",
-      "expiresShort": "Berakhir {date}"
+      "expiresShort": "Berakhir {date}",
+      "clauseObligations": "Kewajiban:",
+      "obligationDraft": "draf",
+      "noClauseObligations": "Belum ada kewajiban dari klausul ini.",
+      "clausesCovered": "· {count} dengan kewajiban"
     },
     "clauseActions": {
       "createObligation": "Buat kewajiban",

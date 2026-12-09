@@ -1,4 +1,4 @@
-import { can, documentCode, missingAttachmentTypes } from '@rcms/core';
+import { can, documentCode, missingAttachmentTypes, obligationCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -497,6 +497,13 @@ export default async function DocumentPage({
           >
             <h2 className="text-lg font-semibold">
               {t('detail.clausesCount', { count: doc.clauses.length })}
+              {doc.clauses.length ? (
+                <span className="ml-2 text-sm font-normal text-slate-500">
+                  {t('detail.clausesCovered', {
+                    count: doc.clauses.filter((c) => c.obligations.length > 0).length,
+                  })}
+                </span>
+              ) : null}
             </h2>
             {doc.clauses.length > 0 ? (
               <form
@@ -603,6 +610,34 @@ export default async function DocumentPage({
                       </p>
                     ) : null}
                     <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{c.text}</p>
+                    {c.obligations.length ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="text-slate-500">
+                          {t('detail.clauseObligations', { count: c.obligations.length })}
+                        </span>
+                        {c.obligations.map((o) => (
+                          <Link
+                            key={o.id}
+                            href={`/obligations/${o.id}`}
+                            title={o.title}
+                            className={`rounded border px-1.5 py-0.5 font-mono hover:underline ${
+                              o.status === 'retired'
+                                ? 'border-slate-200 text-slate-400 line-through'
+                                : o.status === 'draft'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-900'
+                                  : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                            }`}
+                          >
+                            {obligationCode(o.number)}
+                            {o.status === 'draft' ? ` · ${t('detail.obligationDraft')}` : ''}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-slate-400">
+                        {t('detail.noClauseObligations')}
+                      </p>
+                    )}
                     {canWrite ? (
                       <details className="mt-2">
                         <summary className="cursor-pointer text-xs text-slate-600 underline">
