@@ -128,6 +128,7 @@
     "upload": "Unggah dokumen",
     "empty": "Belum ada dokumen.",
     "columns": {
+      "number": "Kode",
       "title": "Judul",
       "kind": "Jenis",
       "reference": "Nomor",
@@ -235,7 +236,7 @@
     },
     "search": {
       "words": "Cari",
-      "placeholder": "Judul, nomor, nama file, atau penerbit",
+      "placeholder": "Nomor dokumen, judul, nomor referensi, nama berkas, atau penerbit",
       "any": "Semua",
       "issuerKind": "Jenis penerbit",
       "uploadedFrom": "Diunggah dari",

@@ -108,6 +108,8 @@ export const sourceDocument = rcms
         .references(() => tenant.id),
       /** Optional: the legal entity the document applies to. */
       legalEntityId: uuid('legal_entity_id'),
+      /** Per-company running number, shown as DOC-0001; referenced from other systems. */
+      number: integer('number').notNull(),
       kind: sourceDocumentKindEnum('kind').notNull(),
       title: text('title').notNull(),
       /** The document's own number or reference, as written on it. */
@@ -179,6 +181,7 @@ export const sourceDocument = rcms
         sql`${t.expiresOn} is null or ${t.effectiveOn} is null or ${t.expiresOn} >= ${t.effectiveOn}`,
       ),
       unique('source_document_tenant_id_id_key').on(t.tenantId, t.id),
+      unique('source_document_tenant_number_key').on(t.tenantId, t.number),
       index('source_document_family_idx').on(t.familyId),
       index('source_document_issuer_idx').on(t.issuerId),
       unique('source_document_storage_key_key').on(t.storageKey),

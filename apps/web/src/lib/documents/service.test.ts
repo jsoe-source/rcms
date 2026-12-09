@@ -16,7 +16,7 @@ import {
 } from './service';
 import { MemoryStorage } from './storage';
 
-const { appUser, auditEvent, legalEntity, tenant } = schema;
+const { appUser, auditEvent, legalEntity, sourceDocument, tenant } = schema;
 const PDF = 'application/pdf';
 const pdf = (body: string) => new TextEncoder().encode(`%PDF-1.7\n${body}`);
 
@@ -206,6 +206,28 @@ describe.skipIf(!testDatabaseUrl)('source documents', () => {
       await addClause(db, actorA, { documentId: b.id, reference: 'Art. 1', text: 'x' }),
     ).toBeNull();
     expect(await archiveDocument(db, actorA, b.id)).toBe(false);
+  });
+
+  it('numbers documents per company and finds them by their DOC reference', async () => {
+    const all = async (tenantId: string) =>
+      withTenant(db, tenantId, (tx) =>
+        tx.select({ n: sourceDocument.number }).from(sourceDocument).orderBy(sourceDocument.number),
+      );
+    const before = (await all(ids.tenantA)).length;
+    const d = await upload(actorA, pdf('numbered'));
+    const row = await getDocument(db, ids.tenantA, d.id);
+    expect(row!.number).toBe(before + 1);
+    // Each company counts from 1, with no gaps.
+    for (const t of [ids.tenantA, ids.tenantB]) {
+      const ns = (await all(t)).map((r) => r.n);
+      expect(ns).toEqual(ns.map((_, i) => i + 1));
+    }
+    const code = `DOC-${String(row!.number).padStart(4, '0')}`;
+    expect((await listDocuments(db, ids.tenantA, { q: code })).map((x) => x.id)).toEqual([d.id]);
+    expect(
+      (await listDocuments(db, ids.tenantA, { q: `doc ${row!.number}` })).map((x) => x.id),
+    ).toEqual([d.id]);
+    expect(await listDocuments(db, ids.tenantB, { q: 'DOC-9999' })).toEqual([]);
   });
 
   it('adds clauses in order, with audit events', async () => {

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { activationProblems, canTransition, isEditable, obligationCode } from './obligation';
+import {
+  activationProblems,
+  canTransition,
+  documentCode,
+  isEditable,
+  obligationCode,
+  parseDocumentCode,
+} from './obligation';
 
 describe('obligation rules', () => {
   it('allows draft → active → retired and draft → retired only', () => {
@@ -33,5 +40,21 @@ describe('obligation rules', () => {
   it('formats codes', () => {
     expect(obligationCode(7)).toBe('OBL-0007');
     expect(obligationCode(12345)).toBe('OBL-12345');
+  });
+});
+
+describe('document codes', () => {
+  it('formats and reads DOC references', () => {
+    expect(documentCode(7)).toBe('DOC-0007');
+    expect(documentCode(12345)).toBe('DOC-12345');
+    expect(['DOC-0012', 'doc 12', 'DOC12', ' doc-12 '].map(parseDocumentCode)).toEqual([
+      12, 12, 12, 12,
+    ]);
+    expect(['DOC-', 'document', 'OBL-0012', 'DOC-12a'].map(parseDocumentCode)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 });

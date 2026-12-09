@@ -73,3 +73,14 @@ export function activationProblems(
 export function obligationCode(number: number): string {
   return `OBL-${String(number).padStart(4, '0')}`;
 }
+
+/** A document's per-company reference, such as DOC-0001 (DOC-10000 after DOC-9999). */
+export function documentCode(number: number): string {
+  return `DOC-${String(number).padStart(4, '0')}`;
+}
+
+/** The number in a typed document reference: "DOC-0012", "doc 12" or "DOC12" give 12. */
+export function parseDocumentCode(text: string): number | null {
+  const m = /^doc[-\s]?0*(\d{1,9})$/i.exec(text.trim());
+  return m ? Number(m[1]) : null;
+}
