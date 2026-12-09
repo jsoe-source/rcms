@@ -2,6 +2,7 @@ import {
   actionsFor,
   activationProblems,
   can,
+  formatReminderDays,
   isEditable,
   isOccurrenceOverdue,
   jakartaToday,
@@ -14,6 +15,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
+import { getReminderPolicies } from '@/lib/reminders/service';
 import { getDb } from '@/lib/db';
 import { getObligation, obligationHistory } from '@/lib/obligations/service';
 import { getCompanySettings, listOccurrences } from '@/lib/occurrences/service';
@@ -39,6 +41,7 @@ const FIELD_LABELS: Record<string, string> = {
   businessDayRule: 'businessDayRule',
   riskRating: 'risk',
   evidenceRequired: 'evidence',
+  reminderDays: 'reminders',
 };
 
 export default async function ObligationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,12 +51,13 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
   const o = await getObligation(db, session.tenantId, id);
   if (!o) notFound();
   const showHistory = can(session.role, 'audit.read');
-  const [t, format, history, occurrences, company] = await Promise.all([
+  const [t, format, history, occurrences, company, reminderDefaults] = await Promise.all([
     getTranslations('obligations'),
     getFormatter(),
     showHistory ? obligationHistory(db, session.tenantId, id) : Promise.resolve([]),
     listOccurrences(db, session.tenantId, id),
     getCompanySettings(db, session.tenantId),
+    getReminderPolicies(db, session.tenantId),
   ]);
   const canWrite = can(session.role, 'obligation.write') && isEditable(o.status);
   const missing = o.status === 'draft' ? activationProblems(o, company) : [];
@@ -69,6 +73,18 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' }) : '—';
   const label = (key: string) => t(`form.${(FIELD_LABELS[key] ?? 'title') as 'title'}`);
 
+  // The schedule that applies: the obligation's own, else the company's for its risk.
+  const companyDays = reminderDefaults[o.riskRating];
+  const reminderText =
+    o.reminderDays !== null
+      ? o.reminderDays.length
+        ? t('detail.remindersCustom', { days: formatReminderDays(o.reminderDays) })
+        : t('form.reminderModes.none')
+      : companyDays === undefined
+        ? t('detail.remindersUnset')
+        : companyDays.length
+          ? t('detail.remindersCompany', { days: formatReminderDays(companyDays) })
+          : t('form.reminderModes.none');
   const facts: [string, React.ReactNode][] = [
     [t('form.pic'), o.picName ?? '—'],
     [t('form.backupPic'), o.backupPicName ?? '—'],
@@ -81,6 +97,7 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
       o.businessDayRule ? t(`businessDayRules.${o.businessDayRule}`) : '—',
     ],
     [t('detail.origin'), t(`origins.${o.origin}`)],
+    [t('form.reminders'), reminderText],
   ];
 
   return (

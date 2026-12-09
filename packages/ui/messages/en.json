@@ -93,7 +93,8 @@
     "mainNav": "Main navigation",
     "soon": "Soon",
     "signedInAs": "Signed in as {name}",
-    "theme": "Theme"
+    "theme": "Theme",
+    "notifications": "Notifications ({count} unread)"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -541,7 +542,19 @@
       "draftHint": "New obligations start as drafts. Activate one when its PIC, first due date and weekend rule are set.",
       "attachment": "Attachment",
       "noAttachment": "No attachment",
-      "attachmentHint": "For example the report template the obligation must use."
+      "attachmentHint": "For example the report template the obligation must use.",
+      "reminders": "Reminders",
+      "reminderDays": "Days before the due date",
+      "reminderModes": {
+        "default": "Company schedule",
+        "custom": "Custom schedule",
+        "none": "No reminders"
+      },
+      "reminderCompany": "Company schedule for {risk} risk: {days} days before each due date.",
+      "reminderCompanyNone": "The company schedule for {risk} risk sends no reminders.",
+      "reminderCompanyUnset": "No company schedule for {risk} risk yet, so no reminders are sent. An admin sets it in Settings → Reminders.",
+      "reminderDaysHint": "Separate days with commas, for example 30, 7, 1. 0 means on the due date.",
+      "reminderNoneHint": "No reminders are sent for this obligation."
     },
     "problems": {
       "not_found": "This obligation no longer exists.",
@@ -555,7 +568,8 @@
       "business_day_rule": "Choose what happens on weekends and public holidays.",
       "invalid": "Some fields are missing or too long.",
       "conflict": "The department, document or clause is not valid for this company.",
-      "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings."
+      "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings.",
+      "reminder_days": "Enter reminder days as whole numbers from 0 to 365, separated by commas (up to 10)."
     },
     "detail": {
       "back": "All obligations",
@@ -572,7 +586,10 @@
       "history": "History",
       "noHistory": "No changes recorded.",
       "changed": "Changed: {fields}",
-      "system": "System"
+      "system": "System",
+      "remindersCustom": "{days} days before each due date (own schedule)",
+      "remindersCompany": "{days} days before each due date (company schedule)",
+      "remindersUnset": "None: the company schedule for this risk rating is not set"
     },
     "actions": {
       "created": "Created",
@@ -721,7 +738,8 @@
       "roles": "Roles",
       "issuers": "Issuers",
       "renewals": "Renewals",
-      "attachmentTypes": "Attachment types"
+      "attachmentTypes": "Attachment types",
+      "reminders": "Reminders"
     },
     "save": "Save",
     "add": "Add",
@@ -829,6 +847,16 @@
         "legalization": "Legalization (AHU)"
       },
       "archiveHint": "Archiving a type keeps the attachments that use it, but it can no longer be chosen."
+    },
+    "reminders": {
+      "title": "Reminders",
+      "intro": "How many days before each due date the PIC and backup PIC are reminded, per risk rating. There are no built-in values: until a rating has a schedule, its obligations send no reminders. An obligation can set its own schedule instead.",
+      "risk": "Risk rating",
+      "days": "Days before the due date",
+      "placeholder": "For example 30, 7, 1",
+      "notSet": "Not set: no reminders yet",
+      "none": "No reminders",
+      "hint": "Separate days with commas. 0 means on the due date itself. Up to 10 reminders, each 0 to 365 days. Leave empty and save to send no reminders for this rating."
     }
   },
   "deadlines": {
@@ -874,5 +902,13 @@
     "light": "Light",
     "dark": "Dark",
     "system": "Same as device"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Reminders about deadlines you are responsible for.",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet.",
+    "dueToday": "Due today, {date}:",
+    "dueIn": "Due in {days, plural, one {# day} other {# days}}, on {date}:"
   }
 }

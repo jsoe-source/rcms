@@ -10,12 +10,14 @@ import {
   canTransition,
   FREQUENCIES,
   isEditable,
+  parseReminderDays,
   type ActivationProblem,
   type CivilDate,
   type CollectiveLeavePolicy,
   type ObligationOrigin,
   type ObligationStatus,
   RISK_RATINGS,
+  type RiskRating,
 } from '@rcms/core';
 import { type Db, schema, type Tx, withTenant } from '@rcms/db';
 import {
@@ -51,6 +53,7 @@ const {
   membership,
   obligation,
   occurrence,
+  reminderPolicy,
   sourceDocument,
 } = schema;
 
@@ -90,7 +93,7 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => v || null);
 
-export const obligationInput = z.object({
+const baseInput = z.object({
   title: z.string().trim().min(1).max(300),
   description: optionalText(5000),
   legalEntityId: optionalId,
@@ -114,7 +117,34 @@ export const obligationInput = z.object({
     .transform((v) => v || null),
   riskRating: z.enum(RISK_RATINGS),
   evidenceRequired: optionalText(2000),
+  /**
+   * Reminder schedule (S3.1): "default" follows the company schedule for the
+   * risk rating, "none" sends no reminders, "custom" uses reminderDays
+   * ("30, 7, 1"). Left out, the obligation keeps what it has.
+   */
+  reminderMode: z.enum(['default', 'custom', 'none']).optional(),
+  reminderDays: z.string().max(200).optional(),
 });
+type BaseOutput = Omit<z.output<typeof baseInput>, 'reminderMode' | 'reminderDays'>;
+
+export const obligationInput = baseInput.transform(
+  (
+    { reminderMode, reminderDays, ...rest },
+    ctx,
+  ): BaseOutput & { reminderDays?: number[] | null } => {
+    if (reminderMode === 'default') return { ...rest, reminderDays: null };
+    if (reminderMode === 'none') return { ...rest, reminderDays: [] };
+    if (reminderMode === 'custom') {
+      const days = parseReminderDays(reminderDays ?? '');
+      if (!days?.length) {
+        ctx.addIssue({ code: 'custom', message: 'reminder_days', path: ['reminderDays'] });
+        return z.NEVER;
+      }
+      return { ...rest, reminderDays: days };
+    }
+    return rest;
+  },
+);
 export type ObligationInput = z.input<typeof obligationInput>;
 export type ParsedInput = z.output<typeof obligationInput>;
 type ObligationRow = typeof obligation.$inferSelect;
@@ -135,6 +165,7 @@ const TRACKED = [
   'businessDayRule',
   'riskRating',
   'evidenceRequired',
+  'reminderDays',
 ] as const;
 
 /** Checks that only make sense against this tenant's data. */
@@ -346,7 +377,8 @@ export async function updateObligationInTx(
   }
   const before = snapshot(current);
   const after = snapshot({ ...current, ...data });
-  const changed = TRACKED.filter((k) => before[k] !== after[k]);
+  // JSON comparison: reminderDays is a list.
+  const changed = TRACKED.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
   if (changed.length === 0) return current;
   // A new schedule for an active obligation replaces its deadlines that have not been started.
   const reschedule =
@@ -606,7 +638,13 @@ export async function obligationFormOptions(db: Db, tenantId: string) {
         .where(isNull(documentAttachment.archivedAt))
         .orderBy(asc(documentAttachment.createdAt)),
     ]);
+    const policies = await tx
+      .select({ riskRating: reminderPolicy.riskRating, daysBefore: reminderPolicy.daysBefore })
+      .from(reminderPolicy);
     return {
+      reminderDefaults: Object.fromEntries(
+        policies.map((p) => [p.riskRating, p.daysBefore]),
+      ) as Partial<Record<RiskRating, number[]>>,
       entities,
       departments,
       members,

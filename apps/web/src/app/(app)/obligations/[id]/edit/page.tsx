@@ -1,4 +1,4 @@
-import { isEditable, obligationCode } from '@rcms/core';
+import { formatReminderDays, isEditable, obligationCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
@@ -42,6 +42,9 @@ export default async function EditObligationPage({ params }: { params: Promise<{
           businessDayRule: o.businessDayRule,
           riskRating: o.riskRating,
           evidenceRequired: o.evidenceRequired,
+          reminderMode:
+            o.reminderDays === null ? 'default' : o.reminderDays.length ? 'custom' : 'none',
+          reminderDays: o.reminderDays?.length ? formatReminderDays(o.reminderDays) : '',
         }}
         submitLabel={t('form.save')}
         cancelHref={`/obligations/${id}`}

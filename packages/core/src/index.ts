@@ -114,3 +114,11 @@ export {
   type RenewalProblem,
 } from './renewal';
 export { missingAttachmentTypes, type ExpectableAttachmentType } from './attachments';
+export {
+  formatReminderDays,
+  MAX_REMINDER_DAYS,
+  MAX_REMINDERS,
+  parseReminderDays,
+  reminderDueToday,
+  resolveReminderDays,
+} from './reminders';

@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell';
+import { getDb } from '@/lib/db';
+import { unreadNotificationCount } from '@/lib/reminders/service';
 import { getAppSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +14,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (session.status === 'no_access') redirect('/no-access');
   if (session.status === 'needs_tenant') redirect('/select-tenant');
 
+  const unread = await unreadNotificationCount(getDb(), {
+    tenantId: session.tenantId,
+    userId: session.user.id,
+  });
   return (
     <AppShell
+      unread={unread}
       tenantName={session.tenantName}
       userName={session.user.fullName}
       role={session.role}

@@ -1,6 +1,12 @@
 'use client';
 
-import { BUSINESS_DAY_RULES, FREQUENCIES, RISK_RATINGS } from '@rcms/core';
+import {
+  BUSINESS_DAY_RULES,
+  formatReminderDays,
+  FREQUENCIES,
+  RISK_RATINGS,
+  type RiskRating,
+} from '@rcms/core';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
@@ -15,6 +21,8 @@ export interface ObligationFormOptions {
   documents: { id: string; title: string }[];
   clauses: { id: string; documentId: string; reference: string; heading: string | null }[];
   attachments: { id: string; documentId: string; label: string }[];
+  /** Company reminder schedule per risk rating (S3.1). */
+  reminderDefaults: Partial<Record<RiskRating, number[]>>;
 }
 
 export type ObligationFormValues = Partial<
@@ -33,7 +41,9 @@ export type ObligationFormValues = Partial<
     | 'firstDueOn'
     | 'businessDayRule'
     | 'riskRating'
-    | 'evidenceRequired',
+    | 'evidenceRequired'
+    | 'reminderMode'
+    | 'reminderDays',
     string | null
   >
 >;
@@ -112,6 +122,9 @@ function Fields({
   const clauses = options.clauses.filter((c) => c.documentId === documentId);
   const attachments = options.attachments.filter((a) => a.documentId === documentId);
   const v = (k: keyof ObligationFormValues) => values[k] ?? '';
+  const [risk, setRisk] = useState<RiskRating>((values.riskRating as RiskRating) || 'medium');
+  const [reminderMode, setReminderMode] = useState(values.reminderMode || 'default');
+  const companyDays = options.reminderDefaults[risk];
 
   return (
     <>
@@ -269,7 +282,8 @@ function Fields({
           <select
             name="riskRating"
             required
-            defaultValue={v('riskRating') || 'medium'}
+            value={risk}
+            onChange={(e) => setRisk(e.target.value as RiskRating)}
             className={input}
           >
             {RISK_RATINGS.map((r) => (
@@ -292,6 +306,48 @@ function Fields({
           ))}
         </select>
       </label>
+
+      <fieldset className="space-y-2">
+        <legend className={label}>{t('form.reminders')}</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            name="reminderMode"
+            value={reminderMode}
+            onChange={(e) => setReminderMode(e.target.value)}
+            aria-label={t('form.reminders')}
+            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            <option value="default">{t('form.reminderModes.default')}</option>
+            <option value="custom">{t('form.reminderModes.custom')}</option>
+            <option value="none">{t('form.reminderModes.none')}</option>
+          </select>
+          {reminderMode === 'custom' ? (
+            <input
+              name="reminderDays"
+              required
+              maxLength={200}
+              defaultValue={v('reminderDays')}
+              placeholder="30, 7, 1"
+              aria-label={t('form.reminderDays')}
+              className="w-48 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+            />
+          ) : null}
+        </div>
+        <p className="text-xs text-slate-500">
+          {reminderMode === 'default'
+            ? companyDays
+              ? companyDays.length
+                ? t('form.reminderCompany', {
+                    risk: t(`risks.${risk}`),
+                    days: formatReminderDays(companyDays),
+                  })
+                : t('form.reminderCompanyNone', { risk: t(`risks.${risk}`) })
+              : t('form.reminderCompanyUnset', { risk: t(`risks.${risk}`) })
+            : reminderMode === 'custom'
+              ? t('form.reminderDaysHint')
+              : t('form.reminderNoneHint')}
+        </p>
+      </fieldset>
 
       <label className="block">
         <span className={label}>{t('form.evidence')}</span>

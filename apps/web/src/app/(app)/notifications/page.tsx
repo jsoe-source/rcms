@@ -1,0 +1,78 @@
+import { obligationCode } from '@rcms/core';
+import { PageHeading } from '@rcms/ui';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { requirePermission } from '@/lib/authorize';
+import { getDb } from '@/lib/db';
+import { listNotifications } from '@/lib/reminders/service';
+import { markAllReadAction } from './actions';
+
+export const dynamic = 'force-dynamic';
+
+/** The signed-in person's in-app notifications (S3.1). */
+export default async function NotificationsPage() {
+  const session = await requirePermission('obligation.read');
+  const [t, format, rows] = await Promise.all([
+    getTranslations('notifications'),
+    getFormatter(),
+    listNotifications(getDb(), { tenantId: session.tenantId, userId: session.user.id }),
+  ]);
+  const date = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' });
+  const unread = rows.filter((r) => !r.readAt).length;
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <PageHeading>{t('title')}</PageHeading>
+          <p className="mt-2 text-slate-600">{t('intro')}</p>
+        </div>
+        {unread > 0 ? (
+          <form action={markAllReadAction}>
+            <button
+              type="submit"
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+            >
+              {t('markAllRead')}
+            </button>
+          </form>
+        ) : null}
+      </div>
+      {rows.length === 0 ? (
+        <p className="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+          {t('empty')}
+        </p>
+      ) : (
+        <ul className="mt-6 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+          {rows.map((n) => (
+            <li
+              key={n.id}
+              className={`flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm ${
+                n.readAt ? '' : 'bg-sky-50'
+              }`}
+            >
+              <div>
+                <p>
+                  {n.daysBefore === 0
+                    ? t('dueToday', { date: date(n.dueOn) })
+                    : t('dueIn', { days: n.daysBefore, date: date(n.dueOn) })}
+                </p>
+                <Link
+                  href={`/obligations/${n.obligationId}`}
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  <span className="font-mono text-xs text-slate-500">
+                    {obligationCode(n.obligationNumber)}
+                  </span>{' '}
+                  {n.obligationTitle}
+                </Link>
+              </div>
+              <span className="text-xs text-slate-500">
+                {format.dateTime(n.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

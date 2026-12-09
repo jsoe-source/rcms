@@ -93,7 +93,8 @@
     "mainNav": "Navigasi utama",
     "soon": "Segera",
     "signedInAs": "Masuk sebagai {name}",
-    "theme": "Tema"
+    "theme": "Tema",
+    "notifications": "Notifikasi ({count} belum dibaca)"
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -541,7 +542,19 @@
       "draftHint": "Kewajiban baru dimulai sebagai draf. Aktifkan setelah PIC, jatuh tempo pertama, dan aturan hari libur ditentukan.",
       "attachment": "Lampiran",
       "noAttachment": "Tanpa lampiran",
-      "attachmentHint": "Misalnya templat laporan yang harus digunakan untuk kewajiban ini."
+      "attachmentHint": "Misalnya templat laporan yang harus digunakan untuk kewajiban ini.",
+      "reminders": "Pengingat",
+      "reminderDays": "Hari sebelum jatuh tempo",
+      "reminderModes": {
+        "default": "Jadwal perusahaan",
+        "custom": "Jadwal khusus",
+        "none": "Tanpa pengingat"
+      },
+      "reminderCompany": "Jadwal perusahaan untuk risiko {risk}: {days} hari sebelum setiap jatuh tempo.",
+      "reminderCompanyNone": "Jadwal perusahaan untuk risiko {risk} tidak mengirim pengingat.",
+      "reminderCompanyUnset": "Belum ada jadwal perusahaan untuk risiko {risk}, jadi tidak ada pengingat. Admin mengaturnya di Pengaturan → Pengingat.",
+      "reminderDaysHint": "Pisahkan hari dengan koma, misalnya 30, 7, 1. 0 berarti pada tanggal jatuh tempo.",
+      "reminderNoneHint": "Kewajiban ini tidak mengirim pengingat."
     },
     "problems": {
       "not_found": "Kewajiban ini sudah tidak ada.",
@@ -555,7 +568,8 @@
       "business_day_rule": "Pilih aturan untuk akhir pekan dan hari libur nasional.",
       "invalid": "Ada isian yang kosong atau terlalu panjang.",
       "conflict": "Departemen, dokumen, atau klausul tidak valid untuk perusahaan ini.",
-      "collective_leave_policy": "Perusahaan belum menentukan apakah cuti bersama dihitung sebagai hari kerja. Admin dapat mengaturnya di Pengaturan."
+      "collective_leave_policy": "Perusahaan belum menentukan apakah cuti bersama dihitung sebagai hari kerja. Admin dapat mengaturnya di Pengaturan.",
+      "reminder_days": "Isi hari pengingat berupa bilangan bulat 0 sampai 365, dipisahkan koma (maksimal 10)."
     },
     "detail": {
       "back": "Semua kewajiban",
@@ -572,7 +586,10 @@
       "history": "Riwayat",
       "noHistory": "Belum ada perubahan tercatat.",
       "changed": "Diubah: {fields}",
-      "system": "Sistem"
+      "system": "Sistem",
+      "remindersCustom": "{days} hari sebelum setiap jatuh tempo (jadwal sendiri)",
+      "remindersCompany": "{days} hari sebelum setiap jatuh tempo (jadwal perusahaan)",
+      "remindersUnset": "Tidak ada: jadwal perusahaan untuk tingkat risiko ini belum diatur"
     },
     "actions": {
       "created": "Dibuat",
@@ -721,7 +738,8 @@
       "roles": "Peran",
       "issuers": "Penerbit",
       "renewals": "Perpanjangan",
-      "attachmentTypes": "Jenis lampiran"
+      "attachmentTypes": "Jenis lampiran",
+      "reminders": "Pengingat"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -829,6 +847,16 @@
         "legalization": "Pengesahan (AHU)"
       },
       "archiveHint": "Mengarsipkan jenis tetap menyimpan lampiran yang memakainya, tetapi jenis itu tidak dapat dipilih lagi."
+    },
+    "reminders": {
+      "title": "Pengingat",
+      "intro": "Berapa hari sebelum setiap tanggal jatuh tempo PIC dan PIC cadangan diingatkan, per tingkat risiko. Tidak ada nilai bawaan: selama suatu tingkat belum memiliki jadwal, kewajibannya tidak mengirim pengingat. Kewajiban dapat menetapkan jadwalnya sendiri.",
+      "risk": "Tingkat risiko",
+      "days": "Hari sebelum jatuh tempo",
+      "placeholder": "Misalnya 30, 7, 1",
+      "notSet": "Belum diatur: belum ada pengingat",
+      "none": "Tanpa pengingat",
+      "hint": "Pisahkan hari dengan koma. 0 berarti pada tanggal jatuh tempo. Maksimal 10 pengingat, masing-masing 0 sampai 365 hari. Kosongkan lalu simpan agar tingkat ini tidak mengirim pengingat."
     }
   },
   "deadlines": {
@@ -874,5 +902,13 @@
     "light": "Terang",
     "dark": "Gelap",
     "system": "Ikuti perangkat"
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "intro": "Pengingat tentang tenggat yang menjadi tanggung jawab Anda.",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "empty": "Belum ada notifikasi.",
+    "dueToday": "Jatuh tempo hari ini, {date}:",
+    "dueIn": "Jatuh tempo dalam {days} hari, pada {date}:"
   }
 }
