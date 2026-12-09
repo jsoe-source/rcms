@@ -300,46 +300,60 @@ export async function updateObligation(
   const parsed = obligationInput.parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
     const current = await load(tx, id);
-    if (!isEditable(current.status)) throw new ObligationError(['not_editable']);
-    const data = await validate(tx, parsed);
-    const policy = await companyPolicy(tx, actor.tenantId);
-    if (current.status === 'active') {
-      const missing = activationProblems(data, { collectiveLeavePolicy: policy });
-      if (missing.length) throw new ObligationError(missing);
-    }
-    const before = snapshot(current);
-    const after = snapshot({ ...current, ...data });
-    const changed = TRACKED.filter((k) => before[k] !== after[k]);
-    if (changed.length === 0) return current;
-    // A new schedule for an active obligation replaces its deadlines that have not been started.
-    const reschedule =
-      current.status === 'active' &&
-      changed.some((k) => (SCHEDULE_FIELDS as readonly string[]).includes(k));
-
-    const [row] = await tx
-      .update(obligation)
-      .set({
-        ...data,
-        legalEntityId: data.legalEntityId!,
-        scheduleVersion: reschedule ? current.scheduleVersion + 1 : current.scheduleVersion,
-      })
-      .where(eq(obligation.id, id))
-      .returning();
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'obligation.updated',
-      entityType: 'obligation',
-      entityId: id,
-      before: Object.fromEntries(changed.map((k) => [k, before[k]])),
-      after: Object.fromEntries(changed.map((k) => [k, after[k]])),
-    });
-    if (reschedule) {
-      await cancelOccurrences(tx, current, actor.userId, 'schedule_changed', ['open']);
-      await ensureOccurrences(tx, row!, policy, actor.userId, todayOf(clock));
-    }
-    return row!;
+    return updateObligationInTx(tx, actor, current, await validate(tx, parsed), clock);
   });
+}
+
+/**
+ * Applies validated changes to an obligation inside an open transaction:
+ * audits what changed and replaces unstarted deadlines when the schedule of an
+ * active obligation changes. Shared by the form and document renewals.
+ */
+export async function updateObligationInTx(
+  tx: Tx,
+  actor: Actor,
+  current: ObligationRow,
+  data: ParsedInput,
+  clock: Clock = {},
+) {
+  if (!isEditable(current.status)) throw new ObligationError(['not_editable']);
+  const policy = await companyPolicy(tx, actor.tenantId);
+  if (current.status === 'active') {
+    const missing = activationProblems(data, { collectiveLeavePolicy: policy });
+    if (missing.length) throw new ObligationError(missing);
+  }
+  const before = snapshot(current);
+  const after = snapshot({ ...current, ...data });
+  const changed = TRACKED.filter((k) => before[k] !== after[k]);
+  if (changed.length === 0) return current;
+  // A new schedule for an active obligation replaces its deadlines that have not been started.
+  const reschedule =
+    current.status === 'active' &&
+    changed.some((k) => (SCHEDULE_FIELDS as readonly string[]).includes(k));
+
+  const [row] = await tx
+    .update(obligation)
+    .set({
+      ...data,
+      legalEntityId: data.legalEntityId!,
+      scheduleVersion: reschedule ? current.scheduleVersion + 1 : current.scheduleVersion,
+    })
+    .where(eq(obligation.id, current.id))
+    .returning();
+  await recordAudit(tx, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.userId,
+    action: 'obligation.updated',
+    entityType: 'obligation',
+    entityId: current.id,
+    before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+    after: Object.fromEntries(changed.map((k) => [k, after[k]])),
+  });
+  if (reschedule) {
+    await cancelOccurrences(tx, current, actor.userId, 'schedule_changed', ['open']);
+    await ensureOccurrences(tx, row!, policy, actor.userId, todayOf(clock));
+  }
+  return row!;
 }
 
 export async function changeObligationStatus(
@@ -358,27 +372,29 @@ export async function changeObligationStatus(
       if (missing.length) throw new ObligationError(missing);
       return activateInTx(tx, actor, current, policy, todayOf(clock));
     }
-    const [row] = await tx
-      .update(obligation)
-      .set({ status: to })
-      .where(eq(obligation.id, id))
-      .returning();
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'obligation.retired',
-      entityType: 'obligation',
-      entityId: id,
-      before: { status: current.status },
-      after: { status: to },
-    });
-    // Submitted work stays so it can still be approved or returned.
-    await cancelOccurrences(tx, current, actor.userId, 'obligation_retired', [
-      'open',
-      'in_progress',
-    ]);
-    return row!;
+    return retireInTx(tx, actor, current);
   });
+}
+
+/** Retires an obligation and cancels its unstarted deadlines, inside an open transaction. */
+export async function retireInTx(tx: Tx, actor: Actor, current: ObligationRow, reason?: string) {
+  const [row] = await tx
+    .update(obligation)
+    .set({ status: 'retired' })
+    .where(eq(obligation.id, current.id))
+    .returning();
+  await recordAudit(tx, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.userId,
+    action: 'obligation.retired',
+    entityType: 'obligation',
+    entityId: current.id,
+    before: { status: current.status },
+    after: reason ? { status: 'retired', reason } : { status: 'retired' },
+  });
+  // Submitted work stays so it can still be approved or returned.
+  await cancelOccurrences(tx, current, actor.userId, 'obligation_retired', ['open', 'in_progress']);
+  return row!;
 }
 
 const pic = aliasedTable(appUser, 'pic');

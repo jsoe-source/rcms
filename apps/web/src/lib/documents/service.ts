@@ -17,6 +17,13 @@ import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, type SQL } from 'd
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 import { LinkError, linkVersionInTx, unlinkVersionInTx, versionInfo } from './linkage';
+import {
+  RenewalError,
+  renewalInput,
+  retireRenewalInTx,
+  syncRenewalInTx,
+  type RenewalText,
+} from './renewal';
 import type { ObjectStorage } from './storage';
 
 const { clause, issuer, legalEntity, sourceDocument } = schema;
@@ -38,10 +45,15 @@ export type UploadProblem =
   | 'missing'
   | 'issuer'
   | 'dates' // expiry before the effective date
-  | 'version'; // the chosen previous version cannot take this document as its next version
+  | 'version' // the chosen previous version cannot take this document as its next version
+  | 'renewal'; // the renewal section is incomplete (see UploadError.details)
 
 export class UploadError extends Error {
-  constructor(readonly problem: UploadProblem) {
+  constructor(
+    readonly problem: UploadProblem,
+    /** For 'renewal': which renewal fields are missing or invalid. */
+    readonly details: string[] = [],
+  ) {
     super(`Upload rejected: ${problem}`);
     this.name = 'UploadError';
   }
@@ -98,6 +110,8 @@ export const completeUploadInput = z.object({
     .union([z.uuid(), z.literal('')])
     .optional()
     .transform((v) => v || null),
+  /** Renewal decision (R8.2); required for contracts and licenses with an expiry date. */
+  renewal: renewalInput.optional(),
   /** Optional: the document this upload is the next version of (R8.1). */
   previousVersionId: z
     .union([z.uuid(), z.literal('')])
@@ -133,6 +147,7 @@ export async function completeUpload(
   storage: ObjectStorage,
   actor: Actor,
   input: z.input<typeof completeUploadInput>,
+  renewalText?: RenewalText,
 ): Promise<CompleteUploadResult> {
   const doc = completeUploadInput.parse(input);
   assertDates(doc);
@@ -219,11 +234,23 @@ export async function completeUpload(
         throw error instanceof LinkError ? new UploadError('version') : error;
       });
     }
+    // Always run, so a contract or license with an expiry date cannot skip the decision.
+    await syncRenewalInTx(
+      tx,
+      actor,
+      row!.id,
+      doc.renewal ?? renewalInput.parse({}),
+      renewalText,
+    ).catch((error: unknown) => {
+      throw error instanceof RenewalError ? new UploadError('renewal', error.problems) : error;
+    });
     return { status: 'created' as const, id: row!.id, keep: true };
   });
   // A rejected link rolls the record back; the uploaded copy is then not needed either.
   const result = await record.catch(async (error: unknown) => {
-    if (error instanceof UploadError && error.problem === 'version') await storage.discard(doc.key);
+    if (error instanceof UploadError && ['version', 'renewal'].includes(error.problem)) {
+      await storage.discard(doc.key);
+    }
     throw error;
   });
   // The new copy of a file already in the library is not needed. (Never discard a
@@ -394,6 +421,12 @@ export async function updateDocumentDetails(
       before: Object.fromEntries(changed.map((k) => [k, current[k] ?? null])),
       after: Object.fromEntries(changed.map((k) => [k, data[k] ?? null])),
     });
+    // A new expiry date moves the renewal deadline; no expiry date retires it.
+    if (changed.includes('expiresOn')) {
+      await syncRenewalInTx(tx, actor, id, null).catch((error: unknown) => {
+        throw error instanceof RenewalError ? new UploadError('renewal', error.problems) : error;
+      });
+    }
     return row!;
   });
 }
@@ -505,6 +538,7 @@ export async function archiveDocument(db: Db, actor: Actor, documentId: string) 
       .where(eq(sourceDocument.id, documentId))
       .for('update');
     if (current?.familyId && !current.archivedAt) await unlinkVersionInTx(tx, actor, documentId);
+    if (current && !current.archivedAt) await retireRenewalInTx(tx, actor, documentId);
     const [row] = await tx
       .update(sourceDocument)
       .set({ archivedAt: new Date() })

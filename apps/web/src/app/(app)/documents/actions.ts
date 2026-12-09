@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
 import { getDb } from '@/lib/db';
@@ -26,15 +27,24 @@ import {
   renameFamily,
   unlinkVersion,
 } from '@/lib/documents/linkage';
+import {
+  RenewalError,
+  type RenewalErrorCode,
+  type RenewalText,
+  saveRenewal,
+} from '@/lib/documents/renewal';
 import { createSupabaseStorage } from '@/lib/documents/supabase-storage';
 
-export type ActionResult<T> = ({ ok: true } & T) | { ok: false; problem: UploadProblem | 'failed' };
+export type ActionResult<T> =
+  ({ ok: true } & T) | { ok: false; problem: UploadProblem | 'failed'; details?: string[] };
 
 async function guard<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   try {
     return { ok: true, ...(await fn()) };
   } catch (error) {
-    if (error instanceof UploadError) return { ok: false, problem: error.problem };
+    if (error instanceof UploadError) {
+      return { ok: false, problem: error.problem, details: error.details };
+    }
     console.error('[documents] upload failed', error instanceof Error ? error.name : 'unknown');
     return { ok: false, problem: 'failed' };
   }
@@ -56,19 +66,70 @@ export async function prepareUploadAction(file: {
   );
 }
 
+/** Words for a new renewal obligation, in the saving person's language. */
+async function renewalText(): Promise<RenewalText> {
+  const t = await getTranslations('documents.renewal');
+  return { title: (title) => t('obligationTitle', { title }), evidence: t('evidence') };
+}
+
 /** Step 2: the browser has uploaded the file; check, fingerprint and record it. */
-export async function completeUploadAction(input: Record<string, string>) {
+export async function completeUploadAction(input: Record<string, unknown>) {
   const session = await requirePermission('obligation.write');
+  const text = await renewalText();
   const result = await guard(() =>
     completeUpload(
       getDb(),
       createSupabaseStorage(),
       { tenantId: session.tenantId, userId: session.user.id },
       input as unknown as Parameters<typeof completeUpload>[3],
+      text,
     ),
   );
-  if (result.ok) revalidatePath('/documents');
+  if (result.ok) {
+    revalidatePath('/documents');
+    revalidatePath('/obligations');
+  }
   return result;
+}
+
+export interface RenewalFormState {
+  problems: RenewalErrorCode[];
+  done?: boolean;
+}
+
+/** Saves the renewal section of a document page (R8.2). */
+export async function saveRenewalAction(
+  _: RenewalFormState,
+  formData: FormData,
+): Promise<RenewalFormState> {
+  const session = await requirePermission('obligation.write');
+  const documentId = String(formData.get('documentId') ?? '');
+  const f = (k: string) => String(formData.get(k) ?? '');
+  try {
+    await saveRenewal(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      documentId,
+      {
+        plan: f('plan'),
+        picUserId: f('picUserId'),
+        backupPicUserId: f('backupPicUserId'),
+        departmentId: f('departmentId'),
+        leadDays: f('leadDays'),
+        businessDayRule: f('businessDayRule'),
+        riskRating: f('riskRating'),
+        reason: f('reason'),
+      },
+      await renewalText(),
+    );
+  } catch (error) {
+    if (error instanceof RenewalError) return { problems: error.problems };
+    throw error;
+  }
+  revalidatePath(`/documents/${documentId}`);
+  revalidatePath('/obligations');
+  revalidatePath('/');
+  return { problems: [], done: true };
 }
 
 export async function addClauseAction(formData: FormData) {

@@ -27,7 +27,9 @@ import {
   listLinkableDocuments,
   listVersionCandidates,
 } from '@/lib/documents/linkage';
+import { getRenewal, renewalFormOptions } from '@/lib/documents/renewal';
 import { LinkageSection, StatusBadge } from './linkage-section';
+import { RenewalSection } from './renewal-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,6 +62,12 @@ export default async function DocumentPage({
   const carriedIds = doc.clauses.flatMap((c) =>
     c.carriedFromClauseId ? [c.carriedFromClauseId] : [],
   );
+  const [renewal, renewalOptions] = await Promise.all([
+    getRenewal(db, session.tenantId, doc.id),
+    canWrite
+      ? renewalFormOptions(db, session.tenantId)
+      : Promise.resolve({ members: [], departments: [], defaults: [] }),
+  ]);
   const [t, format, issuers, entities, linkage, candidates, linkable, sources] = await Promise.all([
     getTranslations('documents'),
     getFormatter(),
@@ -202,7 +210,9 @@ export default async function DocumentPage({
                   ? 'problems.issuer'
                   : editError === 'dates'
                     ? 'problems.dates'
-                    : 'problems.invalid',
+                    : editError === 'renewal'
+                      ? 'problems.renewal'
+                      : 'problems.invalid',
               )}
             </p>
           ) : null}
@@ -318,6 +328,15 @@ export default async function DocumentPage({
           canWrite={canWrite}
           candidates={candidates}
           linkable={linkable}
+        />
+      ) : null}
+
+      {renewal && (doc.expiresOn || renewal.plan) && linkage?.isNewest !== false ? (
+        <RenewalSection
+          documentId={doc.id}
+          renewal={renewal}
+          options={renewalOptions}
+          canWrite={canWrite}
         />
       ) : null}
 
