@@ -216,7 +216,20 @@
       "editDetails": "Edit details",
       "saveDetails": "Save details",
       "saved": "Details saved.",
-      "legacyIssuer": "Previously entered as text: \"{issuer}\". Pick the matching issuer to group it."
+      "legacyIssuer": "Previously entered as text: \"{issuer}\". Pick the matching issuer to group it.",
+      "clausesCount": "Clauses ({count})",
+      "needsAttention": "Needs attention ({count})",
+      "attentionOpen": "Review",
+      "sections": "Page sections",
+      "sectionDocument": "Document",
+      "sectionRelations": "Versions & related ({count})",
+      "sectionClauses": "Clauses ({count})",
+      "versionOf": "Version {n} of {total}",
+      "moreActions": "More actions",
+      "fileTitle": "File",
+      "closeEdit": "Close editing",
+      "effectiveShort": "Effective {date}",
+      "expiresShort": "Expires {date}"
     },
     "clauseActions": {
       "createObligation": "Create obligation",
@@ -300,7 +313,8 @@
       "unlinked": "Removed from the version history.",
       "relationAdded": "Link added.",
       "relationRemoved": "Link removed.",
-      "carried": "{carried, plural, one {# clause} other {# clauses}} brought forward, {moved, plural, one {# obligation} other {# obligations}} moved."
+      "carried": "{carried, plural, one {# clause} other {# clauses}} brought forward, {moved, plural, one {# obligation} other {# obligations}} moved.",
+      "sectionTitle": "Versions & related documents"
     },
     "linkProblems": {
       "same": "A document cannot be linked to itself.",
@@ -390,7 +404,8 @@
         "invalid": "Some fields are missing or too long.",
         "conflict": "The department or person is not valid for this company.",
         "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings."
-      }
+      },
+      "change": "Change renewal"
     },
     "attachments": {
       "title": "Attachments",
@@ -427,7 +442,9 @@
         "content": "The file's contents do not match its type.",
         "missing": "The file did not arrive. Try again.",
         "failed": "The upload failed. Try again."
-      }
+      },
+      "titleCount": "Attachments ({count})",
+      "missingRow": "{type}: expected, not uploaded yet"
     }
   },
   "obligations": {

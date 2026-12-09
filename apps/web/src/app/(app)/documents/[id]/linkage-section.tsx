@@ -40,8 +40,10 @@ export async function StatusBadge({ status }: { status: DocumentStatus }) {
 type Linkage = NonNullable<Awaited<ReturnType<typeof getLinkage>>>;
 
 /**
- * Version history and related documents on a document page (R8.1). A
- * standalone document shows one line and the optional ways to link it.
+ * Version history and related documents on a document page (R8.1), in one
+ * section: both say how this document relates to others. A standalone
+ * document shows one line and the optional ways to link it. Uploading a new
+ * version lives in the page header; warnings live in the attention box.
  */
 export async function LinkageSection({
   doc,
@@ -65,13 +67,18 @@ export async function LinkageSection({
   const others = linkable.filter((d) => d.id !== doc.id);
 
   return (
-    <>
-      <section id="versions" className="mt-10">
-        <h2 className="text-lg font-semibold">{t('linkage.versionsTitle')}</h2>
+    <section
+      id="relations"
+      className="scroll-mt-16 space-y-6 rounded-lg border border-slate-200 bg-white p-5"
+    >
+      <h2 className="text-lg font-semibold">{t('linkage.sectionTitle')}</h2>
+      <div id="versions">
         {family ? (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-white p-5">
+          <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-medium">{t('linkage.historyTitle', { title: family.title })}</p>
+              <h3 className="text-sm font-semibold">
+                {t('linkage.historyTitle', { title: family.title })}
+              </h3>
               {canWrite ? (
                 <details className="text-sm">
                   <summary className="cursor-pointer text-slate-600 underline">
@@ -139,34 +146,8 @@ export async function LinkageSection({
                 </tbody>
               </table>
             </div>
-            {linkage.obligationsOnOlderVersions > 0 ? (
-              <p role="status" className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                {t('linkage.olderObligations', { count: linkage.obligationsOnOlderVersions })}{' '}
-                {canWrite ? (
-                  <Link href={`/documents/${doc.id}/carry`} className="underline">
-                    {t('linkage.carryLink')}
-                  </Link>
-                ) : null}
-              </p>
-            ) : null}
-            {linkage.status === 'superseded' && linkage.obligationCount > 0 ? (
-              <p role="status" className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-                {t('linkage.ownObligationsSuperseded', { count: linkage.obligationCount })}{' '}
-                {canWrite ? (
-                  <Link
-                    href={`/documents/${family.versions[0]!.id}/carry?from=${doc.id}`}
-                    className="underline"
-                  >
-                    {t('linkage.carryLink')}
-                  </Link>
-                ) : null}
-              </p>
-            ) : null}
             {canWrite && linkage.isNewest ? (
               <div className="mt-4 flex flex-wrap items-start gap-2">
-                <Link href={`/documents/new?previous=${doc.id}`} className={smallButton}>
-                  {t('linkage.uploadNewVersion')}
-                </Link>
                 <Link href={`/documents/${doc.id}/carry`} className={smallButton}>
                   {t('linkage.bringClauses')}
                 </Link>
@@ -184,13 +165,11 @@ export async function LinkageSection({
             ) : null}
           </div>
         ) : (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-white p-5 text-sm">
-            <p className="text-slate-600">{t('linkage.standaloneNote')}</p>
+          <div className="text-sm">
+            <h3 className="text-sm font-semibold">{t('linkage.versionsTitle')}</h3>
+            <p className="mt-1 text-slate-600">{t('linkage.standaloneNote')}</p>
             {canWrite ? (
               <div className="mt-3 flex flex-wrap items-start gap-2">
-                <Link href={`/documents/new?previous=${doc.id}`} className={smallButton}>
-                  {t('linkage.uploadNewVersion')}
-                </Link>
                 {earlier.length > 0 ? (
                   <details className="w-full">
                     <summary className="cursor-pointer text-slate-600 underline">
@@ -227,10 +206,10 @@ export async function LinkageSection({
             ) : null}
           </div>
         )}
-      </section>
+      </div>
 
-      <section id="related" className="mt-10">
-        <h2 className="text-lg font-semibold">{t('linkage.relatedTitle')}</h2>
+      <div id="related" className="border-t border-slate-100 pt-5">
+        <h3 className="text-sm font-semibold">{t('linkage.relatedTitle')}</h3>
         {linkage.relations.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">{t('linkage.noRelated')}</p>
         ) : (
@@ -277,7 +256,7 @@ export async function LinkageSection({
         {canWrite && others.length > 0 ? (
           <form
             action={addRelationAction}
-            className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-white p-4"
+            className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50 p-4"
           >
             <input type="hidden" name="documentId" value={doc.id} />
             <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -314,7 +293,7 @@ export async function LinkageSection({
             </button>
           </form>
         ) : null}
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

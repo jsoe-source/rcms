@@ -116,15 +116,20 @@ Asked by Julius on 9 December 2026, so people can refer to a document from other
 ## Screens
 
 - **Upload.** After saving a new version whose previous version has clauses, the user lands on the carry-over screen. A "Version history" choice: *New document* (default; includes the first version of a document that will be renewed) or *New version of an existing document* with a picker of documents that can take a new version (standalone or latest in their family). New fields: expiry date. "Upload new version" on a document page opens the upload with the previous version chosen and its type, issuer and title filled in.
-- **Document page.**
-  - A status badge (current, upcoming, superseded, expired) next to the title when it tells the reader something, and the expiry date in the details.
-  - *Version history*: for a versioned document, the family title (renamable) and every version with number, effective and expiry dates and status, the open one highlighted; on the latest version, "Upload new version" and "Remove from version history". For a standalone document, a one-line note that it is standalone, with "Upload new version" and "Link to an earlier version" for documents that turn out to be renewals.
-  - *Related documents*: links in both directions with their type, a form to add one, and a remove button.
+- **Document page** (layout agreed with Julius 2026-12-09). Top to bottom:
+  - *Header*: document number, status badge (when it tells the reader something), "Version N of M", title, a one-line summary (type · issuer · effective · expires), and the actions: Download, "Upload new version" (latest or standalone only), and a "⋯" menu holding Archive.
+  - *Needs attention*: one box gathering everything that needs someone (missing expected attachments, a missing or draft renewal, obligations still on superseded versions), each with the link that fixes it. Hidden when there is nothing.
+  - *Section tabs* that stay at the top while scrolling: Document · Versions & related (count) · Clauses (count).
+  - Main column:
+    - *Document*: the key facts; "Edit details" opens the edit form under them; then the document's *Attachments* (list with download and archive, missing expected types as highlighted rows, "Add attachment").
+    - *Versions & related documents*: one section. Version history first (family title, renamable, every version with number, dates and status, the open one highlighted; on the latest version "Bring clauses" and "Remove from version history"; for a standalone document a one-line note and "Link to an earlier version"). Then related documents in both directions, with add and remove.
+    - *Clauses* (count), with search, actions and the add form, as before.
+  - Side column: *Renewal* card (newest version only) and *File* card (file name, size, upload time, fingerprint folded away).
 - **Bring clauses forward** (new screen, `/documents/{id}/carry`): source version picker, the clause list with checkboxes (all ticked), the obligation count and "Move its obligations" per clause, Select all / Select none, and "Bring N clauses into vM".
-- **Renewal (R8.2).** On upload, a renewal section appears once an expiry date is entered. On the document page (newest version only), a *Renewal* section shows who renews it and when, links to the obligation, warns when it is still a draft, and lets the decision be changed.
+- **Renewal (R8.2).** On upload, a renewal section appears once an expiry date is entered. On the document page (newest version only), a *Renewal* card in the side column shows who renews it and when, links to the obligation, warns when it is still a draft, and lets the decision be changed.
 - **Settings → Renewals.** Lead time and weekend rule per document type.
 - **Home dashboard.** "Expiring documents with no renewal owner".
-- **Attachments (R8.3).** An *Attachments* section on the upload form and on the document page (list with download and archive, missing-expected notice, add form). Settings → Attachment types. Home dashboard: "Documents missing expected attachments". The obligation form gains an *Attachment* choice for the chosen document.
+- **Attachments (R8.3).** An *Attachments* section on the upload form, and inside the *Document* section of the document page. Settings → Attachment types. Home dashboard: "Documents missing expected attachments". The obligation form gains an *Attachment* choice for the chosen document.
 - **Document list.** A version and status column, an expiry column, and a "Latest versions only" filter that hides superseded versions.
 
 ## Data model

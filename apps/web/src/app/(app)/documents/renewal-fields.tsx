@@ -56,7 +56,7 @@ export function RenewalFields({
     : (['', 'renew', 'not_renewed'] as const);
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       {note ? <p className="text-xs text-slate-500">{note}</p> : null}
       {required ? <p className="text-xs text-slate-500">{t('requiredHint')}</p> : null}
       {problems.length ? (
@@ -88,7 +88,7 @@ export function RenewalFields({
       </div>
 
       {plan === 'renew' ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <label className="block">
             <span className="text-sm font-medium">{t('pic')}</span>
             <select name="picUserId" defaultValue={initial?.picUserId ?? ''} className={input}>
