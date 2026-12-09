@@ -13,7 +13,7 @@ import {
   sha256Hex,
 } from '@rcms/docs-pipeline';
 import { jakartaStartOfDay, jakartaToday, addDays, isCivilDate, type CivilDate } from '@rcms/core';
-import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, isNull, lt, max, or, sql, type SQL } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 import { LinkError, linkVersionInTx, unlinkVersionInTx, versionInfo } from './linkage';
@@ -24,6 +24,8 @@ import {
   syncRenewalInTx,
   type RenewalText,
 } from './renewal';
+import { attachmentFileInput, type CheckedAttachment, MAX_ATTACHMENTS } from './attachment-input';
+import { addAttachmentsInTx, AttachmentError } from './attachments';
 import type { ObjectStorage } from './storage';
 
 const { clause, issuer, legalEntity, sourceDocument } = schema;
@@ -46,7 +48,8 @@ export type UploadProblem =
   | 'issuer'
   | 'dates' // expiry before the effective date
   | 'version' // the chosen previous version cannot take this document as its next version
-  | 'renewal'; // the renewal section is incomplete (see UploadError.details)
+  | 'renewal' // the renewal section is incomplete (see UploadError.details)
+  | 'attachment'; // an attachment could not be saved (details: its problem)
 
 export class UploadError extends Error {
   constructor(
@@ -112,6 +115,8 @@ export const completeUploadInput = z.object({
     .transform((v) => v || null),
   /** Renewal decision (R8.2); required for contracts and licenses with an expiry date. */
   renewal: renewalInput.optional(),
+  /** Files that belong to this document, saved in the same step (R8.3). */
+  attachments: z.array(attachmentFileInput).max(MAX_ATTACHMENTS).optional(),
   /** Optional: the document this upload is the next version of (R8.1). */
   previousVersionId: z
     .union([z.uuid(), z.literal('')])
@@ -142,6 +147,45 @@ export type CompleteUploadResult = { status: 'created' | 'duplicate'; id: string
  * in this company's library, the new copy is discarded and the existing
  * document is returned instead.
  */
+/**
+ * Checks a file the browser uploaded straight to storage: a key issued for
+ * this tenant and not used yet, an allowed type and extension, the size and
+ * the magic bytes. A file refused for its size or content is discarded.
+ */
+export async function checkUploadedFile(
+  db: Db,
+  storage: ObjectStorage,
+  actor: Actor,
+  file: { key: string; fileName: string; mimeType: string },
+) {
+  // Only keys issued for this tenant; the key is the only trusted link to the file.
+  const prefix = keyPrefix(actor.tenantId);
+  if (!file.key.startsWith(prefix) || file.key.slice(prefix.length).includes('/')) {
+    throw new UploadError('missing');
+  }
+  if (!isSourceMimeType(file.mimeType)) throw new UploadError('type');
+  if (!extensionMatchesType(file.fileName, file.mimeType)) throw new UploadError('extension');
+  // A key that already belongs to a document or attachment (active or archived) is never read or discarded again.
+  const [taken] = await withTenant(db, actor.tenantId, (tx) =>
+    tx.execute<{ one: number }>(
+      sql`select 1 as one from rcms.source_document where storage_key = ${file.key}
+          union all select 1 from rcms.document_attachment where storage_key = ${file.key} limit 1`,
+    ),
+  );
+  if (taken) throw new UploadError('missing');
+
+  const bytes = await storage.read(file.key);
+  if (!bytes) throw new UploadError('missing');
+  const reject = async (problem: UploadProblem) => {
+    await storage.discard(file.key);
+    throw new UploadError(problem);
+  };
+  if (bytes.byteLength > MAX_SOURCE_FILE_BYTES) return reject('size');
+  if (!contentMatchesType(bytes, file.mimeType)) return reject('content');
+  const sha256 = sha256Hex(bytes);
+  return { bytes, sha256 };
+}
+
 export async function completeUpload(
   db: Db,
   storage: ObjectStorage,
@@ -151,32 +195,23 @@ export async function completeUpload(
 ): Promise<CompleteUploadResult> {
   const doc = completeUploadInput.parse(input);
   assertDates(doc);
-  // Only keys issued for this tenant; the key is the only trusted link to the file.
-  const prefix = keyPrefix(actor.tenantId);
-  if (!doc.key.startsWith(prefix) || doc.key.slice(prefix.length).includes('/')) {
-    throw new UploadError('missing');
-  }
-  if (!isSourceMimeType(doc.mimeType)) throw new UploadError('type');
-  if (!extensionMatchesType(doc.fileName, doc.mimeType)) throw new UploadError('extension');
-  // A key that already belongs to a document (active or archived) is never read or discarded again.
-  const [taken] = await withTenant(db, actor.tenantId, (tx) =>
-    tx
-      .select({ id: sourceDocument.id })
-      .from(sourceDocument)
-      .where(eq(sourceDocument.storageKey, doc.key))
-      .limit(1),
-  );
-  if (taken) throw new UploadError('missing');
-
-  const bytes = await storage.read(doc.key);
-  if (!bytes) throw new UploadError('missing');
-  const reject = async (problem: UploadProblem) => {
+  const { bytes, sha256 } = await checkUploadedFile(db, storage, actor, doc);
+  // Attachments are checked the same way; a refused one stops the whole upload.
+  const files: CheckedAttachment[] = [];
+  const discardAll = async () => {
     await storage.discard(doc.key);
-    throw new UploadError(problem);
+    for (const a of doc.attachments ?? []) await storage.discard(a.key);
   };
-  if (bytes.byteLength > MAX_SOURCE_FILE_BYTES) return reject('size');
-  if (!contentMatchesType(bytes, doc.mimeType)) return reject('content');
-  const sha256 = sha256Hex(bytes);
+  for (const a of doc.attachments ?? []) {
+    try {
+      if (a.key === doc.key || files.some((f) => f.key === a.key)) throw new UploadError('missing');
+      files.push({ ...a, ...(await checkUploadedFile(db, storage, actor, a)) });
+    } catch (error) {
+      if (!(error instanceof UploadError)) throw error;
+      await discardAll();
+      throw new UploadError('attachment', [error.problem]);
+    }
+  }
 
   const record = withTenant(db, actor.tenantId, async (tx) => {
     await assertActiveIssuer(tx, doc.issuerId);
@@ -229,6 +264,7 @@ export async function completeUpload(
         sha256,
       },
     });
+    if (files.length) await addAttachmentsInTx(tx, actor, row!.id, files);
     if (doc.previousVersionId) {
       await linkVersionInTx(tx, actor, doc.previousVersionId, row!.id).catch((error: unknown) => {
         throw error instanceof LinkError ? new UploadError('version') : error;
@@ -248,14 +284,20 @@ export async function completeUpload(
   });
   // A rejected link rolls the record back; the uploaded copy is then not needed either.
   const result = await record.catch(async (error: unknown) => {
+    if (error instanceof AttachmentError) {
+      await discardAll();
+      throw new UploadError('attachment', [error.problem]);
+    }
     if (error instanceof UploadError && ['version', 'renewal'].includes(error.problem)) {
-      await storage.discard(doc.key);
+      await discardAll();
     }
     throw error;
   });
   // The new copy of a file already in the library is not needed. (Never discard a
   // key that a document points to, e.g. when the same upload is completed twice.)
   if (!result.keep) await storage.discard(doc.key);
+  // A duplicate saves nothing new, so its attachment copies are not needed either.
+  if (result.status === 'duplicate') for (const f of files) await storage.discard(f.key);
   return { status: result.status, id: result.id };
 }
 

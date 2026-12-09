@@ -40,6 +40,7 @@ Requirements added later in the project (beyond the spreadsheet):
 - **Regulatory events:** track regulator queries, formal audits, and formal letters to and from regulators such as OJK, with PICs, SLAs and follow-ups (R7.1, module M9).
 - **Document versions and links:** link a renewed or replaced document to the version it supersedes, so one version is current and renewal dates come from the newest one; link related documents (amends, supplements, relates to); documents such as deeds and regulations stay standalone with no linkage required (R8.1, shared document repository; spec in `docs/modules/document-repository.md`).
 - **Document renewals:** a document with an expiry date gets a renewal decision; tracking it creates a one-off obligation with a named PIC, due a set number of days before expiry, completed when the next version is uploaded; contracts and licenses must either track renewal or mark it as not required with a reason (R8.2).
+- **Document attachments:** files that belong to a document, such as a regulation's lampiran or report template or a deed's AHU legalization, uploaded with it or later; attachment types are kept per company and can be expected for some document types, and documents missing one are flagged; an obligation can point to an attachment (R8.3).
 
 ## 3. Root-cause pains
 

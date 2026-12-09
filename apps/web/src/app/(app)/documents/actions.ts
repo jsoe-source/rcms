@@ -33,6 +33,7 @@ import {
   type RenewalText,
   saveRenewal,
 } from '@/lib/documents/renewal';
+import { addAttachment, archiveAttachment, AttachmentError } from '@/lib/documents/attachments';
 import { createSupabaseStorage } from '@/lib/documents/supabase-storage';
 
 export type ActionResult<T> =
@@ -327,4 +328,47 @@ export async function carryClausesAction(formData: FormData) {
   revalidatePath('/obligations');
   if (problem) redirect(`/documents/${targetId}/carry?from=${sourceId}&linkError=${problem}`);
   redirect(`/documents/${targetId}?carried=${result!.carried}&moved=${result!.moved}#clauses`);
+}
+
+/** Adds an attachment the browser has uploaded to an existing document (R8.3). */
+export async function addAttachmentAction(
+  documentId: string,
+  input: Record<string, string>,
+): Promise<{ ok: true } | { ok: false; problem: string }> {
+  const session = await requirePermission('obligation.write');
+  try {
+    await addAttachment(
+      getDb(),
+      createSupabaseStorage(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      documentId,
+      input,
+    );
+  } catch (error) {
+    if (error instanceof UploadError || error instanceof AttachmentError) {
+      return { ok: false, problem: error.problem };
+    }
+    console.error('[documents] attachment failed', error instanceof Error ? error.name : 'unknown');
+    return { ok: false, problem: 'failed' };
+  }
+  revalidatePath(`/documents/${documentId}`);
+  revalidatePath('/');
+  return { ok: true };
+}
+
+export async function archiveAttachmentAction(formData: FormData) {
+  const session = await requirePermission('obligation.write');
+  const documentId = String(formData.get('documentId') ?? '');
+  try {
+    await archiveAttachment(
+      getDb(),
+      { tenantId: session.tenantId, userId: session.user.id },
+      String(formData.get('attachmentId') ?? ''),
+    );
+  } catch (error) {
+    if (!(error instanceof AttachmentError)) throw error;
+  }
+  revalidatePath(`/documents/${documentId}`);
+  revalidatePath('/');
+  redirect(`/documents/${documentId}?notice=attachmentArchived#attachments`);
 }

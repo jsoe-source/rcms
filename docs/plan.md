@@ -34,6 +34,7 @@ Every table has `tenant_id`, `created_at`, `created_by` and an RLS policy. No ha
 | `document_family` | title | Version history of a renewed or replaced document (R8.1) |
 | `document_relation` | document, related_document, kind (amends, supplements, relates_to) | Optional typed links between documents (R8.1) |
 | `renewal_default` | document_kind, lead_days, business_day_rule | Company default renewal lead time per document type; documents with an expiry date get a renewal obligation (R8.2) |
+| `attachment_type`, `document_attachment` | type name, expected_for document types; document, type, title, reference, date, file | Files that belong to a document (lampiran, templates, a deed's AHU legalization); missing expected ones are flagged (R8.3) |
 | `source_clause` | document, article/clause ref, text | Link back to the exact source |
 | `obligation` | entity, title, description, source_clause, department, pic, backup_pic, frequency (one-off or RRULE), due_rule, risk_rating, evidence_required, reminder_policy, status (draft, active, retired), origin (manual, import, ai_confirmed) | M1 unit of control |
 | `obligation_occurrence` | obligation, due_date, status (upcoming, due, overdue, submitted, approved), completed_by, approved_by, completed_at | One row per deadline |

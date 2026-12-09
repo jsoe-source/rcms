@@ -21,7 +21,15 @@ import {
   updateMember,
 } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
+import {
+  addStarterAttachmentTypes,
+  archiveAttachmentType,
+  AttachmentError,
+  createAttachmentType,
+  updateAttachmentType,
+} from '@/lib/documents/attachments';
 import { RenewalError, setRenewalDefault } from '@/lib/documents/renewal';
+import { getTranslations } from 'next-intl/server';
 
 export interface CompanyFormState {
   problems: CompanyProblem[];
@@ -152,4 +160,53 @@ export async function setRenewalDefaultAction(_: CompanyFormState, f: FormData) 
       throw error;
     }
   });
+}
+
+/** Attachment types (R8.3); the service's problems map onto the company form's. */
+async function attachmentTypeAction(
+  fn: (a: { tenantId: string; userId: string }) => Promise<unknown>,
+) {
+  return run('tenant.manage', '/settings/attachment-types', async (a) => {
+    try {
+      await fn(a);
+    } catch (error) {
+      if (!(error instanceof AttachmentError)) throw error;
+      throw new CompanyError([
+        error.problem === 'duplicate'
+          ? 'duplicate'
+          : error.problem === 'not_found'
+            ? 'not_found'
+            : 'invalid',
+      ]);
+    }
+  });
+}
+
+const typeFields = (f: FormData) => ({
+  name: str(f, 'name'),
+  expectedFor: f.getAll('expectedFor').map(String),
+});
+
+export async function createAttachmentTypeAction(_: CompanyFormState, f: FormData) {
+  return attachmentTypeAction((a) => createAttachmentType(getDb(), a, typeFields(f)));
+}
+
+export async function updateAttachmentTypeAction(_: CompanyFormState, f: FormData) {
+  return attachmentTypeAction((a) => updateAttachmentType(getDb(), a, str(f, 'id'), typeFields(f)));
+}
+
+export async function archiveAttachmentTypeAction(_: CompanyFormState, f: FormData) {
+  return attachmentTypeAction((a) => archiveAttachmentType(getDb(), a, str(f, 'id')));
+}
+
+/** One click: Lampiran / annex, Report template, and Legalization (AHU) expected for deeds. */
+export async function addStarterAttachmentTypesAction(_: CompanyFormState) {
+  const t = await getTranslations('company.attachmentTypes.starterNames');
+  return attachmentTypeAction((a) =>
+    addStarterAttachmentTypes(getDb(), a, [
+      { name: t('annex'), expectedFor: [] },
+      { name: t('template'), expectedFor: [] },
+      { name: t('legalization'), expectedFor: ['deed'] },
+    ]),
+  );
 }

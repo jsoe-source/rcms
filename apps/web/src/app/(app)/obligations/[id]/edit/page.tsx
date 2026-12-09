@@ -33,6 +33,7 @@ export default async function EditObligationPage({ params }: { params: Promise<{
           legalEntityId: o.legalEntityId,
           sourceDocumentId: o.sourceDocumentId,
           sourceClauseId: o.sourceClauseId,
+          sourceAttachmentId: o.sourceAttachmentId,
           departmentId: o.departmentId,
           picUserId: o.picUserId,
           backupPicUserId: o.backupPicUserId,

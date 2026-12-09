@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getComplianceDashboard, getMyDashboard, NO_DEPARTMENT } from '@/lib/dashboard/service';
 import { getDb } from '@/lib/db';
+import { listMissingAttachments } from '@/lib/documents/attachments';
 import { listRenewalGaps } from '@/lib/documents/renewal';
 import { getAppSession } from '@/lib/session';
 import { CountCards, DeadlineTable, deadlinesHref, GroupTable, StatCard } from './deadlines/parts';
@@ -20,12 +21,13 @@ export default async function DashboardPage() {
   const today = jakartaToday(new Date());
   // PICs get their own work first; everyone else sees the whole company.
   const companyWide = session.role !== 'pic';
-  const [t, format, company, mine, renewalGaps] = await Promise.all([
+  const [t, format, company, mine, renewalGaps, attachmentGaps] = await Promise.all([
     getTranslations(),
     getFormatter(),
     companyWide ? getComplianceDashboard(db, session.tenantId, today) : Promise.resolve(null),
     getMyDashboard(db, session.tenantId, session.user.id, today),
     companyWide ? listRenewalGaps(db, session.tenantId) : Promise.resolve([]),
+    companyWide ? listMissingAttachments(db, session.tenantId) : Promise.resolve([]),
   ]);
   const GAPS_SHOWN = 10;
   const longDate = format.dateTime(new Date(`${today}T12:00:00Z`), { dateStyle: 'full' });
@@ -122,6 +124,39 @@ export default async function DashboardPage() {
                   </li>
                 ))}
               </ul>
+            </section>
+          ) : null}
+
+          {attachmentGaps.length > 0 ? (
+            <section className={panel}>
+              <div className="border-b border-slate-200 px-4 py-3">
+                <h2 className="font-semibold">{t('home.attachmentGaps.title')}</h2>
+                <p className="text-sm text-slate-500">{t('home.attachmentGaps.hint')}</p>
+              </div>
+              <ul className="divide-y divide-slate-100 text-sm">
+                {attachmentGaps.slice(0, GAPS_SHOWN).map((d) => (
+                  <li
+                    key={`${d.id}-${d.typeName}`}
+                    className="flex flex-wrap items-center gap-3 px-4 py-2"
+                  >
+                    <Link
+                      href={`/documents/${d.id}#attachments`}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {d.title}
+                    </Link>
+                    <span className="text-xs text-slate-500">{t(`documents.kinds.${d.kind}`)}</span>
+                    <span className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-800">
+                      {d.typeName}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {attachmentGaps.length > GAPS_SHOWN ? (
+                <p className="border-t border-slate-100 px-4 py-2 text-sm text-slate-500">
+                  {t('home.renewalGaps.more', { count: attachmentGaps.length - GAPS_SHOWN })}
+                </p>
+              ) : null}
             </section>
           ) : null}
 

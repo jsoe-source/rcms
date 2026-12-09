@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { archivedAt, createdAt, id } from './columns';
-import { clause, sourceDocument, sourceDocumentKindEnum } from './documents';
+import { clause, documentAttachment, sourceDocument, sourceDocumentKindEnum } from './documents';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { appUser, department, legalEntity, tenant } from './tenancy';
@@ -55,6 +55,8 @@ export const obligation = rcms
       description: text('description'),
       sourceDocumentId: uuid('source_document_id'),
       sourceClauseId: uuid('source_clause_id'),
+      /** Optional attachment of the source document, for example a report template (R8.3). */
+      sourceAttachmentId: uuid('source_attachment_id'),
       departmentId: uuid('department_id'),
       picUserId: uuid('pic_user_id').references(() => appUser.id),
       backupPicUserId: uuid('backup_pic_user_id').references(() => appUser.id),
@@ -101,6 +103,17 @@ export const obligation = rcms
         columns: [t.sourceDocumentId, t.sourceClauseId],
         foreignColumns: [clause.documentId, clause.id],
       }),
+      foreignKey({
+        name: 'obligation_attachment_same_tenant_fk',
+        columns: [t.tenantId, t.sourceAttachmentId],
+        foreignColumns: [documentAttachment.tenantId, documentAttachment.id],
+      }),
+      // The attachment must belong to the obligation's source document.
+      foreignKey({
+        name: 'obligation_attachment_in_document_fk',
+        columns: [t.sourceDocumentId, t.sourceAttachmentId],
+        foreignColumns: [documentAttachment.documentId, documentAttachment.id],
+      }),
       unique('obligation_tenant_id_id_key').on(t.tenantId, t.id),
       unique('obligation_tenant_number_key').on(t.tenantId, t.number),
       check(
@@ -114,6 +127,10 @@ export const obligation = rcms
       check(
         'obligation_clause_needs_document',
         sql`${t.sourceClauseId} is null or ${t.sourceDocumentId} is not null`,
+      ),
+      check(
+        'obligation_attachment_needs_document',
+        sql`${t.sourceAttachmentId} is null or ${t.sourceDocumentId} is not null`,
       ),
       index('obligation_tenant_status_idx').on(t.tenantId, t.status),
       // A document has at most one live renewal obligation (R8.2).

@@ -65,6 +65,10 @@
       "hint": "Contracts and licenses with an expiry date and no renewal decision, and tracked renewals without a live obligation.",
       "expires": "Expires {date}",
       "more": "and {count} more"
+    },
+    "attachmentGaps": {
+      "title": "Documents missing expected attachments",
+      "hint": "Newest versions of documents without an attachment their type should have, such as a deed without its AHU legalization."
     }
   },
   "selectTenant": {
@@ -182,7 +186,8 @@
       "invalid": "Some details are not valid. Check them and try again.",
       "dates": "The expiry date cannot be before the effective date.",
       "version": "That document cannot take this one as its next version. It must be active, of the same type, the newest version, and not take effect later than this one.",
-      "renewal": "Complete the renewal section: name who renews this document, or mark it as not requiring renewal and say why."
+      "renewal": "Complete the renewal section: name who renews this document, or mark it as not requiring renewal and say why.",
+      "attachment": "An attachment could not be saved, so nothing was saved. Check the attachment files and types."
     },
     "detail": {
       "back": "All documents",
@@ -385,6 +390,43 @@
         "conflict": "The department or person is not valid for this company.",
         "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings."
       }
+    },
+    "attachments": {
+      "title": "Attachments",
+      "intro": "Files that belong to this document, such as a lampiran, a report template or the AHU legalization of a deed.",
+      "uploadIntro": "Optional. Files that belong to this document, saved with it in one step. You can also add them later from the document's page.",
+      "empty": "No attachments.",
+      "add": "Add attachment",
+      "addAnother": "Add another attachment",
+      "remove": "Remove",
+      "file": "File",
+      "type": "Attachment type",
+      "chooseType": "Choose a type",
+      "titleField": "Title (optional)",
+      "reference": "Reference number (optional)",
+      "issuedOn": "Date (optional)",
+      "save": "Save attachment",
+      "saving": "Uploading…",
+      "archive": "Archive",
+      "download": "Download",
+      "noTypes": "No attachment types yet. An admin adds them in Settings → Attachment types.",
+      "manageTypes": "Manage attachment types",
+      "missing": "Missing expected {count, plural, one {attachment} other {attachments}}: {types}",
+      "usedBy": "{count, plural, one {# obligation points} other {# obligations point}} to this attachment.",
+      "added": "Attachment added.",
+      "archived": "Attachment archived.",
+      "problems": {
+        "invalid": "Choose a file and an attachment type.",
+        "duplicate": "That name is already used.",
+        "not_found": "That document or attachment no longer exists.",
+        "attachment_type": "Choose an active attachment type.",
+        "type": "This file type is not supported.",
+        "extension": "The file name does not match its type.",
+        "size": "The file is larger than 50 MB.",
+        "content": "The file's contents do not match its type.",
+        "missing": "The file did not arrive. Try again.",
+        "failed": "The upload failed. Try again."
+      }
     }
   },
   "obligations": {
@@ -468,7 +510,10 @@
       "save": "Save changes",
       "create": "Create draft",
       "cancel": "Cancel",
-      "draftHint": "New obligations start as drafts. Activate one when its PIC, first due date and weekend rule are set."
+      "draftHint": "New obligations start as drafts. Activate one when its PIC, first due date and weekend rule are set.",
+      "attachment": "Attachment",
+      "noAttachment": "No attachment",
+      "attachmentHint": "For example the report template the obligation must use."
     },
     "problems": {
       "not_found": "This obligation no longer exists.",
@@ -647,7 +692,8 @@
       "members": "Members",
       "roles": "Roles",
       "issuers": "Issuers",
-      "renewals": "Renewals"
+      "renewals": "Renewals",
+      "attachmentTypes": "Attachment types"
     },
     "save": "Save",
     "add": "Add",
@@ -737,6 +783,24 @@
       "leadDays": "Days before expiry",
       "businessDayRule": "Weekends and public holidays",
       "notSet": "Not set"
+    },
+    "attachmentTypes": {
+      "title": "Attachment types",
+      "intro": "Kinds of attachment people file with documents. Mark the document types that should always have one; a document without it is flagged on its page and on the dashboard.",
+      "add": "Add an attachment type",
+      "name": "Name",
+      "expectedFor": "Expected for",
+      "expectedForHint": "Document types that should have this attachment",
+      "attachments": "Attachments",
+      "empty": "No attachment types yet.",
+      "starters": "Add common types",
+      "startersHint": "Adds Lampiran / annex, Report template and Legalization (AHU), expected for deeds. You can rename or archive them.",
+      "starterNames": {
+        "annex": "Lampiran / annex",
+        "template": "Report template",
+        "legalization": "Legalization (AHU)"
+      },
+      "archiveHint": "Archiving a type keeps the attachments that use it, but it can no longer be chosen."
     }
   },
   "deadlines": {
