@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './deadlines/civil-date';
 import {
+  escalationsDueToday,
   formatReminderDays,
   parseReminderDays,
   reminderDueToday,
@@ -60,5 +61,33 @@ describe('reminderDueToday', () => {
       if (d !== null && !sent.includes(d)) sent.push(d);
     }
     expect(sent).toEqual([30, 7, 1, 0]);
+  });
+});
+
+describe('escalationsDueToday', () => {
+  const due = '2027-03-31';
+  const policy = { headAfterDays: 3, complianceAfterDays: 7 };
+  it('starts with the PIC the day after the due date, then the head, then compliance', () => {
+    expect(escalationsDueToday(due, '2027-03-31', policy).steps).toEqual([]);
+    expect(escalationsDueToday(due, '2027-04-01', policy)).toEqual({
+      daysOverdue: 1,
+      steps: ['overdue'],
+    });
+    expect(escalationsDueToday(due, '2027-04-03', policy).steps).toEqual(['overdue', 'head']);
+    expect(escalationsDueToday(due, '2027-04-07', policy).steps).toEqual([
+      'overdue',
+      'head',
+      'compliance',
+    ]);
+  });
+  it('sends nothing while escalation is off, and skips a step that is off', () => {
+    const off = { headAfterDays: null, complianceAfterDays: null };
+    expect(escalationsDueToday(due, '2027-05-01', off).steps).toEqual([]);
+    expect(
+      escalationsDueToday(due, '2027-05-01', { headAfterDays: null, complianceAfterDays: 5 }).steps,
+    ).toEqual(['overdue', 'compliance']);
+  });
+  it('counts days across months and years', () => {
+    expect(escalationsDueToday('2026-12-30', '2027-01-02', policy).daysOverdue).toBe(3);
   });
 });

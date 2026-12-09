@@ -1,13 +1,14 @@
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
-import { listDepartments, listLegalEntities } from '@/lib/company/service';
+import { listDepartments, listLegalEntities, listMembers } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
 import { ActionForm } from '../action-form';
 import {
   archiveDepartmentAction,
   createDepartmentAction,
   renameDepartmentAction,
+  setDepartmentHeadAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
 
@@ -16,10 +17,11 @@ export const dynamic = 'force-dynamic';
 export default async function DepartmentsPage() {
   const session = await requirePermission('tenant.manage');
   const db = getDb();
-  const [t, departments, entities] = await Promise.all([
+  const [t, departments, entities, members] = await Promise.all([
     getTranslations('company'),
     listDepartments(db, session.tenantId),
     listLegalEntities(db, session.tenantId),
+    listMembers(db, session.tenantId),
   ]);
   const active = departments.filter((d) => !d.archivedAt);
   const archived = departments.filter((d) => d.archivedAt);
@@ -69,6 +71,7 @@ export default async function DepartmentsPage() {
             <tr>
               <th className="px-4 py-2 font-medium">{t('departments.name')}</th>
               <th className="px-4 py-2 font-medium">{t('departments.entity')}</th>
+              <th className="px-4 py-2 font-medium">{t('departments.head')}</th>
               <th className="px-4 py-2 font-medium">{t('departments.members')}</th>
               <th className="px-4 py-2" />
             </tr>
@@ -93,6 +96,27 @@ export default async function DepartmentsPage() {
                   </ActionForm>
                 </td>
                 <td className="px-4 py-2 text-slate-600">{d.legalEntityName}</td>
+                <td className="px-4 py-2">
+                  <ActionForm action={setDepartmentHeadAction} className="flex flex-wrap gap-2">
+                    <input type="hidden" name="id" value={d.id} />
+                    <select
+                      name="headUserId"
+                      defaultValue={d.headUserId ?? ''}
+                      aria-label={t('departments.head')}
+                      className={input}
+                    >
+                      <option value="">{t('departments.noHead')}</option>
+                      {members.map((m) => (
+                        <option key={m.userId} value={m.userId}>
+                          {m.fullName}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" className={secondary}>
+                      {t('save')}
+                    </button>
+                  </ActionForm>
+                </td>
                 <td className="px-4 py-2 text-slate-600">{d.memberCount}</td>
                 <td className="px-4 py-2 text-right">
                   <ActionForm action={archiveDepartmentAction}>

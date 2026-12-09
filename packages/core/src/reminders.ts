@@ -70,3 +70,46 @@ export function reminderDueToday(
   }
   return due;
 }
+
+/** Who an overdue deadline escalates to, in order (S3.2). */
+export const ESCALATION_STEPS = ['overdue', 'head', 'compliance'] as const;
+export type EscalationStep = (typeof ESCALATION_STEPS)[number];
+
+/** Days overdue at which each later step starts; null turns the step off. */
+export interface EscalationPolicy {
+  headAfterDays: number | null;
+  complianceAfterDays: number | null;
+}
+
+export function escalationEnabled(p: EscalationPolicy): boolean {
+  return p.headAfterDays !== null || p.complianceAfterDays !== null;
+}
+
+/**
+ * The escalation steps whose day has come for a deadline still outstanding
+ * today. "overdue" (the PIC and backup) starts on the first day after the due
+ * date, whenever the company has escalation turned on; "head" and
+ * "compliance" start after their number of days overdue. Every step that has
+ * come is returned, so a deadline that is already far overdue reaches the
+ * right people at once; the caller records what it sent so each step goes
+ * out only once.
+ */
+export function escalationsDueToday(
+  dueOn: CivilDate,
+  today: CivilDate,
+  policy: EscalationPolicy,
+): { daysOverdue: number; steps: EscalationStep[] } {
+  const daysOverdue = daysBetween(dueOn, today);
+  if (daysOverdue < 1 || !escalationEnabled(policy)) return { daysOverdue, steps: [] };
+  const steps: EscalationStep[] = ['overdue'];
+  if (policy.headAfterDays !== null && daysOverdue >= policy.headAfterDays) steps.push('head');
+  if (policy.complianceAfterDays !== null && daysOverdue >= policy.complianceAfterDays) {
+    steps.push('compliance');
+  }
+  return { daysOverdue, steps };
+}
+
+/** Whole days from a to b (negative when b is earlier). */
+function daysBetween(a: CivilDate, b: CivilDate): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}

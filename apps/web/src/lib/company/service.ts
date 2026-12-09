@@ -238,6 +238,7 @@ export async function listDepartments(db: Db, tenantId: string) {
       .select({
         id: department.id,
         name: department.name,
+        headUserId: department.headUserId,
         archivedAt: department.archivedAt,
         legalEntityName: legalEntity.name,
       })
@@ -344,6 +345,41 @@ export async function renameDepartment(db: Db, actor: Actor, id: string, rawName
       if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
       throw e;
     }
+  });
+}
+
+/**
+ * Sets (or clears, with "") the department head, who receives overdue
+ * escalations for the department's obligations (S3.2). Must be an active
+ * member of this company.
+ */
+export async function setDepartmentHead(db: Db, actor: Actor, id: string, rawUserId: unknown) {
+  const userId = parse(z.union([z.uuid(), z.literal('')]), rawUserId) || null;
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadDepartment(tx, id);
+    if (current.headUserId === userId) return current;
+    if (userId) {
+      const [m] = await tx
+        .select({ id: membership.id })
+        .from(membership)
+        .where(and(eq(membership.userId, userId), isNull(membership.archivedAt)));
+      if (!m) throw new CompanyError(['invalid']);
+    }
+    const [row] = await tx
+      .update(department)
+      .set({ headUserId: userId })
+      .where(eq(department.id, id))
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'department.updated',
+      entityType: 'department',
+      entityId: id,
+      before: { headUserId: current.headUserId },
+      after: { headUserId: userId },
+    });
+    return row!;
   });
 }
 

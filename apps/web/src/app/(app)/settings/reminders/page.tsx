@@ -3,20 +3,21 @@ import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
-import { getReminderPolicies } from '@/lib/reminders/service';
+import { getEscalationPolicy, getReminderPolicies } from '@/lib/reminders/service';
 import { ActionForm } from '../action-form';
-import { setReminderPolicyAction } from '../company-actions';
-import { input, secondary } from '../styles';
+import { setEscalationPolicyAction, setReminderPolicyAction } from '../company-actions';
+import { card, input, secondary } from '../styles';
 
 export const dynamic = 'force-dynamic';
 
 /** Company reminder schedule per risk rating (S3.1). No built-in values. */
 export default async function ReminderSettingsPage() {
   const session = await requirePermission('tenant.manage');
-  const [t, tObl, policies] = await Promise.all([
+  const [t, tObl, policies, escalation] = await Promise.all([
     getTranslations('company'),
     getTranslations('obligations'),
     getReminderPolicies(getDb(), session.tenantId),
+    getEscalationPolicy(getDb(), session.tenantId),
   ]);
   return (
     <>
@@ -66,6 +67,46 @@ export default async function ReminderSettingsPage() {
         </tbody>
       </table>
       <p className="mt-3 text-xs text-slate-500">{t('reminders.hint')}</p>
+
+      <section className={`mt-10 ${card}`}>
+        <h2 className="font-semibold">{t('escalation.title')}</h2>
+        <p className="mt-1 text-sm text-slate-600">{t('escalation.intro')}</p>
+        <ActionForm action={setEscalationPolicyAction} className="mt-4 space-y-3 text-sm">
+          <p>{t('escalation.overdueStep')}</p>
+          <label className="flex flex-wrap items-center gap-2">
+            {t('escalation.headStep')}
+            <input
+              name="headAfterDays"
+              type="number"
+              min={1}
+              max={365}
+              step={1}
+              defaultValue={escalation.headAfterDays ?? ''}
+              aria-label={t('escalation.headDays')}
+              className={`${input} w-24`}
+            />
+            {t('escalation.daysOverdue')}
+          </label>
+          <label className="flex flex-wrap items-center gap-2">
+            {t('escalation.complianceStep')}
+            <input
+              name="complianceAfterDays"
+              type="number"
+              min={1}
+              max={365}
+              step={1}
+              defaultValue={escalation.complianceAfterDays ?? ''}
+              aria-label={t('escalation.complianceDays')}
+              className={`${input} w-24`}
+            />
+            {t('escalation.daysOverdue')}
+          </label>
+          <p className="text-xs text-slate-500">{t('escalation.hint')}</p>
+          <button type="submit" className={secondary}>
+            {t('save')}
+          </button>
+        </ActionForm>
+      </section>
     </>
   );
 }

@@ -18,6 +18,7 @@ import {
   inviteMember,
   removeMember,
   renameDepartment,
+  setDepartmentHead,
   updateMember,
 } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
@@ -29,7 +30,7 @@ import {
   updateAttachmentType,
 } from '@/lib/documents/attachments';
 import { RenewalError, setRenewalDefault } from '@/lib/documents/renewal';
-import { ReminderError, setReminderPolicy } from '@/lib/reminders/service';
+import { ReminderError, setEscalationPolicy, setReminderPolicy } from '@/lib/reminders/service';
 import { getTranslations } from 'next-intl/server';
 
 export interface CompanyFormState {
@@ -64,6 +65,12 @@ export async function createDepartmentAction(_: CompanyFormState, f: FormData) {
 export async function renameDepartmentAction(_: CompanyFormState, f: FormData) {
   return run('tenant.manage', '/settings/departments', (a) =>
     renameDepartment(getDb(), a, str(f, 'id'), str(f, 'name')),
+  );
+}
+
+export async function setDepartmentHeadAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/departments', (a) =>
+    setDepartmentHead(getDb(), a, str(f, 'id'), str(f, 'headUserId')),
   );
 }
 
@@ -219,6 +226,21 @@ export async function setReminderPolicyAction(_: CompanyFormState, f: FormData) 
       await setReminderPolicy(getDb(), a, {
         riskRating: str(f, 'riskRating') as 'high',
         days: str(f, 'days'),
+      });
+    } catch (error) {
+      if (error instanceof ReminderError) throw new CompanyError(['invalid']);
+      throw error;
+    }
+  });
+}
+
+/** Overdue escalation days (S3.2). */
+export async function setEscalationPolicyAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/reminders', async (a) => {
+    try {
+      await setEscalationPolicy(getDb(), a, {
+        headAfterDays: str(f, 'headAfterDays'),
+        complianceAfterDays: str(f, 'complianceAfterDays'),
       });
     } catch (error) {
       if (error instanceof ReminderError) throw new CompanyError(['invalid']);

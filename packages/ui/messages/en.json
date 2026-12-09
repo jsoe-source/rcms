@@ -774,7 +774,9 @@
       "name": "Department name",
       "entity": "Legal entity",
       "members": "Members",
-      "empty": "No departments yet."
+      "empty": "No departments yet.",
+      "head": "Head",
+      "noHead": "No head"
     },
     "members": {
       "title": "Members",
@@ -857,6 +859,17 @@
       "notSet": "Not set: no reminders yet",
       "none": "No reminders",
       "hint": "Separate days with commas. 0 means on the due date itself. Up to 10 reminders, each 0 to 365 days. Leave empty and save to send no reminders for this rating."
+    },
+    "escalation": {
+      "title": "Overdue escalation",
+      "intro": "Who is told when a deadline passes without being submitted. There are no built-in values: escalation is off until at least one step has a number of days.",
+      "overdueStep": "On the first day overdue: the PIC and backup PIC.",
+      "headStep": "Then the department head, after",
+      "complianceStep": "Then the compliance team (everyone with the Compliance role), after",
+      "daysOverdue": "days overdue",
+      "headDays": "Days overdue before the department head is told",
+      "complianceDays": "Days overdue before the compliance team is told",
+      "hint": "Leave a step empty to turn it off. Each step is sent once per deadline. Set department heads in Settings → Departments; obligations without a department or head skip that step."
     }
   },
   "deadlines": {
@@ -905,10 +918,15 @@
   },
   "notifications": {
     "title": "Notifications",
-    "intro": "Reminders about deadlines you are responsible for.",
+    "intro": "Reminders and overdue notices about deadlines you are responsible for or oversee.",
     "markAllRead": "Mark all as read",
     "empty": "No notifications yet.",
     "dueToday": "Due today, {date}:",
-    "dueIn": "Due in {days, plural, one {# day} other {# days}}, on {date}:"
+    "dueIn": "Due in {days, plural, one {# day} other {# days}}, on {date}:",
+    "kinds": {
+      "overdue": "Overdue by {days, plural, one {# day} other {# days}} (was due {date}):",
+      "escalation_head": "Escalated to you as department head, overdue by {days, plural, one {# day} other {# days}} (was due {date}):",
+      "escalation_compliance": "Escalated to compliance, overdue by {days, plural, one {# day} other {# days}} (was due {date}):"
+    }
   }
 }

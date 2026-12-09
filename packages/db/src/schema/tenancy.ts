@@ -3,6 +3,8 @@ import {
   type AnyPgColumn,
   foreignKey,
   index,
+  integer,
+  check,
   pgPolicy,
   text,
   unique,
@@ -90,11 +92,22 @@ export const tenant = rcms
        * No default: an admin must choose (ADR 0007).
        */
       collectiveLeavePolicy: collectiveLeavePolicyEnum('collective_leave_policy'),
+      /**
+       * Overdue escalation (S3.2, ADR 0020): days overdue before the
+       * department head, then the compliance team, are told. Null = step off;
+       * no built-in values.
+       */
+      escalateHeadAfterDays: integer('escalate_head_after_days'),
+      escalateComplianceAfterDays: integer('escalate_compliance_after_days'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references((): AnyPgColumn => appUser.id),
       archivedAt: archivedAt(),
     },
     (t) => [
+      check(
+        'tenant_escalation_days',
+        sql`(${t.escalateHeadAfterDays} is null or ${t.escalateHeadAfterDays} between 1 and 365) and (${t.escalateComplianceAfterDays} is null or ${t.escalateComplianceAfterDays} between 1 and 365)`,
+      ),
       pgPolicy('tenant_select_own', {
         for: 'select',
         to: APP_ROLE,
