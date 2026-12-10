@@ -777,7 +777,8 @@
       "attachmentTypes": "Attachment types",
       "reminders": "Reminders",
       "licenseTypes": "License types",
-      "certificationTypes": "Certification types"
+      "certificationTypes": "Certification types",
+      "licensedRoles": "Licensed roles"
     },
     "save": "Save",
     "add": "Add",
@@ -939,6 +940,26 @@
       "businessDayRule": "Weekend and holiday rule",
       "noRule": "No default rule",
       "renewalHint": "Optional defaults for renewal obligations of this type. They prefill the renewal section when a license is added. Nothing is assumed when they are empty."
+    },
+    "licensedRoles": {
+      "title": "Licensed roles",
+      "intro": "Roles that only a licensed person may hold, and the certifications each one needs. There is no built-in list.",
+      "name": "Role name",
+      "entity": "Legal entity",
+      "allEntities": "All legal entities",
+      "required": "Required certifications (all must be valid)",
+      "noRequirements": "No certifications required",
+      "add": "Add a licensed role",
+      "addButton": "Add role",
+      "edit": "Edit",
+      "save": "Save",
+      "archive": "Archive",
+      "empty": "No licensed roles yet.",
+      "holders": "{count, plural, =0 {Nobody holds this role} one {# current holder} other {# current holders}}",
+      "allRequiredHint": "A holder needs a valid license of every certification you tick.",
+      "archiveHint": "A role can be archived once nobody holds it. End the assignments on the people’s pages first.",
+      "noTypes": "Add certification types first.",
+      "manageTypes": "Certification types"
     }
   },
   "deadlines": {
@@ -1120,7 +1141,11 @@
       "content": "The file content does not match its type.",
       "missing": "The upload did not arrive. Try again.",
       "failed": "Something went wrong. Try again.",
-      "replaces": "The license to replace must be an active license of the same type held by this person."
+      "replaces": "The license to replace must be an active license of the same type held by this person.",
+      "unlicensed": "This person has no valid license for a required certification.",
+      "reason": "Give a reason for assigning without a valid license.",
+      "in_use": "Somebody still holds this role.",
+      "entity": "Choose an active legal entity."
     },
     "noRenewalCount": "{count, plural, one {# license without a renewal owner} other {# licenses without a renewal owner}}",
     "renewal": {
@@ -1134,6 +1159,43 @@
       "change": "Change renewal",
       "obligationTitle": "Renew {type}: {person}",
       "evidence": "The renewed license, added on the person’s page as a license that replaces this one."
+    },
+    "roles": {
+      "title": "Licensed roles",
+      "empty": "Holds no licensed role.",
+      "role": "Role",
+      "chooseRole": "Choose a role",
+      "startsOn": "From",
+      "add": "Assign a licensed role",
+      "assign": "Assign",
+      "assignAnyway": "Assign anyway",
+      "assigned": "Role assigned.",
+      "since": "Since {from}",
+      "period": "{from} to {to}",
+      "licensed": "Holds every required license.",
+      "missing": "Missing a valid license: {types}",
+      "assignedAnyway": "Assigned without a valid license: {reason}",
+      "unlicensedWarning": "This person has no valid license for: {types}. Licensed roles should be held by licensed people.",
+      "confirm": "I understand. Assign anyway, record this in the audit trail and list it under people at risk.",
+      "reason": "Reason",
+      "end": "End",
+      "endsOn": "End date",
+      "noRoles": "Add licensed roles in Settings first.",
+      "manageRoles": "Licensed roles"
+    },
+    "atRisk": {
+      "link": "People at risk",
+      "back": "Back to people",
+      "title": "People at risk",
+      "intro": "People in licensed roles without a valid license, licenses that expire soon, and roles nobody holds. Checked against today’s date.",
+      "unlicensed": "{count, plural, =0 {No one unlicensed in a role} one {# person in a role without a valid license} other {# people in roles without a valid license}}",
+      "expiring": "{count, plural, =0 {No required license expires by {date}} one {# required license expires by {date}} other {# holders with a required license expiring by {date}}}",
+      "vacant": "{count, plural, =0 {No vacant roles} one {# role nobody holds} other {# roles nobody holds}}",
+      "missing": "Missing: {types}",
+      "reason": "Assigned anyway: {reason}",
+      "expiresOn": "{type} expires {date}",
+      "days": "{days} days",
+      "none": "Nothing here."
     }
   }
 }

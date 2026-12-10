@@ -6,10 +6,17 @@ import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
+import { listPersonAssignments, roleOptions } from '@/lib/people/roles';
 import { getPerson, peopleFormOptions } from '@/lib/people/service';
-import { archivePersonAction, archiveStaffLicenseAction, updatePersonAction } from '../actions';
+import {
+  archivePersonAction,
+  archiveStaffLicenseAction,
+  endRoleAssignmentAction,
+  updatePersonAction,
+} from '../actions';
 import { PeopleForm } from '../people-form';
 import { PersonFields } from '../person-fields';
+import { RoleAssignForm } from './role-assign-form';
 import { StaffLicenseForm } from './staff-license-form';
 import { StaffRenewalForm } from './staff-renewal-form';
 
@@ -26,10 +33,12 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const p = await getPerson(db, session.tenantId, id, today);
   if (!p) notFound();
   const canWrite = can(session.role, 'obligation.write') && !p.archivedAt;
-  const [t, format, options] = await Promise.all([
+  const [t, format, options, assignments, roles] = await Promise.all([
     getTranslations('people'),
     getFormatter(),
     peopleFormOptions(db, session.tenantId),
+    listPersonAssignments(db, session.tenantId, id, today),
+    roleOptions(db, session.tenantId),
   ]);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
@@ -220,6 +229,81 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   {can(session.role, 'tenant.manage') ? (
                     <Link href="/settings/certification-types" className="underline">
                       {t('licenses.manageTypes')}
+                    </Link>
+                  ) : null}
+                </p>
+              )
+            ) : null}
+          </section>
+
+          <section className={card}>
+            <h2 className="font-semibold">{t('roles.title')}</h2>
+            {assignments.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-500">{t('roles.empty')}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100 text-sm">
+                {assignments.map((a) => (
+                  <li key={a.id} className="py-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <span className="font-medium">{a.roleName}</span>
+                        <span className="block text-xs text-slate-500">
+                          {a.endsOn
+                            ? t('roles.period', { from: date(a.startsOn), to: date(a.endsOn) })
+                            : t('roles.since', { from: date(a.startsOn) })}
+                        </span>
+                        {a.endsOn ? null : a.missing.length ? (
+                          <span className="mt-1 block text-xs font-medium text-red-800">
+                            {t('roles.missing', { types: a.missing.join(', ') })}
+                          </span>
+                        ) : (
+                          <span className="mt-1 block text-xs text-emerald-800">
+                            {t('roles.licensed')}
+                          </span>
+                        )}
+                        {a.unlicensedReason ? (
+                          <span className="block text-xs text-slate-500">
+                            {t('roles.assignedAnyway', { reason: a.unlicensedReason })}
+                          </span>
+                        ) : null}
+                      </div>
+                      {canWrite && !a.endsOn ? (
+                        <PeopleForm
+                          action={endRoleAssignmentAction}
+                          className="flex flex-wrap items-center gap-2"
+                        >
+                          <input type="hidden" name="assignmentId" value={a.id} />
+                          <input type="hidden" name="personId" value={p.id} />
+                          <input
+                            name="endsOn"
+                            type="date"
+                            required
+                            defaultValue={today}
+                            aria-label={t('roles.endsOn')}
+                            className="rounded-md border border-slate-300 px-2 py-1 text-xs"
+                          />
+                          <button type="submit" className="text-xs text-slate-600 underline">
+                            {t('roles.end')}
+                          </button>
+                        </PeopleForm>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canWrite ? (
+              roles.length ? (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-medium">{t('roles.add')}</summary>
+                  <RoleAssignForm personId={p.id} roles={roles} today={today} />
+                </details>
+              ) : (
+                <p className="mt-3 text-sm text-slate-500">
+                  {t('roles.noRoles')}{' '}
+                  {can(session.role, 'tenant.manage') ? (
+                    <Link href="/settings/licensed-roles" className="underline">
+                      {t('roles.manageRoles')}
                     </Link>
                   ) : null}
                 </p>

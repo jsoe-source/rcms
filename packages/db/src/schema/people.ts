@@ -169,3 +169,118 @@ export const staffLicense = rcms
     ],
   )
   .enableRLS();
+
+/**
+ * A role that only a licensed person may hold (S4.3, ADR 0026), for example a
+ * compliance director or a branch representative. Kept per company in
+ * Settings, optionally for one legal entity. No built-in list.
+ */
+export const licensedRole = rcms
+  .table(
+    'licensed_role',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      name: text('name').notNull(),
+      /** Null when the role exists in every legal entity of the company. */
+      legalEntityId: uuid('legal_entity_id'),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'licensed_role_legal_entity_same_tenant_fk',
+        columns: [t.tenantId, t.legalEntityId],
+        foreignColumns: [legalEntity.tenantId, legalEntity.id],
+      }),
+      unique('licensed_role_tenant_id_id_key').on(t.tenantId, t.id),
+      uniqueIndex('licensed_role_tenant_name_active_key')
+        .on(t.tenantId, sql`lower(${t.name})`)
+        .where(sql`archived_at is null`),
+      tenantIsolation('licensed_role'),
+    ],
+  )
+  .enableRLS();
+
+/** A certification type a holder of the role must have, valid (S4.3). All listed types are required. */
+export const licensedRoleRequirement = rcms
+  .table(
+    'licensed_role_requirement',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      roleId: uuid('role_id').notNull(),
+      certificationTypeId: uuid('certification_type_id').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'licensed_role_requirement_role_same_tenant_fk',
+        columns: [t.tenantId, t.roleId],
+        foreignColumns: [licensedRole.tenantId, licensedRole.id],
+      }),
+      foreignKey({
+        name: 'licensed_role_requirement_type_same_tenant_fk',
+        columns: [t.tenantId, t.certificationTypeId],
+        foreignColumns: [certificationType.tenantId, certificationType.id],
+      }),
+      uniqueIndex('licensed_role_requirement_active_key')
+        .on(t.roleId, t.certificationTypeId)
+        .where(sql`archived_at is null`),
+      tenantIsolation('licensed_role_requirement'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * A person holding a licensed role from a date, until `ends_on` (S4.3). An
+ * assignment made while the person lacked a required valid license keeps the
+ * confirmed reason; it is never blocked (Julius's choice, ADR 0026).
+ */
+export const roleAssignment = rcms
+  .table(
+    'role_assignment',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      personId: uuid('person_id').notNull(),
+      roleId: uuid('role_id').notNull(),
+      startsOn: date('starts_on').notNull(),
+      /** Null while current. */
+      endsOn: date('ends_on'),
+      /** Why the person was assigned without every required valid license. */
+      unlicensedReason: text('unlicensed_reason'),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      foreignKey({
+        name: 'role_assignment_person_same_tenant_fk',
+        columns: [t.tenantId, t.personId],
+        foreignColumns: [person.tenantId, person.id],
+      }),
+      foreignKey({
+        name: 'role_assignment_role_same_tenant_fk',
+        columns: [t.tenantId, t.roleId],
+        foreignColumns: [licensedRole.tenantId, licensedRole.id],
+      }),
+      check('role_assignment_dates_check', sql`ends_on is null or ends_on >= starts_on`),
+      // One open assignment per person and role.
+      uniqueIndex('role_assignment_open_key')
+        .on(t.personId, t.roleId)
+        .where(sql`ends_on is null and archived_at is null`),
+      index('role_assignment_role_idx').on(t.tenantId, t.roleId),
+      tenantIsolation('role_assignment'),
+    ],
+  )
+  .enableRLS();
