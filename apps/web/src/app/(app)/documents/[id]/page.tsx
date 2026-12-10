@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
+import { listLicenseTypes } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
 import { clauseMatches } from '@/lib/documents/clause-search';
 import {
@@ -89,6 +90,13 @@ export default async function DocumentPage({
       : Promise.resolve([] as Awaited<ReturnType<typeof listLinkableDocuments>>),
     carriedSources(db, session.tenantId, carriedIds),
   ]);
+  // License types for the edit form (S4.1); an archived one stays on the license that has it.
+  const licenseTypes =
+    canWrite && doc.kind === 'license'
+      ? (await listLicenseTypes(db, session.tenantId)).filter(
+          (lt) => !lt.archivedAt || lt.id === doc.licenseTypeId,
+        )
+      : [];
   const LINK_PROBLEMS = [
     'same',
     'archived',
@@ -129,6 +137,12 @@ export default async function DocumentPage({
     [t('form.effectiveOn'), date(doc.effectiveOn)],
     [t('form.expiresOn'), date(doc.expiresOn)],
     [t('form.legalEntity'), doc.legalEntityName ?? t('form.anyEntity')],
+    ...(doc.kind === 'license'
+      ? ([
+          [t('form.licenseType'), doc.licenseTypeName ?? '—'],
+          [t('form.licenseScope'), doc.licenseScope ?? '—'],
+        ] as [string, string][])
+      : []),
   ];
 
   const missing = doc.archivedAt
@@ -360,11 +374,13 @@ export default async function DocumentPage({
                       {t(
                         editError === 'issuer'
                           ? 'problems.issuer'
-                          : editError === 'dates'
-                            ? 'problems.dates'
-                            : editError === 'renewal'
-                              ? 'problems.renewal'
-                              : 'problems.invalid',
+                          : editError === 'license_type'
+                            ? 'problems.license_type'
+                            : editError === 'dates'
+                              ? 'problems.dates'
+                              : editError === 'renewal'
+                                ? 'problems.renewal'
+                                : 'problems.invalid',
                       )}
                     </p>
                   ) : null}
@@ -406,6 +422,34 @@ export default async function DocumentPage({
                         </span>
                       ) : null}
                     </label>
+                    {doc.kind === 'license' ? (
+                      <>
+                        <label className="block">
+                          <span className="text-sm font-medium">{t('form.licenseType')}</span>
+                          <select
+                            name="licenseTypeId"
+                            defaultValue={doc.licenseTypeId ?? ''}
+                            className={input}
+                          >
+                            <option value="">{t('form.noLicenseType')}</option>
+                            {licenseTypes.map((lt) => (
+                              <option key={lt.id} value={lt.id}>
+                                {lt.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="text-sm font-medium">{t('form.licenseScope')}</span>
+                          <input
+                            name="licenseScope"
+                            maxLength={500}
+                            defaultValue={doc.licenseScope ?? ''}
+                            className={input}
+                          />
+                        </label>
+                      </>
+                    ) : null}
                     <label className="block sm:col-span-2">
                       <span className="text-sm font-medium">{t('form.reference')}</span>
                       <input

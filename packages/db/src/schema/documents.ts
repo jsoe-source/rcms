@@ -69,6 +69,34 @@ export const issuer = rcms
   .enableRLS();
 
 /**
+ * Kinds of company license, kept per company in Settings (S4.1, ADR 0023),
+ * for example "Business license" or "Branch office permit". No built-in list:
+ * license types depend on the sector and regulator.
+ */
+export const licenseType = rcms
+  .table(
+    'license_type',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      name: text('name').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      unique('license_type_tenant_id_id_key').on(t.tenantId, t.id),
+      uniqueIndex('license_type_tenant_name_active_key')
+        .on(t.tenantId, sql`lower(${t.name})`)
+        .where(sql`archived_at is null`),
+      tenantIsolation('license_type'),
+    ],
+  )
+  .enableRLS();
+
+/**
  * The version history of a document that is renewed or replaced over time,
  * for example "Supplier X Service Agreement" (R8.1, docs/modules/document-repository.md).
  * Standalone documents have no family.
@@ -117,6 +145,9 @@ export const sourceDocument = rcms
       /** Free-text issuer from before issuers were kept in Settings (ADR 0012); read-only now. */
       issuer: text('issuer'),
       issuerId: uuid('issuer_id'),
+      /** Licenses only (S4.1): the company's license type and what the license covers. */
+      licenseTypeId: uuid('license_type_id'),
+      licenseScope: text('license_scope'),
       issuedOn: date('issued_on'),
       effectiveOn: date('effective_on'),
       /** Optional end of validity (contracts, licenses); drives renewal dates (R8.1.4). */
@@ -155,6 +186,15 @@ export const sourceDocument = rcms
         columns: [t.tenantId, t.issuerId],
         foreignColumns: [issuer.tenantId, issuer.id],
       }),
+      foreignKey({
+        name: 'source_document_license_type_same_tenant_fk',
+        columns: [t.tenantId, t.licenseTypeId],
+        foreignColumns: [licenseType.tenantId, licenseType.id],
+      }),
+      check(
+        'source_document_license_fields_check',
+        sql`kind = 'license' or (license_type_id is null and license_scope is null)`,
+      ),
       foreignKey({
         name: 'source_document_family_same_tenant_fk',
         columns: [t.tenantId, t.familyId],

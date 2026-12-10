@@ -218,6 +218,8 @@ export async function updateDocumentAction(formData: FormData) {
         effectiveOn: field('effectiveOn'),
         expiresOn: field('expiresOn'),
         legalEntityId: field('legalEntityId'),
+        licenseTypeId: field('licenseTypeId'),
+        licenseScope: field('licenseScope'),
       },
     );
   } catch (error) {
