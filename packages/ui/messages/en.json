@@ -1337,7 +1337,10 @@
         "missing": "The upload did not arrive. Try again.",
         "not_found": "This event no longer exists.",
         "failed": "The file could not be saved. Try again."
-      }
+      },
+      "initial": "Files (optional)",
+      "savedWithFailures": "The event is saved, but some files could not be uploaded. You can add them again on the event page.",
+      "openEvent": "Open the event"
     },
     "calendar": {
       "title": "Regulator calendar",
@@ -1354,6 +1357,7 @@
         "response": "Response due",
         "deadline": "Obligation deadline"
       }
-    }
+    },
+    "saving": "Saving…"
   }
 }

@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { eventFormOptions } from '@/lib/events/service';
-import { createEventAction } from '../actions';
 import { EventFields } from '../event-fields';
-import { EventForm } from '../event-form';
+import { NewEventForm } from './new-event-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,10 +37,7 @@ export default async function NewEventPage({
           </Link>
         </p>
       ) : (
-        <EventForm
-          action={createEventAction}
-          className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-5"
-        >
+        <NewEventForm>
           <EventFields
             options={options}
             values={{
@@ -51,13 +47,7 @@ export default async function NewEventPage({
               kind: (EVENT_KINDS as readonly string[]).includes(kind ?? '') ? kind : undefined,
             }}
           />
-          <button
-            type="submit"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            {t('save')}
-          </button>
-        </EventForm>
+        </NewEventForm>
       )}
     </div>
   );
