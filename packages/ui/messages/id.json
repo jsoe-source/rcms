@@ -517,7 +517,8 @@
       "import": "Diimpor",
       "ai_confirmed": "Saran AI, dikonfirmasi oleh pengguna",
       "document_renewal": "Perpanjangan dokumen",
-      "staff_license_renewal": "Perpanjangan izin staf"
+      "staff_license_renewal": "Perpanjangan izin staf",
+      "regulatory_event": "Tanggapan atas peristiwa regulasi"
     },
     "form": {
       "newHeading": "Kewajiban baru",
@@ -597,7 +598,8 @@
       "remindersCustom": "{days} hari sebelum setiap jatuh tempo (jadwal sendiri)",
       "remindersCompany": "{days} hari sebelum setiap jatuh tempo (jadwal perusahaan)",
       "remindersUnset": "Tidak ada: jadwal perusahaan untuk tingkat risiko ini belum diatur",
-      "staffLicense": "Izin staf"
+      "staffLicense": "Izin staf",
+      "regulatoryEvent": "Peristiwa regulasi"
     },
     "actions": {
       "created": "Dibuat",
@@ -778,7 +780,8 @@
       "reminders": "Pengingat",
       "licenseTypes": "Jenis izin",
       "certificationTypes": "Jenis sertifikasi",
-      "licensedRoles": "Jabatan berizin"
+      "licensedRoles": "Jabatan berizin",
+      "eventResponses": "Waktu tanggapan"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -960,6 +963,13 @@
       "archiveHint": "Jabatan bisa diarsipkan jika tidak ada pemegangnya. Akhiri penugasannya di halaman orang tersebut terlebih dahulu.",
       "noTypes": "Tambahkan jenis sertifikasi terlebih dahulu.",
       "manageTypes": "Jenis sertifikasi"
+    },
+    "eventResponses": {
+      "title": "Waktu tanggapan peristiwa",
+      "intro": "Untuk setiap jenis peristiwa, berapa hari setelah tanggal peristiwa tanggapan biasanya jatuh tempo. Ini hanya mengisi awal tanggal tanggapan saat seseorang mencatat peristiwa; tenggat dalam surat regulator selalu berlaku. Tidak ada default bawaan.",
+      "kind": "Jenis peristiwa",
+      "days": "Hari setelah tanggal peristiwa",
+      "notSet": "Belum diatur"
     }
   },
   "deadlines": {
@@ -1237,7 +1247,11 @@
       "description": "Catatan",
       "status": "Status",
       "choose": "Pilih…",
-      "none": "Tidak ada"
+      "none": "Tidak ada",
+      "respondByOn": "Batas tanggapan",
+      "respondByHint": "Tenggat dalam surat regulator. Tenggat ini menjadi kewajiban bagi PIC internal, dengan pengingat.",
+      "respondBySuggested": "Disarankan dari default perusahaan untuk jenis ini ({days} hari). Periksa kembali dengan surat.",
+      "responseRisk": "Tingkat risiko tanggapan"
     },
     "columns": {
       "event": "Peristiwa"
@@ -1250,7 +1264,10 @@
       "from": "Dari",
       "to": "Sampai",
       "apply": "Terapkan",
-      "clear": "Hapus"
+      "clear": "Hapus",
+      "response": "Tanggapan",
+      "responseSet": "Ada batas waktu",
+      "responseOverdue": "Terlambat"
     },
     "detail": {
       "loggedBy": "Dicatat oleh",
@@ -1274,7 +1291,31 @@
       "issuer": "Pilih regulator dari daftar.",
       "pic": "PIC internal harus anggota perusahaan ini.",
       "parent": "Pilih peristiwa lain sebagai induk, yang bukan tindak lanjut dari peristiwa ini.",
-      "closed_on": "Tanggal selesai tidak boleh sebelum tanggal peristiwa."
+      "closed_on": "Tanggal selesai tidak boleh sebelum tanggal peristiwa.",
+      "respond_by": "Batas tanggapan tidak boleh sebelum tanggal peristiwa.",
+      "response_pic": "Pilih PIC internal: PIC yang memegang batas tanggapan.",
+      "response_risk": "Pilih tingkat risiko untuk batas tanggapan.",
+      "obligation": "Batas tanggapan tidak dapat disimpan. Periksa PIC dan badan hukum."
+    },
+    "response": {
+      "title": "Batas tanggapan",
+      "none": "Tidak ada batas tanggapan.",
+      "dueIn": "{days, plural, =0 {Jatuh tempo hari ini} other {Jatuh tempo dalam # hari}}",
+      "overdue": "{days, plural, other {Terlambat # hari}}",
+      "closed": "Ditutup",
+      "dueOn": "Jatuh tempo {date}",
+      "obligation": "Dipantau sebagai {code}",
+      "obligationDraft": "Dipantau sebagai {code} (draf: lengkapi di halaman kewajiban)",
+      "evidence": "Surat balasan atau bukti lain bahwa tanggapan telah dikirim.",
+      "obligationTitle": "Tanggapi: {code} {title}",
+      "column": "Tanggapan"
+    },
+    "prompts": {
+      "title": "Langkah berikutnya",
+      "log_reply": "Belum ada surat balasan yang dicatat.",
+      "log_replyAction": "Catat surat balasan",
+      "mark_waiting": "Balasan sudah dikirim. Tandai peristiwa sebagai menunggu regulator?",
+      "close": "Regulator sudah menjawab setelah balasan Anda. Tutup perkara jika tidak ada yang tersisa."
     }
   }
 }

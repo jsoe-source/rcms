@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { canLinkParent, eventCode, parseEventCode } from './events';
+import {
+  canLinkParent,
+  eventCode,
+  followUpPrompts,
+  parseEventCode,
+  responseCountdown,
+  suggestRespondBy,
+} from './events';
 
 describe('regulatory events (S5.1)', () => {
   it('formats and parses event codes', () => {
@@ -16,5 +23,53 @@ describe('regulatory events (S5.1)', () => {
     expect(canLinkParent('c', 'a', of)).toBe(true);
     expect(canLinkParent('a', 'c', of)).toBe(false); // c descends from a
     expect(canLinkParent('a', 'a', of)).toBe(false);
+  });
+});
+
+describe('event response deadlines (S5.2)', () => {
+  it('suggests a response date only when the company set a default', () => {
+    expect(suggestRespondBy('2026-12-10', 14)).toBe('2026-12-24');
+    expect(suggestRespondBy('2026-12-25', 10)).toBe('2027-01-04');
+    expect(suggestRespondBy('2026-12-10', 0)).toBe('2026-12-10');
+    expect(suggestRespondBy('2026-12-10', null)).toBeNull();
+    expect(suggestRespondBy('2026-12-10', 400)).toBeNull();
+  });
+
+  it('counts down to the response deadline', () => {
+    expect(responseCountdown('2026-12-24', 'open', '2026-12-10')).toEqual({
+      state: 'due',
+      days: 14,
+    });
+    expect(responseCountdown('2026-12-10', 'open', '2026-12-10')).toEqual({
+      state: 'due',
+      days: 0,
+    });
+    expect(responseCountdown('2026-12-08', 'waiting_regulator', '2026-12-10')).toEqual({
+      state: 'overdue',
+      days: 2,
+    });
+    expect(responseCountdown(null, 'open', '2026-12-10')).toEqual({ state: 'none' });
+    expect(responseCountdown('2026-12-08', 'closed', '2026-12-10')).toEqual({ state: 'closed' });
+  });
+
+  it('prompts the next step from the follow-ups', () => {
+    const q = { kind: 'query' as const, status: 'open' as const };
+    expect(followUpPrompts(q, [])).toEqual(['log_reply']);
+    expect(followUpPrompts(q, [{ kind: 'letter_out', occurredOn: '2026-12-12' }])).toEqual([
+      'mark_waiting',
+    ]);
+    expect(
+      followUpPrompts({ ...q, status: 'waiting_regulator' }, [
+        { kind: 'letter_out', occurredOn: '2026-12-12' },
+      ]),
+    ).toEqual([]);
+    expect(
+      followUpPrompts({ ...q, status: 'waiting_regulator' }, [
+        { kind: 'letter_out', occurredOn: '2026-12-12' },
+        { kind: 'letter_in', occurredOn: '2026-12-20' },
+      ]),
+    ).toEqual(['close']);
+    expect(followUpPrompts({ ...q, status: 'closed' }, [])).toEqual([]);
+    expect(followUpPrompts({ kind: 'meeting', status: 'open' }, [])).toEqual([]);
   });
 });

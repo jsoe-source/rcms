@@ -1,6 +1,6 @@
 # Regulatory events (M9, S5.1 to S5.3)
 
-Decisions: `docs/adr/0027-regulatory-events.md`.
+Decisions: `docs/adr/0027-regulatory-events.md`, `docs/adr/0028-event-response-deadlines.md`.
 
 ## S5.1 Event log
 
@@ -32,5 +32,33 @@ Decisions: `docs/adr/0027-regulatory-events.md`.
 - Writing needs `obligation.write` (admin and compliance). Everyone with `obligation.read` can see the log.
 - The regulator contact is personal data, so the audit trail records only that it was set or changed, never the name. The same goes for the notes.
 - Nothing is deleted; every change is audited.
+
+Acceptance: `apps/web/src/lib/events/service.test.ts`, `packages/core/src/events.test.ts`.
+
+## S5.2 Response deadlines
+
+Decided by Julius Soesantio on 10 December 2026: the response deadline is typed per event from the regulator's letter. Default days per event type in Settings only prefill it. Nothing is built in.
+
+### Screens
+
+- **Settings → Event response times** (`/settings/event-responses`, admins): days after the event date (0 to 365) for each event type. A type without a value shows "Not set" and prefills nothing.
+- **Log an event / Edit details** gain:
+  - *Response due* (optional). On a new event, while untouched, it follows the event date plus the company default for the chosen type, with a note to check it against the letter. An edit never gains a deadline by itself.
+  - *Risk rating of the response*, shown and required once a date is set.
+- **Event page**: a *Response deadline* card with the due date, a countdown ("Due in 5 days", "Overdue by 2 days") and a link to the response obligation. A *Next step* card shows prompts (below).
+- **Event list**: a *Response* column with the date and countdown, and a *Response* filter (has a deadline, overdue). Closed events show no countdown.
+- **Obligation page**: the response obligation links back to its event.
+
+### Rules
+
+- A response deadline needs an internal PIC and a risk rating, and cannot be before the event date.
+- Saving an event with a deadline creates a one-off obligation (origin `regulatory_event`, linked through `obligation.regulatory_event_id`): title "Respond: EVT-0001 subject", due on the typed date, weekend rule *keep* (the letter's date stands), PIC = internal PIC. It is active straight away, so reminders, escalation and evidence approval apply as for any obligation.
+- Changing the date, PIC or risk updates the obligation; open deadlines move. Clearing the date retires it.
+- Closing the event completes the open deadline (note `event_closed`) and retires the obligation. Reopening creates a new one with the last risk rating. Archiving the event retires it.
+- Waiting for the regulator does not complete the deadline: the PIC submits the reply letter as evidence through the normal approval.
+- Next-step prompts are computed by `followUpPrompts` in `@rcms/core` and change nothing by themselves:
+  - a query, examination or letter received with no letter sent under it: "Log the reply letter" (opens a follow-up preset to *Letter sent*);
+  - a reply sent and the event still open: suggest *Waiting for regulator*;
+  - the regulator answered after the last reply: suggest closing.
 
 Acceptance: `apps/web/src/lib/events/service.test.ts`, `packages/core/src/events.test.ts`.

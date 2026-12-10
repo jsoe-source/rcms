@@ -1,5 +1,6 @@
 import { EVENT_KINDS, eventCode } from '@rcms/core';
 import { getTranslations } from 'next-intl/server';
+import { ResponseFields } from './response-fields';
 
 const input = 'mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 
@@ -22,6 +23,8 @@ export interface EventValues {
   regulatorContact: string | null;
   description: string | null;
   parentId: string | null;
+  respondByOn: string | null;
+  responseRisk: string | null;
 }
 
 /** The fields of a regulatory event, shared by the new and edit forms (S5.1). */
@@ -29,7 +32,7 @@ export async function EventFields({
   options,
   values,
 }: {
-  options: EventOptions;
+  options: EventOptions & { responseDefaults: Partial<Record<string, number>> };
   values?: Partial<EventValues>;
 }) {
   const t = await getTranslations('events');
@@ -130,6 +133,12 @@ export async function EventFields({
           ))}
         </select>
       </label>
+      <ResponseFields
+        prefill={!values?.id}
+        defaults={options.responseDefaults}
+        respondByOn={values?.respondByOn ?? null}
+        responseRisk={values?.responseRisk ?? null}
+      />
       <label className="block">
         <span className="text-sm font-medium">{t('fields.regulatorContact')}</span>
         <input

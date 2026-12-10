@@ -16,6 +16,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     { href: '/settings/certification-types', label: t('certificationTypes') },
     { href: '/settings/licensed-roles', label: t('licensedRoles') },
     { href: '/settings/renewals', label: t('renewals') },
+    { href: '/settings/event-responses', label: t('eventResponses') },
     { href: '/settings/reminders', label: t('reminders') },
     { href: '/settings/members', label: t('members') },
     { href: '/settings/roles', label: t('roles') },

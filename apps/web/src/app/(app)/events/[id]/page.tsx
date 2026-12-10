@@ -2,6 +2,8 @@ import {
   can,
   EVENT_STATUSES,
   eventCode,
+  followUpPrompts,
+  obligationCode,
   type EventKind,
   type EventStatus,
   jakartaToday,
@@ -16,6 +18,7 @@ import { eventFormOptions, getEvent } from '@/lib/events/service';
 import { archiveEventAction, setEventStatusAction, updateEventAction } from '../actions';
 import { EventFields } from '../event-fields';
 import { EventForm } from '../event-form';
+import { ResponseCountdown } from '../countdown';
 import { EventStatusBadge } from '../status-badge';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +38,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
     getFormatter(),
     eventFormOptions(db, session.tenantId),
   ]);
+  const today = jakartaToday(new Date());
+  const prompts = followUpPrompts(e, e.children);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
   const facts: [string, React.ReactNode][] = [
@@ -135,7 +140,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                   doneText={t('detail.saved')}
                 >
                   <input type="hidden" name="id" value={e.id} />
-                  <EventFields options={options} values={e} />
+                  <EventFields
+                    options={options}
+                    values={{ ...e, responseRisk: e.response?.riskRating ?? null }}
+                  />
                   <button
                     type="submit"
                     className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
@@ -149,6 +157,44 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <aside className="space-y-6">
+          <section className={card}>
+            <h2 className="font-semibold">{t('response.title')}</h2>
+            {e.respondByOn ? (
+              <div className="mt-2 space-y-1 text-sm">
+                <p>{t('response.dueOn', { date: date(e.respondByOn) })}</p>
+                <ResponseCountdown respondByOn={e.respondByOn} status={e.status} today={today} />
+                {e.response ? (
+                  <p>
+                    <Link href={`/obligations/${e.response.id}`} className="text-sky-800 underline">
+                      {e.response.status === 'draft'
+                        ? t('response.obligationDraft', { code: obligationCode(e.response.number) })
+                        : t('response.obligation', { code: obligationCode(e.response.number) })}
+                    </Link>
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-slate-500">{t('response.none')}</p>
+            )}
+          </section>
+          {prompts.length ? (
+            <section className="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm">
+              <h2 className="font-semibold">{t('prompts.title')}</h2>
+              {prompts.map((p) => (
+                <p key={p} className="mt-2">
+                  {t(`prompts.${p}`)}
+                  {p === 'log_reply' && canWrite ? (
+                    <Link
+                      href={`/events/new?parent=${e.id}&kind=letter_out`}
+                      className="mt-1 block text-sky-800 underline"
+                    >
+                      {t('prompts.log_replyAction')}
+                    </Link>
+                  ) : null}
+                </p>
+              ))}
+            </section>
+          ) : null}
           {canWrite ? (
             <section className={card}>
               <h2 className="font-semibold">{t('fields.status')}</h2>

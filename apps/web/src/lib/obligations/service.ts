@@ -58,6 +58,7 @@ const {
   staffLicense,
   person,
   certificationType,
+  regulatoryEvent,
 } = schema;
 
 export interface Actor {
@@ -558,6 +559,8 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
         staffLicensePersonId: person.id,
         staffLicensePersonName: person.fullName,
         staffLicenseTypeName: certificationType.name,
+        eventNumber: regulatoryEvent.number,
+        eventTitle: regulatoryEvent.title,
       })
       .from(obligation)
       .leftJoin(pic, eq(pic.id, obligation.picUserId))
@@ -571,6 +574,7 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
       .leftJoin(staffLicense, eq(staffLicense.id, obligation.renewalStaffLicenseId))
       .leftJoin(person, eq(person.id, staffLicense.personId))
       .leftJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
+      .leftJoin(regulatoryEvent, eq(regulatoryEvent.id, obligation.regulatoryEventId))
       .where(and(eq(obligation.id, id), isNull(obligation.archivedAt)));
     if (!row) return null;
     const { obligation: o, ...names } = row;

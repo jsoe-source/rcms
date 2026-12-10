@@ -15,6 +15,7 @@ import { sql } from 'drizzle-orm';
 import { archivedAt, createdAt, id } from './columns';
 import { clause, documentAttachment, sourceDocument, sourceDocumentKindEnum } from './documents';
 import { businessDayRuleEnum } from './enums';
+import { regulatoryEvent } from './events';
 import { staffLicense } from './people';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
@@ -38,6 +39,7 @@ export const obligationOriginEnum = rcms.enum('obligation_origin', [
   'ai_confirmed',
   'document_renewal',
   'staff_license_renewal',
+  'regulatory_event',
 ]);
 
 /** The unit of control in M1: something the company must do, by when, owned by whom. */
@@ -80,6 +82,8 @@ export const obligation = rcms
       renewalDocumentId: uuid('renewal_document_id'),
       /** Set on the renewal obligation of a staff license with an expiry date (S4.2). */
       renewalStaffLicenseId: uuid('renewal_staff_license_id'),
+      /** Set on the response obligation of a regulatory event with a deadline (S5.2). */
+      regulatoryEventId: uuid('regulatory_event_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -162,6 +166,15 @@ export const obligation = rcms
         name: 'obligation_renewal_staff_license_same_tenant_fk',
         columns: [t.tenantId, t.renewalStaffLicenseId],
         foreignColumns: [staffLicense.tenantId, staffLicense.id],
+      }),
+      // A regulatory event has at most one live response obligation (S5.2).
+      uniqueIndex('obligation_regulatory_event_live_key')
+        .on(t.regulatoryEventId)
+        .where(sql`status <> 'retired' and archived_at is null`),
+      foreignKey({
+        name: 'obligation_regulatory_event_same_tenant_fk',
+        columns: [t.tenantId, t.regulatoryEventId],
+        foreignColumns: [regulatoryEvent.tenantId, regulatoryEvent.id],
       }),
       index('obligation_pic_idx').on(t.picUserId),
       tenantIsolation('obligation'),

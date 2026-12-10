@@ -143,7 +143,13 @@ export {
   EVENT_KINDS,
   EVENT_STATUSES,
   eventCode,
+  followUpPrompts,
+  MAX_RESPONSE_DAYS,
   parseEventCode,
+  responseCountdown,
+  suggestRespondBy,
   type EventKind,
   type EventStatus,
+  type FollowUpPrompt,
+  type ResponseCountdown,
 } from './events';
