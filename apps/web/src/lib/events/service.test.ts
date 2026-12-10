@@ -15,8 +15,10 @@ import {
   setEventStatus,
   updateEvent,
 } from './service';
+import { listResponseDefaults, setResponseDefault } from './response';
 
-const { appUser, auditEvent, issuer, legalEntity, membership, tenant } = schema;
+const { appUser, auditEvent, issuer, legalEntity, membership, obligation, occurrence, tenant } =
+  schema;
 
 describe('regulatory event enums', () => {
   it('match between @rcms/core and the database', () => {
@@ -52,6 +54,17 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
     }
     return 'ok';
   };
+  const text = {
+    title: (code: string, title: string) => `Respond: ${code} ${title}`,
+    evidence: 'Reply letter',
+  };
+  type Db = typeof db;
+  type A = typeof admin;
+  const create = (d: Db, a: A, i: unknown) => createEvent(d, a, i, text, clock);
+  const update = (d: Db, a: A, id: string, i: unknown) => updateEvent(d, a, id, i, text, clock);
+  const setStatus = (d: Db, a: A, id: string, i: unknown) =>
+    setEventStatus(d, a, id, i, text, clock);
+  const clock = { today: '2027-02-11' };
   const base = {
     kind: 'query',
     issuerId: ids.ojk,
@@ -95,14 +108,14 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
   });
 
   it('logs events with a running number, filling the only legal entity', async () => {
-    const q = await createEvent(db, admin, {
+    const q = await create(db, admin, {
       ...base,
       internalPicUserId: ids.admin,
       regulatorContact: 'Supervisor name (placeholder)',
     });
     query = q.id;
     expect(q).toMatchObject({ number: 1, status: 'open', legalEntityId: ids.entA });
-    const r = await createEvent(db, admin, {
+    const r = await create(db, admin, {
       ...base,
       kind: 'letter_out',
       title: 'Reply with complaint data (placeholder)',
@@ -124,31 +137,31 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
   });
 
   it('refuses bad references', async () => {
-    expect(await problem(createEvent(db, admin, { ...base, issuerId: ids.tB }))).toBe('issuer');
-    expect(
-      await problem(createEvent(db, admin, { ...base, internalPicUserId: ids.outsider })),
-    ).toBe('pic');
-    expect(await problem(createEvent(db, admin, { ...base, kind: 'party' }))).toBe('invalid');
+    expect(await problem(create(db, admin, { ...base, issuerId: ids.tB }))).toBe('issuer');
+    expect(await problem(create(db, admin, { ...base, internalPicUserId: ids.outsider }))).toBe(
+      'pic',
+    );
+    expect(await problem(create(db, admin, { ...base, kind: 'party' }))).toBe('invalid');
     // Another company cannot see the regulator, or link to an event.
-    expect(await problem(createEvent(db, adminB, base))).toBe('issuer');
+    expect(await problem(create(db, adminB, base))).toBe('issuer');
     // A second legal entity makes the choice required.
     await withSystem(db, (tx) =>
       tx
         .insert(legalEntity)
         .values({ id: ids.entA2, tenantId: ids.tA, name: 'Entity A2', sector: 'multifinance' }),
     );
-    expect(await problem(createEvent(db, admin, base))).toBe('entity_required');
+    expect(await problem(create(db, admin, base))).toBe('entity_required');
   });
 
   it('links follow-ups without loops', async () => {
     expect(
       await problem(
-        updateEvent(db, admin, query, { ...base, legalEntityId: ids.entA, parentId: reply }),
+        update(db, admin, query, { ...base, legalEntityId: ids.entA, parentId: reply }),
       ),
     ).toBe('parent');
     expect(
       await problem(
-        updateEvent(db, admin, query, { ...base, legalEntityId: ids.entA, parentId: query }),
+        update(db, admin, query, { ...base, legalEntityId: ids.entA, parentId: query }),
       ),
     ).toBe('parent');
     const page = await getEvent(db, ids.tA, query);
@@ -158,7 +171,7 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
   });
 
   it('edits details and audits only what changed', async () => {
-    await updateEvent(db, admin, query, {
+    await update(db, admin, query, {
       ...base,
       legalEntityId: ids.entA,
       title: 'Request for complaint data (placeholder)',
@@ -177,19 +190,19 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
   });
 
   it('moves through statuses; closing needs a date on or after the event', async () => {
-    await setEventStatus(db, admin, query, { status: 'waiting_regulator' });
-    expect(await problem(setEventStatus(db, admin, query, { status: 'closed' }))).toBe('invalid');
+    await setStatus(db, admin, query, { status: 'waiting_regulator' });
+    expect(await problem(setStatus(db, admin, query, { status: 'closed' }))).toBe('invalid');
     expect(
-      await problem(setEventStatus(db, admin, query, { status: 'closed', closedOn: '2027-01-01' })),
+      await problem(setStatus(db, admin, query, { status: 'closed', closedOn: '2027-01-01' })),
     ).toBe('closed_on');
-    await setEventStatus(db, admin, query, { status: 'closed', closedOn: '2027-02-25' });
+    await setStatus(db, admin, query, { status: 'closed', closedOn: '2027-02-25' });
     expect((await getEvent(db, ids.tA, query))!).toMatchObject({
       status: 'closed',
       closedOn: '2027-02-25',
     });
-    await setEventStatus(db, admin, query, { status: 'open' });
+    await setStatus(db, admin, query, { status: 'open' });
     expect((await getEvent(db, ids.tA, query))!.closedOn).toBeNull();
-    expect(await problem(setEventStatus(db, adminB, query, { status: 'open' }))).toBe('not_found');
+    expect(await problem(setStatus(db, adminB, query, { status: 'open' }))).toBe('not_found');
   });
 
   it('lists with filters', async () => {
@@ -204,6 +217,103 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
     expect(await numbers({ from: '2027-02-15' })).toEqual([2]);
     expect(await numbers({ status: 'not_closed' })).toEqual([2, 1]);
     expect(await listEvents(db, ids.tB, parseEventFilters({}))).toEqual([]);
+  });
+
+  it('turns a response deadline into an obligation that follows the event', async () => {
+    const withDeadline = {
+      ...base,
+      legalEntityId: ids.entA,
+      title: 'Examination findings (placeholder)',
+      kind: 'examination',
+      respondByOn: '2027-02-24',
+    };
+    expect(await problem(create(db, admin, { ...withDeadline, responseRisk: 'high' }))).toBe(
+      'response_pic',
+    );
+    expect(
+      await problem(create(db, admin, { ...withDeadline, internalPicUserId: ids.admin })),
+    ).toBe('response_risk');
+    expect(
+      await problem(
+        create(db, admin, {
+          ...withDeadline,
+          internalPicUserId: ids.admin,
+          responseRisk: 'high',
+          respondByOn: '2027-02-01',
+        }),
+      ),
+    ).toBe('respond_by');
+
+    const full = { ...withDeadline, internalPicUserId: ids.admin, responseRisk: 'high' };
+    const ev = await create(db, admin, full);
+    const state = () =>
+      withSystem(db, async (tx) => {
+        const obls = await tx
+          .select()
+          .from(obligation)
+          .where(eq(obligation.regulatoryEventId, ev.id));
+        const occs = await tx.select().from(occurrence).where(eq(occurrence.tenantId, ids.tA));
+        return {
+          live: obls.filter((o) => o.status !== 'retired'),
+          all: obls,
+          occs: occs.filter((o) => obls.some((b) => b.id === o.obligationId)),
+        };
+      });
+    let s = await state();
+    expect(s.live).toHaveLength(1);
+    expect(s.live[0]).toMatchObject({
+      origin: 'regulatory_event',
+      status: 'active',
+      picUserId: ids.admin,
+      riskRating: 'high',
+      businessDayRule: 'keep',
+      title: 'Respond: EVT-0003 Examination findings (placeholder)',
+    });
+    expect(s.occs.map((o) => [o.dueOn, o.status])).toEqual([['2027-02-24', 'open']]);
+
+    // A new date from the letter moves the deadline.
+    await update(db, admin, ev.id, { ...full, respondByOn: '2027-02-26' });
+    s = await state();
+    expect(s.occs.filter((o) => o.status === 'open').map((o) => o.dueOn)).toEqual(['2027-02-26']);
+
+    // The countdown filter finds it once the date has passed.
+    const overdue = await listEvents(
+      db,
+      ids.tA,
+      parseEventFilters({ response: 'overdue' }),
+      '2027-03-01',
+    );
+    expect(overdue.map((e) => e.id)).toEqual([ev.id]);
+
+    // Closing completes the deadline and retires the obligation.
+    await setStatus(db, admin, ev.id, { status: 'closed', closedOn: '2027-02-25' });
+    s = await state();
+    expect(s.live).toHaveLength(0);
+    expect(s.occs.find((o) => o.dueOn === '2027-02-26')).toMatchObject({
+      status: 'completed',
+      statusNote: 'event_closed',
+    });
+
+    // Reopening brings the deadline back with the same risk rating.
+    await setStatus(db, admin, ev.id, { status: 'open' });
+    s = await state();
+    expect(s.live).toHaveLength(1);
+    expect(s.live[0]!.riskRating).toBe('high');
+
+    // Clearing the date retires it.
+    await update(db, admin, ev.id, { ...full, respondByOn: '', responseRisk: '' });
+    s = await state();
+    expect(s.live).toHaveLength(0);
+    expect(s.all.length).toBe(2);
+  });
+
+  it('keeps default response days per event type, only for prefilling', async () => {
+    expect(await listResponseDefaults(db, ids.tA)).toEqual({});
+    expect((await setResponseDefault(db, admin, { kind: 'query', days: '400' })).ok).toBe(false);
+    await setResponseDefault(db, admin, { kind: 'query', days: '14' });
+    await setResponseDefault(db, admin, { kind: 'query', days: '10' });
+    expect(await listResponseDefaults(db, ids.tA)).toEqual({ query: 10 });
+    expect(await listResponseDefaults(db, ids.tB)).toEqual({});
   });
 
   it('archives instead of deleting', async () => {

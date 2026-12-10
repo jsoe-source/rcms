@@ -517,7 +517,8 @@
       "import": "Imported",
       "ai_confirmed": "AI suggestion, confirmed by a person",
       "document_renewal": "Renewal of a document",
-      "staff_license_renewal": "Renewal of a staff license"
+      "staff_license_renewal": "Renewal of a staff license",
+      "regulatory_event": "Response to a regulatory event"
     },
     "form": {
       "newHeading": "New obligation",
@@ -597,7 +598,8 @@
       "remindersCustom": "{days} days before each due date (own schedule)",
       "remindersCompany": "{days} days before each due date (company schedule)",
       "remindersUnset": "None: the company schedule for this risk rating is not set",
-      "staffLicense": "Staff license"
+      "staffLicense": "Staff license",
+      "regulatoryEvent": "Regulatory event"
     },
     "actions": {
       "created": "Created",
@@ -778,7 +780,8 @@
       "reminders": "Reminders",
       "licenseTypes": "License types",
       "certificationTypes": "Certification types",
-      "licensedRoles": "Licensed roles"
+      "licensedRoles": "Licensed roles",
+      "eventResponses": "Event response times"
     },
     "save": "Save",
     "add": "Add",
@@ -960,6 +963,13 @@
       "archiveHint": "A role can be archived once nobody holds it. End the assignments on the people’s pages first.",
       "noTypes": "Add certification types first.",
       "manageTypes": "Certification types"
+    },
+    "eventResponses": {
+      "title": "Event response times",
+      "intro": "For each event type, how many days after the event date a response is usually due. This only prefills the response date when someone logs an event; the deadline in the regulator's letter always wins. There is no built-in default.",
+      "kind": "Event type",
+      "days": "Days after the event date",
+      "notSet": "Not set"
     }
   },
   "deadlines": {
@@ -1237,7 +1247,11 @@
       "description": "Notes",
       "status": "Status",
       "choose": "Choose…",
-      "none": "None"
+      "none": "None",
+      "respondByOn": "Response due",
+      "respondByHint": "The deadline in the regulator's letter. It becomes an obligation for the internal PIC, with reminders.",
+      "respondBySuggested": "Suggested from the company default for this type ({days} days). Check it against the letter.",
+      "responseRisk": "Risk rating of the response"
     },
     "columns": {
       "event": "Event"
@@ -1250,7 +1264,10 @@
       "from": "From",
       "to": "To",
       "apply": "Apply",
-      "clear": "Clear"
+      "clear": "Clear",
+      "response": "Response",
+      "responseSet": "Has a deadline",
+      "responseOverdue": "Overdue"
     },
     "detail": {
       "loggedBy": "Logged by",
@@ -1274,7 +1291,31 @@
       "issuer": "Choose a regulator from the list.",
       "pic": "The internal PIC must be a member of this company.",
       "parent": "Choose another event as the parent, one that is not a follow-up of this one.",
-      "closed_on": "The closing date cannot be before the event date."
+      "closed_on": "The closing date cannot be before the event date.",
+      "respond_by": "The response deadline cannot be before the event date.",
+      "response_pic": "Choose the internal PIC: they own the response deadline.",
+      "response_risk": "Choose a risk rating for the response deadline.",
+      "obligation": "The response deadline could not be saved. Check the PIC and legal entity."
+    },
+    "response": {
+      "title": "Response deadline",
+      "none": "No response deadline.",
+      "dueIn": "{days, plural, =0 {Due today} one {Due in # day} other {Due in # days}}",
+      "overdue": "{days, plural, one {Overdue by # day} other {Overdue by # days}}",
+      "closed": "Closed",
+      "dueOn": "Due {date}",
+      "obligation": "Tracked as {code}",
+      "obligationDraft": "Tracked as {code} (draft: finish it on the obligation page)",
+      "evidence": "The reply letter or other proof the response was sent.",
+      "obligationTitle": "Respond: {code} {title}",
+      "column": "Response"
+    },
+    "prompts": {
+      "title": "Next step",
+      "log_reply": "No reply letter is logged yet.",
+      "log_replyAction": "Log the reply letter",
+      "mark_waiting": "The reply has been sent. Mark the event as waiting for the regulator?",
+      "close": "The regulator has answered after your reply. Close the matter if nothing is left."
     }
   }
 }

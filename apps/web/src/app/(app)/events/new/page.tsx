@@ -1,4 +1,4 @@
-import { jakartaToday } from '@rcms/core';
+import { EVENT_KINDS, jakartaToday } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -15,10 +15,10 @@ export const dynamic = 'force-dynamic';
 export default async function NewEventPage({
   searchParams,
 }: {
-  searchParams: Promise<{ parent?: string }>;
+  searchParams: Promise<{ parent?: string; kind?: string }>;
 }) {
   const session = await requirePermission('obligation.write');
-  const { parent } = await searchParams;
+  const { parent, kind } = await searchParams;
   const [t, options] = await Promise.all([
     getTranslations('events'),
     eventFormOptions(getDb(), session.tenantId),
@@ -47,6 +47,8 @@ export default async function NewEventPage({
             values={{
               occurredOn: jakartaToday(new Date()),
               parentId: parentRow?.id ?? null,
+              // A next-step prompt can preset the type, such as a reply letter.
+              kind: (EVENT_KINDS as readonly string[]).includes(kind ?? '') ? kind : undefined,
             }}
           />
           <button

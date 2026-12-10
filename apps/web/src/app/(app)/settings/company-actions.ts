@@ -36,6 +36,7 @@ import {
   updateAttachmentType,
 } from '@/lib/documents/attachments';
 import { RenewalError, setRenewalDefault } from '@/lib/documents/renewal';
+import { setResponseDefault } from '@/lib/events/response';
 import {
   ReminderError,
   setEscalationPolicy,
@@ -194,6 +195,14 @@ export async function setRenewalDefaultAction(_: CompanyFormState, f: FormData) 
       if (error instanceof RenewalError) throw new CompanyError(['invalid']);
       throw error;
     }
+  });
+}
+
+/** Sets the default response days for one regulatory event type (S5.2). */
+export async function setEventResponseDefaultAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/event-responses', async (a) => {
+    const r = await setResponseDefault(getDb(), a, { kind: str(f, 'kind'), days: str(f, 'days') });
+    if (!r.ok) throw new CompanyError(['invalid']);
   });
 }
 

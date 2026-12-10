@@ -51,6 +51,11 @@ export const regulatoryEvent = rcms
       description: text('description'),
       status: regulatoryEventStatusEnum('status').notNull().default('open'),
       closedOn: date('closed_on'),
+      /**
+       * The response deadline, typed from the letter (S5.2). Setting it creates
+       * a one-off obligation linked through obligation.regulatory_event_id.
+       */
+      respondByOn: date('respond_by_on'),
       parentId: uuid('parent_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
@@ -75,10 +80,40 @@ export const regulatoryEvent = rcms
         foreignColumns: [t.tenantId, t.id],
       }),
       check('regulatory_event_not_own_parent', sql`parent_id is null or parent_id <> id`),
+      check(
+        'regulatory_event_respond_by_check',
+        sql`respond_by_on is null or respond_by_on >= occurred_on`,
+      ),
       check('regulatory_event_closed_check', sql`(status = 'closed') = (closed_on is not null)`),
       index('regulatory_event_tenant_occurred_idx').on(t.tenantId, t.occurredOn),
       index('regulatory_event_parent_idx').on(t.parentId),
       tenantIsolation('regulatory_event'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * Company defaults per event type (S5.2): how many days after the event date
+ * a response is usually due. They only prefill the event form; the deadline
+ * in the regulator's letter always wins. No built-in values.
+ */
+export const eventResponseDefault = rcms
+  .table(
+    'event_response_default',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      kind: regulatoryEventKindEnum('kind').notNull(),
+      days: integer('days').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+    },
+    (t) => [
+      unique('event_response_default_tenant_kind_key').on(t.tenantId, t.kind),
+      check('event_response_default_days_check', sql`days between 0 and 365`),
+      tenantIsolation('event_response_default'),
     ],
   )
   .enableRLS();

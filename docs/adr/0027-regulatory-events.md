@@ -13,7 +13,7 @@
 
 ## Next steps (same module)
 
-- S5.2: a response deadline per event, typed from the letter, with optional default days per event type in Settings that only prefill it (Julius's choice, 10 December 2026). It creates a deadline so reminders and escalation apply. Follow-up prompts.
+- S5.2: response deadlines, see ADR 0028.
 - S5.3: regulator calendar and letter attachments.
 
 ## Consequences

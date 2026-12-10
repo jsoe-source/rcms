@@ -13,11 +13,43 @@ import {
   parseEventCode,
 } from '@rcms/core';
 import { type Db, schema, type Tx, withTenant } from '@rcms/db';
+import { retireInTx } from '../obligations/service';
 import { alias } from 'drizzle-orm/pg-core';
-import { and, asc, desc, eq, gte, ilike, isNull, lte, max, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  max,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { z } from 'zod';
+import type { Clock } from '../occurrences/service';
+import {
+  type EventResponseText,
+  finishResponseInTx,
+  liveResponseInTx,
+  responseRisk,
+  syncResponseInTx,
+} from './response';
 
-const { appUser, issuer, legalEntity, membership, regulatoryEvent } = schema;
+const {
+  appUser,
+  eventResponseDefault,
+  issuer,
+  legalEntity,
+  membership,
+  obligation,
+  regulatoryEvent,
+} = schema;
 
 export interface Actor {
   tenantId: string;
@@ -31,7 +63,10 @@ export type EventProblem =
   | 'issuer' // choose an active regulator from Settings → Issuers
   | 'pic' // the internal PIC must be a member of this company
   | 'parent' // the parent must be another active event, without making a loop
-  | 'closed_on'; // the closing date cannot be before the event date
+  | 'closed_on' // the closing date cannot be before the event date
+  | 'respond_by' // the response deadline cannot be before the event date
+  | 'response_pic' // a response deadline needs an internal PIC to own it
+  | 'response_risk'; // a response deadline needs a risk rating for its obligation
 
 export class EventError extends Error {
   constructor(readonly problem: EventProblem) {
@@ -68,6 +103,14 @@ export const eventInput = z.object({
   regulatorContact: optionalText(300),
   description: optionalText(5000),
   parentId: optionalId,
+  /** The response deadline from the regulator's letter (S5.2). */
+  respondByOn: z
+    .union([z.iso.date(), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
+  /** Risk rating of the response obligation; required with a deadline. */
+  responseRisk,
 });
 export type EventInput = z.input<typeof eventInput>;
 type ParsedEvent = z.output<typeof eventInput>;
@@ -80,6 +123,11 @@ function parse(input: unknown): ParsedEvent {
 
 /** Checks references and fills the legal entity when the company has only one. */
 async function validate(tx: Tx, data: ParsedEvent, eventId: string | null) {
+  if (data.respondByOn) {
+    if (data.respondByOn < data.occurredOn) throw new EventError('respond_by');
+    if (!data.internalPicUserId) throw new EventError('response_pic');
+    if (!data.responseRisk) throw new EventError('response_risk');
+  }
   const [reg] = await tx
     .select({ id: issuer.id })
     .from(issuer)
@@ -127,7 +175,8 @@ async function validate(tx: Tx, data: ParsedEvent, eventId: string | null) {
       }
     }
   }
-  return { ...data, legalEntityId: legalEntityId! };
+  const { responseRisk: risk, ...fields } = data;
+  return { fields: { ...fields, legalEntityId: legalEntityId! }, risk };
 }
 
 async function lockNextNumber(tx: Tx, tenantId: string): Promise<number> {
@@ -150,13 +199,20 @@ const TRACKED = [
   'regulatorContact',
   'description',
   'parentId',
+  'respondByOn',
 ] as const;
 
 /** Logs a new event (status open). */
-export async function createEvent(db: Db, actor: Actor, input: unknown) {
+export async function createEvent(
+  db: Db,
+  actor: Actor,
+  input: unknown,
+  text: EventResponseText,
+  clock: Clock = {},
+) {
   const data = parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
-    const valid = await validate(tx, data, null);
+    const { fields: valid, risk } = await validate(tx, data, null);
     const number = await lockNextNumber(tx, actor.tenantId);
     const [row] = await tx
       .insert(regulatoryEvent)
@@ -176,6 +232,7 @@ export async function createEvent(db: Db, actor: Actor, input: unknown) {
         description: valid.description ? '(set)' : null,
       },
     });
+    await syncResponseInTx(tx, actor, row!, risk, text, clock);
     return row!;
   });
 }
@@ -195,13 +252,24 @@ const auditValue = (k: (typeof TRACKED)[number], v: unknown) =>
   (k === 'regulatorContact' || k === 'description') && v ? '(set)' : (v ?? null);
 
 /** Edits an event's details; the audit event lists what changed. */
-export async function updateEvent(db: Db, actor: Actor, id: string, input: unknown) {
+export async function updateEvent(
+  db: Db,
+  actor: Actor,
+  id: string,
+  input: unknown,
+  text: EventResponseText,
+  clock: Clock = {},
+) {
   const data = parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
     const current = await loadEvent(tx, id);
-    const valid = await validate(tx, data, id);
+    const { fields: valid, risk } = await validate(tx, data, id);
     const changed = TRACKED.filter((k) => (current[k] ?? null) !== (valid[k] ?? null));
-    if (changed.length === 0) return current;
+    if (changed.length === 0) {
+      // The risk rating lives on the response obligation and may change alone.
+      await syncResponseInTx(tx, actor, current, risk, text, clock);
+      return current;
+    }
     const [row] = await tx
       .update(regulatoryEvent)
       .set(Object.fromEntries(changed.map((k) => [k, valid[k]])))
@@ -216,6 +284,7 @@ export async function updateEvent(db: Db, actor: Actor, id: string, input: unkno
       before: Object.fromEntries(changed.map((k) => [k, auditValue(k, current[k])])),
       after: Object.fromEntries(changed.map((k) => [k, auditValue(k, valid[k])])),
     });
+    await syncResponseInTx(tx, actor, row!, risk, text, clock);
     return row!;
   });
 }
@@ -231,7 +300,14 @@ export const statusInput = z.object({
 });
 
 /** Moves an event between open, waiting for the regulator and closed. */
-export async function setEventStatus(db: Db, actor: Actor, id: string, input: unknown) {
+export async function setEventStatus(
+  db: Db,
+  actor: Actor,
+  id: string,
+  input: unknown,
+  text: EventResponseText,
+  clock: Clock = {},
+) {
   const r = statusInput.safeParse(input);
   if (!r.success) throw new EventError('invalid');
   const { status } = r.data;
@@ -255,6 +331,10 @@ export async function setEventStatus(db: Db, actor: Actor, id: string, input: un
       before: { status: current.status, closedOn: current.closedOn },
       after: { status, closedOn },
     });
+    // Closing completes the response deadline; reopening brings it back.
+    if (status === 'closed') await finishResponseInTx(tx, actor, id);
+    else if (current.status === 'closed')
+      await syncResponseInTx(tx, actor, row!, null, text, clock);
     return row!;
   });
 }
@@ -267,6 +347,8 @@ export async function archiveEvent(db: Db, actor: Actor, id: string) {
       .update(regulatoryEvent)
       .set({ archivedAt: new Date() })
       .where(eq(regulatoryEvent.id, id));
+    const live = await liveResponseInTx(tx, id);
+    if (live) await retireInTx(tx, actor, live, 'event_archived');
     await recordAudit(tx, {
       tenantId: actor.tenantId,
       actorUserId: actor.userId,
@@ -283,6 +365,8 @@ export async function archiveEvent(db: Db, actor: Actor, id: string) {
 export const eventFilters = z.object({
   q: z.string().trim().max(200).optional().catch(undefined),
   kind: z.enum(EVENT_KINDS).optional().catch(undefined),
+  /** "overdue": open events past their response deadline. */
+  response: z.enum(['overdue', 'set']).optional().catch(undefined),
   status: z
     .enum([...EVENT_STATUSES, 'not_closed'])
     .optional()
@@ -304,7 +388,7 @@ export function parseEventFilters(p: Record<string, string | undefined>): EventF
 const pic = alias(appUser, 'pic');
 
 /** Active events, newest first, filtered. */
-export async function listEvents(db: Db, tenantId: string, filters: EventFilters) {
+export async function listEvents(db: Db, tenantId: string, filters: EventFilters, today?: string) {
   const code = filters.q ? parseEventCode(filters.q) : null;
   return withTenant(db, tenantId, (tx) =>
     tx
@@ -316,6 +400,7 @@ export async function listEvents(db: Db, tenantId: string, filters: EventFilters
         referenceNo: regulatoryEvent.referenceNo,
         occurredOn: regulatoryEvent.occurredOn,
         status: regulatoryEvent.status,
+        respondByOn: regulatoryEvent.respondByOn,
         parentId: regulatoryEvent.parentId,
         issuerName: issuer.name,
         issuerShortName: issuer.shortName,
@@ -339,6 +424,12 @@ export async function listEvents(db: Db, tenantId: string, filters: EventFilters
           filters.entity ? eq(regulatoryEvent.legalEntityId, filters.entity) : undefined,
           filters.pic ? eq(regulatoryEvent.internalPicUserId, filters.pic) : undefined,
           filters.from ? gte(regulatoryEvent.occurredOn, filters.from) : undefined,
+          filters.response
+            ? and(isNotNull(regulatoryEvent.respondByOn), ne(regulatoryEvent.status, 'closed'))
+            : undefined,
+          filters.response === 'overdue' && today
+            ? lt(regulatoryEvent.respondByOn, today)
+            : undefined,
           filters.to ? lte(regulatoryEvent.occurredOn, filters.to) : undefined,
           filters.q
             ? or(
@@ -395,15 +486,31 @@ export async function getEvent(db: Db, tenantId: string, id: string) {
       .from(regulatoryEvent)
       .where(and(eq(regulatoryEvent.parentId, id), isNull(regulatoryEvent.archivedAt)))
       .orderBy(asc(regulatoryEvent.occurredOn), asc(regulatoryEvent.number));
+    // The live response obligation (S5.2), if the event has a deadline.
+    const [response] = await tx
+      .select({
+        id: obligation.id,
+        number: obligation.number,
+        status: obligation.status,
+        riskRating: obligation.riskRating,
+      })
+      .from(obligation)
+      .where(
+        and(
+          eq(obligation.regulatoryEventId, id),
+          ne(obligation.status, 'retired'),
+          isNull(obligation.archivedAt),
+        ),
+      );
     const { event, ...names } = row;
-    return { ...event, ...names, parent: parent ?? null, children };
+    return { ...event, ...names, parent: parent ?? null, children, response: response ?? null };
   });
 }
 
 /** Choices for the event form: regulators, legal entities, members, recent events. */
 export async function eventFormOptions(db: Db, tenantId: string) {
   return withTenant(db, tenantId, async (tx) => {
-    const [issuers, entities, members, events] = await Promise.all([
+    const [issuers, entities, members, events, defaults] = await Promise.all([
       tx
         .select({
           id: issuer.id,
@@ -435,7 +542,13 @@ export async function eventFormOptions(db: Db, tenantId: string) {
         .where(isNull(regulatoryEvent.archivedAt))
         .orderBy(desc(regulatoryEvent.number))
         .limit(200),
+      tx
+        .select({ kind: eventResponseDefault.kind, days: eventResponseDefault.days })
+        .from(eventResponseDefault),
     ]);
-    return { issuers, entities, members, events };
+    const responseDefaults: Partial<Record<string, number>> = Object.fromEntries(
+      defaults.map((d) => [d.kind, d.days]),
+    );
+    return { issuers, entities, members, events, responseDefaults };
   });
 }

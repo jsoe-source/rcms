@@ -26,6 +26,7 @@ export const OBLIGATION_ORIGINS = [
   'ai_confirmed',
   'document_renewal',
   'staff_license_renewal',
+  'regulatory_event',
 ] as const;
 export type ObligationOrigin = (typeof OBLIGATION_ORIGINS)[number];
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import {
@@ -11,6 +12,8 @@ import {
   setEventStatus,
   updateEvent,
 } from '@/lib/events/service';
+import type { EventResponseText } from '@/lib/events/response';
+import { ObligationError } from '@/lib/obligations/service';
 
 export interface EventFormState {
   problems: string[];
@@ -30,7 +33,18 @@ const eventFields = (f: FormData) => ({
   regulatorContact: str(f, 'regulatorContact'),
   description: str(f, 'description'),
   parentId: str(f, 'parentId'),
+  respondByOn: str(f, 'respondByOn'),
+  responseRisk: str(f, 'responseRisk'),
 });
+
+/** Words for a new response obligation, in the saver's language (S5.2). */
+async function responseText(): Promise<EventResponseText> {
+  const t = await getTranslations('events.response');
+  return {
+    title: (code, title) => t('obligationTitle', { code, title }),
+    evidence: t('evidence'),
+  };
+}
 
 /** Runs one change with write rights; known problems come back to the form. */
 async function run(
@@ -42,6 +56,7 @@ async function run(
     await fn({ tenantId: session.tenantId, userId: session.user.id });
   } catch (error) {
     if (error instanceof EventError) return { problems: [error.problem] };
+    if (error instanceof ObligationError) return { problems: ['obligation'] };
     throw error;
   }
   for (const p of paths) revalidatePath(p);
@@ -51,7 +66,7 @@ async function run(
 export async function createEventAction(_: EventFormState, f: FormData) {
   let id = '';
   const state = await run(['/events'], async (a) => {
-    id = (await createEvent(getDb(), a, eventFields(f))).id;
+    id = (await createEvent(getDb(), a, eventFields(f), await responseText())).id;
   });
   if (state.problems.length) return state;
   redirect(`/events/${id}`);
@@ -59,13 +74,23 @@ export async function createEventAction(_: EventFormState, f: FormData) {
 
 export async function updateEventAction(_: EventFormState, f: FormData) {
   const id = str(f, 'id');
-  return run(['/events', `/events/${id}`], (a) => updateEvent(getDb(), a, id, eventFields(f)));
+  const text = await responseText();
+  return run(['/events', `/events/${id}`, '/obligations', '/deadlines'], (a) =>
+    updateEvent(getDb(), a, id, eventFields(f), text),
+  );
 }
 
 export async function setEventStatusAction(_: EventFormState, f: FormData) {
   const id = str(f, 'id');
-  return run(['/events', `/events/${id}`], (a) =>
-    setEventStatus(getDb(), a, id, { status: str(f, 'status'), closedOn: str(f, 'closedOn') }),
+  const text = await responseText();
+  return run(['/events', `/events/${id}`, '/obligations', '/deadlines'], (a) =>
+    setEventStatus(
+      getDb(),
+      a,
+      id,
+      { status: str(f, 'status'), closedOn: str(f, 'closedOn') },
+      text,
+    ),
   );
 }
 

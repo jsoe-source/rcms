@@ -302,6 +302,7 @@ export async function finishRenewalInTx(
   live: ObligationRow,
   note: string,
   evidence: Record<string, string>,
+  reason = 'renewed',
 ) {
   const done = await tx
     .update(occurrence)
@@ -325,10 +326,10 @@ export async function finishRenewalInTx(
       action: 'occurrence.completed',
       entityType: 'occurrence',
       entityId: o.id,
-      after: { status: 'completed', reason: 'renewed', ...evidence },
+      after: { status: 'completed', reason, ...evidence },
     });
   }
-  await retireInTx(tx, actor, live, 'renewed');
+  await retireInTx(tx, actor, live, reason);
 }
 
 /** An archived document no longer needs renewing. */

@@ -11,6 +11,7 @@ import {
   OCCURRENCE_ACTIONS,
   documentCode,
   obligationCode,
+  eventCode,
 } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
@@ -126,6 +127,20 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
               className="text-sky-800 underline"
             >
               {o.staffLicenseTypeName} · {o.staffLicensePersonName}
+            </Link>,
+          ],
+        ] as [string, React.ReactNode][])
+      : []),
+    ...(o.regulatoryEventId && o.eventNumber !== null
+      ? ([
+          [
+            t('detail.regulatoryEvent'),
+            <Link
+              key="regulatory-event"
+              href={`/events/${o.regulatoryEventId}`}
+              className="text-sky-800 underline"
+            >
+              {eventCode(o.eventNumber)} · {o.eventTitle}
             </Link>,
           ],
         ] as [string, React.ReactNode][])

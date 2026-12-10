@@ -1,4 +1,4 @@
-import { can, EVENT_KINDS, EVENT_STATUSES, eventCode } from '@rcms/core';
+import { can, EVENT_KINDS, EVENT_STATUSES, eventCode, jakartaToday } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -6,12 +6,23 @@ import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { eventFormOptions, listEvents, parseEventFilters } from '@/lib/events/service';
 import { searchKey } from '@/lib/search-key';
+import { ResponseCountdown } from './countdown';
 import { EventStatusBadge } from './status-badge';
 
 export const dynamic = 'force-dynamic';
 
 const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
-const PARAMS = ['q', 'kind', 'status', 'issuer', 'entity', 'pic', 'from', 'to'] as const;
+const PARAMS = [
+  'q',
+  'kind',
+  'status',
+  'response',
+  'issuer',
+  'entity',
+  'pic',
+  'from',
+  'to',
+] as const;
 
 /** The regulator interaction log (M9, S5.1). */
 export default async function EventsPage({
@@ -24,10 +35,11 @@ export default async function EventsPage({
   const filters = parseEventFilters(params);
   const filtered = PARAMS.some((p) => params[p]);
   const db = getDb();
+  const today = jakartaToday(new Date());
   const [t, format, rows, options] = await Promise.all([
     getTranslations('events'),
     getFormatter(),
-    listEvents(db, session.tenantId, filters),
+    listEvents(db, session.tenantId, filters, today),
     eventFormOptions(db, session.tenantId),
   ]);
   const date = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' });
@@ -87,6 +99,14 @@ export default async function EventsPage({
                 {t(`statuses.${s}`)}
               </option>
             ))}
+          </select>,
+        )}
+        {label(
+          t('filters.response'),
+          <select name="response" defaultValue={filters.response ?? ''} className={field}>
+            <option value="">{t('filters.any')}</option>
+            <option value="set">{t('filters.responseSet')}</option>
+            <option value="overdue">{t('filters.responseOverdue')}</option>
           </select>,
         )}
         {label(
@@ -155,6 +175,7 @@ export default async function EventsPage({
                 <th className="px-4 py-2 font-medium">{t('fields.regulator')}</th>
                 <th className="px-4 py-2 font-medium">{t('fields.occurredOn')}</th>
                 <th className="px-4 py-2 font-medium">{t('fields.pic')}</th>
+                <th className="px-4 py-2 font-medium">{t('response.column')}</th>
                 <th className="px-4 py-2 font-medium">{t('fields.status')}</th>
               </tr>
             </thead>
@@ -174,6 +195,20 @@ export default async function EventsPage({
                   <td className="px-4 py-2 text-slate-600">{e.issuerShortName ?? e.issuerName}</td>
                   <td className="px-4 py-2 text-slate-600">{date(e.occurredOn)}</td>
                   <td className="px-4 py-2 text-slate-600">{e.picName ?? '—'}</td>
+                  <td className="px-4 py-2 text-slate-600">
+                    {e.respondByOn && e.status !== 'closed' ? (
+                      <>
+                        <span className="block">{date(e.respondByOn)}</span>
+                        <ResponseCountdown
+                          respondByOn={e.respondByOn}
+                          status={e.status}
+                          today={today}
+                        />
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td className="px-4 py-2">
                     <EventStatusBadge status={e.status} label={t(`statuses.${e.status}`)} />
                   </td>
