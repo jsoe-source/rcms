@@ -63,13 +63,18 @@ async function run(
   return { problems: [], done: true };
 }
 
-export async function createEventAction(_: EventFormState, f: FormData) {
+/**
+ * Logs an event and returns its id instead of redirecting, so the browser can
+ * upload the files chosen on the same form before opening the event (S5.3).
+ */
+export async function createEventForFilesAction(
+  f: FormData,
+): Promise<EventFormState & { id?: string }> {
   let id = '';
   const state = await run(['/events'], async (a) => {
     id = (await createEvent(getDb(), a, eventFields(f), await responseText())).id;
   });
-  if (state.problems.length) return state;
-  redirect(`/events/${id}`);
+  return state.problems.length ? state : { ...state, id };
 }
 
 export async function updateEventAction(_: EventFormState, f: FormData) {

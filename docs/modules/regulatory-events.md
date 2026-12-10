@@ -69,6 +69,7 @@ Asked by Julius Soesantio on 10 December 2026: each event takes any number of fi
 
 ### Screens
 
+- **Log an event** has an optional *Files* field (several files, one optional description), for the letter or other first documents. The event is saved first, then each file is uploaded and recorded on it, and the event page opens. If a file fails, the event stays saved and the form names the failed files, with a button to open the event.
 - **Event page → Files**: the event's files, oldest first, with description, who added them, date and size. *Upload* takes several files at once with one optional description; each file is uploaded and checked in turn, and a failed file is named without stopping the others. *Archive* hides a file added by mistake. Downloads go through `/events/files/{id}` (60-second signed link, read rights).
 - **Regulator calendar** (`/events/calendar`, linked from the event list): a Monday-first month view with previous and next month and a regulator filter. It shows:
   - events on the day they happened;

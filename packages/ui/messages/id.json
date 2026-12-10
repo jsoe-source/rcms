@@ -1337,7 +1337,10 @@
         "missing": "Unggahan tidak sampai. Coba lagi.",
         "not_found": "Peristiwa ini sudah tidak ada.",
         "failed": "Berkas tidak dapat disimpan. Coba lagi."
-      }
+      },
+      "initial": "Berkas (opsional)",
+      "savedWithFailures": "Peristiwa sudah disimpan, tetapi beberapa berkas tidak dapat diunggah. Anda dapat menambahkannya lagi di halaman peristiwa.",
+      "openEvent": "Buka peristiwa"
     },
     "calendar": {
       "title": "Kalender regulator",
@@ -1354,6 +1357,7 @@
         "response": "Batas tanggapan",
         "deadline": "Tenggat kewajiban"
       }
-    }
+    },
+    "saving": "Menyimpan…"
   }
 }
