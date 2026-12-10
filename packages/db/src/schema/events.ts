@@ -1,0 +1,84 @@
+import { sql } from 'drizzle-orm';
+import { check, date, foreignKey, index, integer, text, unique, uuid } from 'drizzle-orm/pg-core';
+import { archivedAt, createdAt, id } from './columns';
+import { issuer } from './documents';
+import { tenantIsolation } from './policy';
+import { rcms } from './rcms';
+import { appUser, legalEntity, tenant } from './tenancy';
+
+// Values mirror @rcms/core/events.
+export const regulatoryEventKindEnum = rcms.enum('regulatory_event_kind', [
+  'query',
+  'examination',
+  'letter_in',
+  'letter_out',
+  'meeting',
+]);
+export const regulatoryEventStatusEnum = rcms.enum('regulatory_event_status', [
+  'open',
+  'waiting_regulator',
+  'closed',
+]);
+
+/**
+ * One interaction with a regulator (M9, S5.1, ADR 0027): a query, an
+ * examination or audit, an incoming or outgoing letter, or a meeting. Events
+ * chain through `parent_id`, for example a reply letter under the query it
+ * answers.
+ */
+export const regulatoryEvent = rcms
+  .table(
+    'regulatory_event',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      /** Per-company running number, shown as EVT-0001. */
+      number: integer('number').notNull(),
+      legalEntityId: uuid('legal_entity_id').notNull(),
+      kind: regulatoryEventKindEnum('kind').notNull(),
+      /** The regulator, from Settings → Issuers. */
+      issuerId: uuid('issuer_id').notNull(),
+      title: text('title').notNull(),
+      /** The regulator's or the company's letter number, as written. */
+      referenceNo: text('reference_no'),
+      /** Received, sent, or held on (Jakarta date). */
+      occurredOn: date('occurred_on').notNull(),
+      internalPicUserId: uuid('internal_pic_user_id').references(() => appUser.id),
+      /** Name and role of the person at the regulator (personal data). */
+      regulatorContact: text('regulator_contact'),
+      description: text('description'),
+      status: regulatoryEventStatusEnum('status').notNull().default('open'),
+      closedOn: date('closed_on'),
+      parentId: uuid('parent_id'),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+    },
+    (t) => [
+      unique('regulatory_event_tenant_id_id_key').on(t.tenantId, t.id),
+      unique('regulatory_event_tenant_number_key').on(t.tenantId, t.number),
+      foreignKey({
+        name: 'regulatory_event_legal_entity_same_tenant_fk',
+        columns: [t.tenantId, t.legalEntityId],
+        foreignColumns: [legalEntity.tenantId, legalEntity.id],
+      }),
+      foreignKey({
+        name: 'regulatory_event_issuer_same_tenant_fk',
+        columns: [t.tenantId, t.issuerId],
+        foreignColumns: [issuer.tenantId, issuer.id],
+      }),
+      foreignKey({
+        name: 'regulatory_event_parent_same_tenant_fk',
+        columns: [t.tenantId, t.parentId],
+        foreignColumns: [t.tenantId, t.id],
+      }),
+      check('regulatory_event_not_own_parent', sql`parent_id is null or parent_id <> id`),
+      check('regulatory_event_closed_check', sql`(status = 'closed') = (closed_on is not null)`),
+      index('regulatory_event_tenant_occurred_idx').on(t.tenantId, t.occurredOn),
+      index('regulatory_event_parent_idx').on(t.parentId),
+      tenantIsolation('regulatory_event'),
+    ],
+  )
+  .enableRLS();

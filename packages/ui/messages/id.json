@@ -1197,5 +1197,84 @@
       "days": "{days} hari",
       "none": "Tidak ada."
     }
+  },
+  "events": {
+    "title": "Peristiwa regulator",
+    "intro": "Satu catatan untuk semua interaksi dengan regulator: permintaan, pemeriksaan dan audit, surat masuk dan keluar, serta rapat.",
+    "new": "Catat peristiwa",
+    "newFollowUp": "Catat tindak lanjut",
+    "save": "Simpan",
+    "back": "Kembali ke peristiwa regulator",
+    "empty": "Belum ada peristiwa yang dicatat.",
+    "noMatch": "Tidak ada peristiwa yang cocok dengan filter ini.",
+    "count": "{count, plural, other {# peristiwa}}",
+    "noIssuers": "Tambahkan regulator di Pengaturan → Penerbit terlebih dahulu.",
+    "manageIssuers": "Penerbit",
+    "kinds": {
+      "query": "Permintaan",
+      "examination": "Pemeriksaan atau audit",
+      "letter_in": "Surat masuk",
+      "letter_out": "Surat keluar",
+      "meeting": "Rapat"
+    },
+    "statuses": {
+      "open": "Terbuka",
+      "waiting_regulator": "Menunggu regulator",
+      "closed": "Selesai"
+    },
+    "fields": {
+      "kind": "Jenis",
+      "regulator": "Regulator",
+      "title": "Perihal",
+      "referenceNo": "Nomor surat",
+      "occurredOn": "Tanggal",
+      "occurredOnHint": "Tanggal diterima, dikirim, atau dilaksanakan.",
+      "legalEntity": "Badan hukum",
+      "pic": "PIC internal",
+      "regulatorContact": "Kontak di regulator",
+      "parent": "Tindak lanjut dari",
+      "noParent": "Tidak ada (perkara baru)",
+      "description": "Catatan",
+      "status": "Status",
+      "choose": "Pilih…",
+      "none": "Tidak ada"
+    },
+    "columns": {
+      "event": "Peristiwa"
+    },
+    "filters": {
+      "words": "Cari",
+      "placeholder": "Perihal, nomor surat, atau nomor EVT",
+      "any": "Semua",
+      "notClosed": "Belum selesai",
+      "from": "Dari",
+      "to": "Sampai",
+      "apply": "Terapkan",
+      "clear": "Hapus"
+    },
+    "detail": {
+      "loggedBy": "Dicatat oleh",
+      "closedOn": "Selesai pada {date}",
+      "chain": "Peristiwa terkait",
+      "parent": "Tindak lanjut dari",
+      "followUps": "Tindak lanjut",
+      "noFollowUps": "Belum ada tindak lanjut.",
+      "addFollowUp": "Catat tindak lanjut",
+      "edit": "Ubah detail",
+      "saved": "Tersimpan.",
+      "closedOnLabel": "Tanggal selesai (dipakai jika status Selesai)",
+      "updateStatus": "Perbarui status",
+      "archive": "Arsipkan peristiwa",
+      "archiveHint": "Untuk peristiwa yang salah dicatat. Tetap tercatat di jejak audit."
+    },
+    "problems": {
+      "invalid": "Ada data yang tidak valid. Periksa dan coba lagi.",
+      "not_found": "Peristiwa ini sudah tidak ada.",
+      "entity_required": "Pilih badan hukum.",
+      "issuer": "Pilih regulator dari daftar.",
+      "pic": "PIC internal harus anggota perusahaan ini.",
+      "parent": "Pilih peristiwa lain sebagai induk, yang bukan tindak lanjut dari peristiwa ini.",
+      "closed_on": "Tanggal selesai tidak boleh sebelum tanggal peristiwa."
+    }
   }
 }
