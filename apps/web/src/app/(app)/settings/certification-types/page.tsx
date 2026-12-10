@@ -14,7 +14,7 @@ import { card, danger, input, primary, secondary } from '../styles';
 
 export const dynamic = 'force-dynamic';
 
-/** Kinds of staff license and certificate (S4.2). No built-in list or CPD hours. */
+/** Kinds of staff license and certificate (S4.2). No built-in list. */
 export default async function CertificationTypesPage() {
   const session = await requirePermission('tenant.manage');
   const [t, types, issuers] = await Promise.all([
@@ -52,17 +52,6 @@ export default async function CertificationTypesPage() {
           <option value={c.issuerId}>{c.issuerName}</option>
         ) : null}
       </select>
-      <input
-        name="cpdHoursPerYear"
-        type="number"
-        min={1}
-        max={1000}
-        step={1}
-        defaultValue={c?.cpdHoursPerYear ?? ''}
-        placeholder={t('certificationTypes.cpd')}
-        aria-label={t('certificationTypes.cpd')}
-        className={`${input} w-40`}
-      />
     </>
   );
   return (
@@ -82,7 +71,6 @@ export default async function CertificationTypesPage() {
             {t('add')}
           </button>
         </ActionForm>
-        <p className="mt-2 text-xs text-slate-500">{t('certificationTypes.cpdHint')}</p>
       </section>
 
       {active.length === 0 ? (

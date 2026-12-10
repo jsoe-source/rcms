@@ -14,7 +14,6 @@ import { prepareUpload } from '../documents/service';
 import { MemoryStorage } from '../documents/storage';
 import {
   addStaffLicense,
-  addTraining,
   archivePerson,
   archiveStaffLicense,
   createPerson,
@@ -45,8 +44,8 @@ describe.skipIf(!testDatabaseUrl)('licensed people', () => {
   };
   const admin = { tenantId: ids.tA, userId: ids.admin };
   const adminB = { tenantId: ids.tB, userId: ids.adminB };
-  let rep: string; // certification with a CPD target
-  let risk: string; // certification without one
+  let rep: string;
+  let risk: string;
   let ani: string;
   let budi: string;
 
@@ -94,30 +93,22 @@ describe.skipIf(!testDatabaseUrl)('licensed people', () => {
     await client.end();
   });
 
-  it('keeps certification types per company, with an optional CPD target', async () => {
+  it('keeps certification types per company', async () => {
     rep = (
-      await createCertificationType(db, admin, {
-        name: 'Representative license (placeholder)',
-        cpdHoursPerYear: '10',
-      })
+      await createCertificationType(db, admin, { name: 'Representative license (placeholder)' })
     ).id;
     risk = (await createCertificationType(db, admin, { name: 'Risk certificate (placeholder)' }))
       .id;
     expect(
       await problem(createCertificationType(db, admin, { name: 'risk CERTIFICATE (placeholder)' })),
     ).toBe('duplicate');
-    expect(
-      await problem(createCertificationType(db, admin, { name: 'Bad', cpdHoursPerYear: '0' })),
-    ).toBe('invalid');
-    await updateCertificationType(db, admin, risk, {
-      name: 'Risk certificate (placeholder)',
-      cpdHoursPerYear: '',
-    });
+    expect(await problem(createCertificationType(db, admin, { name: '' }))).toBe('invalid');
+    await updateCertificationType(db, admin, risk, { name: 'Risk certificate (placeholder)' });
     expect(await problem(archiveCertificationType(db, adminB, rep))).toBe('not_found');
     const types = await listCertificationTypes(db, ids.tA);
-    expect(types.map((c) => [c.name, c.cpdHoursPerYear])).toEqual([
-      ['Representative license (placeholder)', 10],
-      ['Risk certificate (placeholder)', null],
+    expect(types.map((c) => c.name)).toEqual([
+      'Representative license (placeholder)',
+      'Risk certificate (placeholder)',
     ]);
   });
 
@@ -186,42 +177,11 @@ describe.skipIf(!testDatabaseUrl)('licensed people', () => {
     expect(budiPage!.licenses.map((l) => l.status)).toEqual(['expired']);
   });
 
-  it('counts training toward the CPD target of the current year', async () => {
-    await addTraining(db, admin, ani, {
-      title: 'Product training',
-      completedOn: '2027-01-15',
-      hours: '4.5',
-      certificationTypeId: rep,
-    });
-    await addTraining(db, admin, ani, {
-      title: 'Last year',
-      completedOn: '2026-11-01',
-      hours: '8',
-      certificationTypeId: rep,
-    });
-    expect(
-      await problem(
-        addTraining(db, admin, ani, { title: 'Bad', completedOn: '2027-01-01', hours: 'x' }),
-      ),
-    ).toBe('hours');
-    const page = await getPerson(db, ids.tA, ani, TODAY);
-    expect(page!.cpd).toEqual([
-      {
-        certificationTypeId: rep,
-        typeName: 'Representative license (placeholder)',
-        doneTenths: 45,
-        requiredTenths: 100,
-        shortTenths: 55,
-      },
-    ]);
-  });
-
   it('lists people with filters for type, attention and expiry window', async () => {
     const names = async (q: Record<string, string>) => (await list(q)).map((p) => p.fullName);
     expect(await names({})).toEqual(['Ani', 'Budi Santoso']);
     expect(await names({ type: risk })).toEqual(['Budi Santoso']);
     expect(await names({ attention: 'expired' })).toEqual(['Budi Santoso']);
-    expect(await names({ attention: 'cpd_short' })).toEqual(['Ani']);
     expect(await names({ within: '90' })).toEqual([]);
     expect(await names({ within: '180' })).toEqual([]);
     expect(await names({ q: 'agent' })).toEqual(['Ani']);
@@ -235,9 +195,9 @@ describe.skipIf(!testDatabaseUrl)('licensed people', () => {
     await archivePerson(db, admin, budi);
     expect((await list()).map((p) => p.fullName)).toEqual(['Ani']);
     expect(await getPerson(db, ids.tA, budi, TODAY)).toMatchObject({ fullName: 'Budi Santoso' });
-    expect(
-      await problem(addTraining(db, admin, budi, { title: 'Late', completedOn: '2027-01-01' })),
-    ).toBe('not_found');
+    expect(await problem(updatePerson(db, admin, budi, { fullName: 'Late edit' }))).toBe(
+      'not_found',
+    );
   });
 
   it('keeps companies apart', async () => {

@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 const field = 'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 const PARAMS = ['q', 'entity', 'department', 'type', 'attention', 'within'] as const;
 
-/** Licensed people: staff, their licenses and CPD status (M7, S4.2). */
+/** Licensed people: staff and their licenses (M7, S4.2). */
 export default async function PeoplePage({
   searchParams,
 }: {
@@ -113,7 +113,6 @@ export default async function PeoplePage({
           <select name="attention" defaultValue={filters.attention ?? ''} className={field}>
             <option value="">{t('filters.any')}</option>
             <option value="expired">{t('filters.expired')}</option>
-            <option value="cpd_short">{t('filters.cpdShort')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -191,12 +190,7 @@ export default async function PeoplePage({
                           {t('expiredCount', { count: expired })}
                         </p>
                       ) : null}
-                      {p.cpdShort ? (
-                        <p className="text-amber-800">
-                          {t('cpdShortCount', { count: p.cpdShort })}
-                        </p>
-                      ) : null}
-                      {!expired && !p.cpdShort ? <span className="text-slate-400">—</span> : null}
+                      {!expired ? <span className="text-slate-400">—</span> : null}
                     </td>
                   </tr>
                 );

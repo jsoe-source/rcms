@@ -1,18 +1,10 @@
 /**
  * Licensed people (M7, S4.2, docs/adr/0024): staff records, the licenses and
- * certificates they hold, and their training (CPD). A person is not
- * necessarily an app user. Every write is audited in the same transaction;
+ * certificates they hold. A person is not necessarily an app user. Every write is audited in the same transaction;
  * nothing is deleted, only archived.
  */
 import { recordAudit } from '@rcms/audit';
-import {
-  addDays,
-  type CivilDate,
-  cpdProgress,
-  parseHours,
-  staffLicenseStatus,
-  type StaffLicenseStatus,
-} from '@rcms/core';
+import { addDays, type CivilDate, staffLicenseStatus, type StaffLicenseStatus } from '@rcms/core';
 import { type Db, schema, type Tx, withTenant } from '@rcms/db';
 import { and, asc, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -28,7 +20,6 @@ const {
   membership,
   person,
   staffLicense,
-  trainingRecord,
 } = schema;
 
 export interface Actor {
@@ -41,7 +32,6 @@ export type PeopleProblem =
   | 'not_found' // not in this company, or archived
   | 'duplicate' // staff number or app user already on another active record
   | 'dates' // expiry before issue date
-  | 'hours' // hours are not a number with at most one decimal
   | 'type' // choose an active certification type
   | 'user'; // the app user is not a member of this company
 
@@ -216,7 +206,7 @@ export const peopleFilters = z.object({
   entity: z.uuid().optional().catch(undefined),
   department: z.uuid().optional().catch(undefined),
   type: z.uuid().optional().catch(undefined),
-  attention: z.enum(['expired', 'cpd_short']).optional().catch(undefined),
+  attention: z.enum(['expired']).optional().catch(undefined),
   within: z.coerce
     .number()
     .refine((n) => (EXPIRY_WINDOWS as readonly number[]).includes(n))
@@ -240,8 +230,7 @@ export interface LicenseSummary {
 }
 
 /**
- * Active people with their active licenses and how many certifications are
- * short of CPD hours this year, filtered. Sorted by name.
+ * Active people with their active licenses, filtered. Sorted by name.
  */
 export async function listPeople(
   db: Db,
@@ -279,44 +268,27 @@ export async function listPeople(
       )
       .orderBy(asc(person.fullName));
     const ids = people.map((p) => p.id);
-    const [licenses, training] = ids.length
-      ? await Promise.all([
-          tx
-            .select({
-              id: staffLicense.id,
-              personId: staffLicense.personId,
-              certificationTypeId: staffLicense.certificationTypeId,
-              typeName: certificationType.name,
-              cpdHoursPerYear: certificationType.cpdHoursPerYear,
-              expiresOn: staffLicense.expiresOn,
-            })
-            .from(staffLicense)
-            .innerJoin(
-              certificationType,
-              eq(certificationType.id, staffLicense.certificationTypeId),
-            )
-            .where(and(inArray(staffLicense.personId, ids), isNull(staffLicense.archivedAt)))
-            .orderBy(asc(staffLicense.expiresOn)),
-          tx
-            .select({
-              personId: trainingRecord.personId,
-              completedOn: trainingRecord.completedOn,
-              hoursTenths: trainingRecord.hoursTenths,
-              certificationTypeId: trainingRecord.certificationTypeId,
-            })
-            .from(trainingRecord)
-            .where(and(inArray(trainingRecord.personId, ids), isNull(trainingRecord.archivedAt))),
-        ])
-      : [[], []];
-    return { people, licenses, training };
+    const licenses = ids.length
+      ? await tx
+          .select({
+            id: staffLicense.id,
+            personId: staffLicense.personId,
+            certificationTypeId: staffLicense.certificationTypeId,
+            typeName: certificationType.name,
+            expiresOn: staffLicense.expiresOn,
+          })
+          .from(staffLicense)
+          .innerJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
+          .where(and(inArray(staffLicense.personId, ids), isNull(staffLicense.archivedAt)))
+          .orderBy(asc(staffLicense.expiresOn))
+      : [];
+    return { people, licenses };
   });
 
-  const year = Number(today.slice(0, 4));
   const until = filters.within ? addDays(today, filters.within) : null;
   return data.people
     .map((p) => {
       const held = data.licenses.filter((l) => l.personId === p.id);
-      const records = data.training.filter((r) => r.personId === p.id);
       const licenses: LicenseSummary[] = held.map((l) => ({
         id: l.id,
         typeName: l.typeName,
@@ -324,21 +296,10 @@ export async function listPeople(
         expiresOn: l.expiresOn,
         status: staffLicenseStatus(l.expiresOn, today),
       }));
-      const cpdShort = held.filter(
-        (l) =>
-          staffLicenseStatus(l.expiresOn, today) !== 'expired' &&
-          cpdProgress(records, l.certificationTypeId, l.cpdHoursPerYear, year).shortTenths > 0,
-      ).length;
-      return { ...p, licenses, cpdShort };
+      return { ...p, licenses };
     })
     .filter((p) => !filters.type || p.licenses.some((l) => l.certificationTypeId === filters.type))
-    .filter(
-      (p) =>
-        !filters.attention ||
-        (filters.attention === 'expired'
-          ? p.licenses.some((l) => l.status === 'expired')
-          : p.cpdShort > 0),
-    )
+    .filter((p) => !filters.attention || p.licenses.some((l) => l.status === 'expired'))
     .filter(
       (p) =>
         !until ||
@@ -348,7 +309,7 @@ export async function listPeople(
     );
 }
 
-/** One person with their licenses, training and this year's CPD per certification. */
+/** One person with their licenses and certificates. */
 export async function getPerson(db: Db, tenantId: string, id: string, today: CivilDate) {
   if (!isId(id)) return null;
   const data = await withTenant(db, tenantId, async (tx) => {
@@ -365,65 +326,33 @@ export async function getPerson(db: Db, tenantId: string, id: string, today: Civ
       .leftJoin(appUser, eq(appUser.id, person.userId))
       .where(eq(person.id, id));
     if (!p) return null;
-    const [licenses, training] = await Promise.all([
-      tx
-        .select({
-          id: staffLicense.id,
-          certificationTypeId: staffLicense.certificationTypeId,
-          typeName: certificationType.name,
-          issuerName: issuer.name,
-          issuerShortName: issuer.shortName,
-          cpdHoursPerYear: certificationType.cpdHoursPerYear,
-          licenseNumber: staffLicense.licenseNumber,
-          issuedOn: staffLicense.issuedOn,
-          expiresOn: staffLicense.expiresOn,
-          fileName: staffLicense.fileName,
-          createdAt: staffLicense.createdAt,
-        })
-        .from(staffLicense)
-        .innerJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
-        .leftJoin(issuer, eq(issuer.id, certificationType.issuerId))
-        .where(and(eq(staffLicense.personId, id), isNull(staffLicense.archivedAt)))
-        .orderBy(asc(certificationType.name), desc(staffLicense.expiresOn)),
-      tx
-        .select({
-          id: trainingRecord.id,
-          title: trainingRecord.title,
-          provider: trainingRecord.provider,
-          completedOn: trainingRecord.completedOn,
-          hoursTenths: trainingRecord.hoursTenths,
-          certificationTypeId: trainingRecord.certificationTypeId,
-          typeName: certificationType.name,
-        })
-        .from(trainingRecord)
-        .leftJoin(certificationType, eq(certificationType.id, trainingRecord.certificationTypeId))
-        .where(and(eq(trainingRecord.personId, id), isNull(trainingRecord.archivedAt)))
-        .orderBy(desc(trainingRecord.completedOn), desc(trainingRecord.createdAt)),
-    ]);
-    return { p, licenses, training };
+    const licenses = await tx
+      .select({
+        id: staffLicense.id,
+        certificationTypeId: staffLicense.certificationTypeId,
+        typeName: certificationType.name,
+        issuerName: issuer.name,
+        issuerShortName: issuer.shortName,
+        licenseNumber: staffLicense.licenseNumber,
+        issuedOn: staffLicense.issuedOn,
+        expiresOn: staffLicense.expiresOn,
+        fileName: staffLicense.fileName,
+        createdAt: staffLicense.createdAt,
+      })
+      .from(staffLicense)
+      .innerJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
+      .leftJoin(issuer, eq(issuer.id, certificationType.issuerId))
+      .where(and(eq(staffLicense.personId, id), isNull(staffLicense.archivedAt)))
+      .orderBy(asc(certificationType.name), desc(staffLicense.expiresOn));
+    return { p, licenses };
   });
   if (!data) return null;
-  const year = Number(today.slice(0, 4));
-  // One CPD line per certification the person holds (once, even with two records).
-  const seen = new Set<string>();
-  const cpd = data.licenses
-    .filter((l) =>
-      seen.has(l.certificationTypeId) ? false : (seen.add(l.certificationTypeId), true),
-    )
-    .map((l) => ({
-      certificationTypeId: l.certificationTypeId,
-      typeName: l.typeName,
-      ...cpdProgress(data.training, l.certificationTypeId, l.cpdHoursPerYear, year),
-    }));
   return {
     ...data.p.person,
     legalEntityName: data.p.legalEntityName,
     departmentName: data.p.departmentName,
     userName: data.p.userName,
     licenses: data.licenses.map((l) => ({ ...l, status: staffLicenseStatus(l.expiresOn, today) })),
-    training: data.training,
-    cpd,
-    year,
   };
 }
 
@@ -563,76 +492,6 @@ export async function staffLicenseDownloadUrl(
       .where(eq(staffLicense.id, id)),
   );
   return row?.key && row.fileName ? storage.createDownloadUrl(row.key, row.fileName, 60) : null;
-}
-
-// ---------------------------------------------------------------- training
-
-export const trainingInput = z.object({
-  title: z.string().trim().min(1).max(300),
-  provider: optionalText(200),
-  completedOn: z.iso.date(),
-  hours: z.string().optional().default(''),
-  certificationTypeId: optionalId,
-});
-
-export async function addTraining(db: Db, actor: Actor, personId: string, input: unknown) {
-  const data = parse(trainingInput, input);
-  const hoursTenths = parseHours(data.hours);
-  if (hoursTenths === null) throw new PeopleError('hours');
-  return withTenant(db, actor.tenantId, async (tx) => {
-    await loadPerson(tx, personId);
-    await assertActiveType(tx, data.certificationTypeId);
-    const [row] = await tx
-      .insert(trainingRecord)
-      .values({
-        tenantId: actor.tenantId,
-        personId,
-        title: data.title,
-        provider: data.provider,
-        completedOn: data.completedOn,
-        hoursTenths,
-        certificationTypeId: data.certificationTypeId,
-        createdBy: actor.userId,
-      })
-      .returning();
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'training_record.added',
-      entityType: 'training_record',
-      entityId: row!.id,
-      after: {
-        personId,
-        title: data.title,
-        provider: data.provider,
-        completedOn: data.completedOn,
-        hoursTenths,
-        certificationTypeId: data.certificationTypeId,
-      },
-    });
-    return row!;
-  });
-}
-
-export async function archiveTraining(db: Db, actor: Actor, id: string) {
-  if (!isId(id)) throw new PeopleError('not_found');
-  return withTenant(db, actor.tenantId, async (tx) => {
-    const [row] = await tx
-      .update(trainingRecord)
-      .set({ archivedAt: new Date() })
-      .where(and(eq(trainingRecord.id, id), isNull(trainingRecord.archivedAt)))
-      .returning();
-    if (!row) throw new PeopleError('not_found');
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'training_record.archived',
-      entityType: 'training_record',
-      entityId: id,
-      before: { personId: row.personId, title: row.title, completedOn: row.completedOn },
-    });
-    return row;
-  });
 }
 
 /** Choices for the people forms: entities, departments, members, certification types. */

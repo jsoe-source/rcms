@@ -1,4 +1,4 @@
-import { can, formatHours, jakartaToday } from '@rcms/core';
+import { can, jakartaToday } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -6,23 +6,16 @@ import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { getPerson, peopleFormOptions } from '@/lib/people/service';
-import {
-  addTrainingAction,
-  archivePersonAction,
-  archiveStaffLicenseAction,
-  archiveTrainingAction,
-  updatePersonAction,
-} from '../actions';
+import { archivePersonAction, archiveStaffLicenseAction, updatePersonAction } from '../actions';
 import { PeopleForm } from '../people-form';
 import { PersonFields } from '../person-fields';
 import { StaffLicenseForm } from './staff-license-form';
 
 export const dynamic = 'force-dynamic';
 
-const input = 'mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm';
 const card = 'rounded-lg border border-slate-200 bg-white p-5';
 
-/** One person: details, licenses and certificates, training and this year's CPD (S4.2). */
+/** One person: details, licenses and certificates (S4.2). */
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requirePermission('obligation.read');
   const { id } = await params;
@@ -151,132 +144,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               )
             ) : null}
           </section>
-
-          <section className={card}>
-            <h2 className="font-semibold">{t('training.title')}</h2>
-            {p.training.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">{t('training.empty')}</p>
-            ) : (
-              <table className="mt-3 w-full text-sm">
-                <thead className="text-left text-slate-500">
-                  <tr>
-                    <th className="py-1 font-medium">{t('training.course')}</th>
-                    <th className="py-1 font-medium">{t('training.completedOn')}</th>
-                    <th className="py-1 text-right font-medium">{t('training.hours')}</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {p.training.map((r) => (
-                    <tr key={r.id} className="align-top">
-                      <td className="py-2">
-                        <span className="font-medium">{r.title}</span>
-                        <span className="block text-xs text-slate-500">
-                          {[r.provider, r.typeName].filter(Boolean).join(' · ')}
-                        </span>
-                      </td>
-                      <td className="py-2 text-slate-600">{date(r.completedOn)}</td>
-                      <td className="py-2 text-right text-slate-600">
-                        {formatHours(r.hoursTenths)}
-                      </td>
-                      <td className="py-2 text-right">
-                        {canWrite ? (
-                          <form action={archiveTrainingAction}>
-                            <input type="hidden" name="trainingId" value={r.id} />
-                            <input type="hidden" name="personId" value={p.id} />
-                            <button type="submit" className="text-xs text-slate-500 underline">
-                              {t('remove')}
-                            </button>
-                          </form>
-                        ) : null}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {canWrite ? (
-              <details className="mt-3">
-                <summary className="cursor-pointer text-sm font-medium">
-                  {t('training.add')}
-                </summary>
-                <PeopleForm
-                  action={addTrainingAction}
-                  resetOnDone
-                  className="mt-3 grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"
-                >
-                  <input type="hidden" name="personId" value={p.id} />
-                  <label className="block text-sm sm:col-span-2">
-                    <span className="font-medium">{t('training.course')}</span>
-                    <input name="title" required maxLength={300} className={input} />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium">{t('training.provider')}</span>
-                    <input name="provider" maxLength={200} className={input} />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium">{t('training.completedOn')}</span>
-                    <input name="completedOn" type="date" required className={input} />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium">{t('training.hours')}</span>
-                    <input name="hours" inputMode="decimal" placeholder="1.5" className={input} />
-                  </label>
-                  <label className="block text-sm">
-                    <span className="font-medium">{t('training.countsToward')}</span>
-                    <select name="certificationTypeId" defaultValue="" className={input}>
-                      <option value="">{t('training.none')}</option>
-                      {options.types.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="sm:col-span-2">
-                    <button
-                      type="submit"
-                      className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
-                    >
-                      {t('training.add')}
-                    </button>
-                  </div>
-                </PeopleForm>
-              </details>
-            ) : null}
-          </section>
         </div>
 
         <aside className="space-y-6">
-          <section className={card}>
-            <h2 className="font-semibold">{t('cpd.title', { year: p.year })}</h2>
-            {p.cpd.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">{t('cpd.none')}</p>
-            ) : (
-              <ul className="mt-2 space-y-2 text-sm">
-                {p.cpd.map((c) => (
-                  <li key={c.certificationTypeId}>
-                    <span className="font-medium">{c.typeName}</span>
-                    <span className="block text-xs text-slate-600">
-                      {c.requiredTenths === null
-                        ? t('cpd.noTarget', { done: formatHours(c.doneTenths) })
-                        : t('cpd.progress', {
-                            done: formatHours(c.doneTenths),
-                            required: formatHours(c.requiredTenths),
-                          })}
-                    </span>
-                    {c.shortTenths > 0 ? (
-                      <span className="text-xs text-amber-800">
-                        {t('cpd.short', { hours: formatHours(c.shortTenths) })}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-3 text-xs text-slate-500">{t('cpd.hint')}</p>
-          </section>
-
           {canWrite ? (
             <section className={card}>
               <details>

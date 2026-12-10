@@ -930,8 +930,6 @@
       "name": "Name",
       "issuer": "Issuer",
       "noIssuer": "No issuer",
-      "cpd": "CPD hours per year",
-      "cpdHint": "CPD hours per year is optional: set it only where your regulator or association requires a yearly number of training hours. Training counts per calendar year.",
       "holders": "Holders",
       "empty": "No certification types yet.",
       "archiveHint": "Archiving a type removes it from the pickers. Licenses that already use it keep it."
@@ -1037,7 +1035,7 @@
   },
   "people": {
     "title": "Licensed people",
-    "intro": "Staff whose licenses, certificates and training the company tracks. A person does not need an RCMS login.",
+    "intro": "Staff whose licenses and certificates the company tracks. A person does not need an RCMS login.",
     "add": "Add a person",
     "save": "Save",
     "saving": "Saving…",
@@ -1052,7 +1050,6 @@
     "noLogin": "No RCMS login",
     "until": "until {date}",
     "expiredCount": "{count, plural, one {# expired license} other {# expired licenses}}",
-    "cpdShortCount": "CPD hours short for {count, plural, one {# certification} other {# certifications}}",
     "form": {
       "fullName": "Full name",
       "employeeNo": "Staff number",
@@ -1077,7 +1074,6 @@
       "type": "Holds",
       "attention": "Needs attention",
       "expired": "Expired license",
-      "cpdShort": "CPD hours short",
       "within": "License expires within",
       "days": "{days} days",
       "apply": "Apply",
@@ -1101,31 +1097,11 @@
       "noTypes": "Add certification types in Settings first.",
       "manageTypes": "Certification types"
     },
-    "training": {
-      "title": "Training and CPD",
-      "empty": "No training recorded.",
-      "course": "Course or activity",
-      "provider": "Provider",
-      "completedOn": "Completed on",
-      "hours": "Hours",
-      "countsToward": "Counts toward",
-      "none": "None",
-      "add": "Add training"
-    },
-    "cpd": {
-      "title": "CPD in {year}",
-      "none": "No licenses held.",
-      "progress": "{done} of {required} hours",
-      "noTarget": "{done} hours (no yearly target set)",
-      "short": "{hours} hours short",
-      "hint": "Counts training completed this calendar year that is marked as counting toward the certification."
-    },
     "problems": {
       "invalid": "Some details are not valid. Check them and try again.",
       "not_found": "This record no longer exists.",
       "duplicate": "Another active person already has that staff number or RCMS login.",
       "dates": "The expiry date cannot be before the issue date.",
-      "hours": "Enter hours as a number with at most one decimal, for example 1.5.",
       "type": "Choose a certification type from the list.",
       "user": "That person is not a member of this company.",
       "type_file": "This file type is not supported.",

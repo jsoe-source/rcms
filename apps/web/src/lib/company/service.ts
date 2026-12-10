@@ -823,11 +823,6 @@ export async function archiveLicenseType(db: Db, actor: Actor, id: string) {
 export const certificationTypeInput = z.object({
   name: z.string().trim().min(1).max(200),
   issuerId: optionalId,
-  cpdHoursPerYear: z
-    .union([z.literal(''), z.coerce.number().int().min(1).max(1000)])
-    .optional()
-    .nullable()
-    .transform((v) => (v === '' || v === undefined ? null : v)),
 });
 
 /** Every certification type, by name, with how many active staff licenses use it. */
@@ -840,7 +835,6 @@ export async function listCertificationTypes(db: Db, tenantId: string) {
           name: certificationType.name,
           issuerId: certificationType.issuerId,
           issuerName: issuer.name,
-          cpdHoursPerYear: certificationType.cpdHoursPerYear,
           archivedAt: certificationType.archivedAt,
         })
         .from(certificationType)
@@ -866,14 +860,9 @@ async function assertIssuerUsable(tx: Tx, issuerId: string | null, keep: string 
   if (!row) throw new CompanyError(['invalid']);
 }
 
-const certSnapshot = (r: {
-  name: string;
-  issuerId: string | null;
-  cpdHoursPerYear: number | null;
-}) => ({
+const certSnapshot = (r: { name: string; issuerId: string | null }) => ({
   name: r.name,
   issuerId: r.issuerId,
-  cpdHoursPerYear: r.cpdHoursPerYear,
 });
 
 export async function createCertificationType(db: Db, actor: Actor, input: unknown) {
