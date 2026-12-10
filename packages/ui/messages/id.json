@@ -516,7 +516,8 @@
       "manual": "Dimasukkan manual",
       "import": "Diimpor",
       "ai_confirmed": "Saran AI, dikonfirmasi oleh pengguna",
-      "document_renewal": "Perpanjangan dokumen"
+      "document_renewal": "Perpanjangan dokumen",
+      "staff_license_renewal": "Perpanjangan izin staf"
     },
     "form": {
       "newHeading": "Kewajiban baru",
@@ -595,7 +596,8 @@
       "system": "Sistem",
       "remindersCustom": "{days} hari sebelum setiap jatuh tempo (jadwal sendiri)",
       "remindersCompany": "{days} hari sebelum setiap jatuh tempo (jadwal perusahaan)",
-      "remindersUnset": "Tidak ada: jadwal perusahaan untuk tingkat risiko ini belum diatur"
+      "remindersUnset": "Tidak ada: jadwal perusahaan untuk tingkat risiko ini belum diatur",
+      "staffLicense": "Izin staf"
     },
     "actions": {
       "created": "Dibuat",
@@ -932,7 +934,11 @@
       "noIssuer": "Tanpa penerbit",
       "holders": "Pemegang",
       "empty": "Belum ada jenis sertifikasi.",
-      "archiveHint": "Mengarsipkan jenis menghapusnya dari pilihan. Izin yang sudah memakainya tetap menampilkannya."
+      "archiveHint": "Mengarsipkan jenis menghapusnya dari pilihan. Izin yang sudah memakainya tetap menampilkannya.",
+      "leadDays": "Perpanjangan jatuh tempo (hari sebelum berakhir)",
+      "businessDayRule": "Aturan akhir pekan dan hari libur",
+      "noRule": "Tanpa aturan bawaan",
+      "renewalHint": "Nilai bawaan opsional untuk kewajiban perpanjangan jenis ini. Nilai ini mengisi bagian perpanjangan saat izin ditambahkan. Tidak ada yang diasumsikan jika kosong."
     }
   },
   "deadlines": {
@@ -1079,7 +1085,8 @@
       "apply": "Terapkan",
       "clear": "Hapus filter",
       "count": "{count} orang",
-      "noMatch": "Tidak ada orang yang cocok dengan filter ini."
+      "noMatch": "Tidak ada orang yang cocok dengan filter ini.",
+      "noRenewal": "Tanpa penanggung jawab perpanjangan"
     },
     "licenses": {
       "title": "Izin dan sertifikat",
@@ -1095,7 +1102,10 @@
       "file": "Salinan izin (opsional)",
       "add": "Tambah izin atau sertifikat",
       "noTypes": "Tambahkan jenis sertifikasi di Pengaturan terlebih dahulu.",
-      "manageTypes": "Jenis sertifikasi"
+      "manageTypes": "Jenis sertifikasi",
+      "replaces": "Menggantikan",
+      "replacesNone": "Tidak ada (bukan perpanjangan)",
+      "replacesHint": "Pilih izin yang diperpanjang oleh izin ini. Tenggat perpanjangannya ditandai selesai dan izin lama diarsipkan."
     },
     "problems": {
       "invalid": "Ada data yang tidak valid. Periksa dan coba lagi.",
@@ -1109,7 +1119,21 @@
       "extension": "Nama file tidak sesuai dengan jenisnya.",
       "content": "Isi file tidak sesuai dengan jenisnya.",
       "missing": "Unggahan tidak sampai. Coba lagi.",
-      "failed": "Terjadi kesalahan. Coba lagi."
+      "failed": "Terjadi kesalahan. Coba lagi.",
+      "replaces": "Izin yang diganti harus izin aktif dengan jenis yang sama milik orang ini."
+    },
+    "noRenewalCount": "{count, plural, other {# izin tanpa penanggung jawab perpanjangan}}",
+    "renewal": {
+      "title": "Perpanjangan",
+      "tracked": "Perpanjangan oleh {pic}, jatuh tempo {due}.",
+      "trackedNoPic": "Perpanjangan jatuh tempo {due}.",
+      "draft": "Kewajiban perpanjangan masih draf tanpa tenggat. Buka untuk melihat yang kurang.",
+      "open": "Buka {number}",
+      "notRequired": "Perpanjangan tidak diperlukan: {reason}",
+      "missing": "Belum ada penanggung jawab perpanjangan.",
+      "change": "Ubah perpanjangan",
+      "obligationTitle": "Perpanjang {type}: {person}",
+      "evidence": "Izin yang sudah diperpanjang, ditambahkan di halaman orang tersebut sebagai izin yang menggantikan izin ini."
     }
   }
 }

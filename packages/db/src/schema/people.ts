@@ -5,13 +5,15 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   text,
   unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { archivedAt, createdAt, id } from './columns';
-import { issuer } from './documents';
+import { issuer, renewalPlanEnum } from './documents';
+import { businessDayRuleEnum } from './enums';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { appUser, department, legalEntity, tenant } from './tenancy';
@@ -82,6 +84,10 @@ export const certificationType = rcms
       name: text('name').notNull(),
       /** Who issues it (regulator or association), from Settings → Issuers. */
       issuerId: uuid('issuer_id'),
+      /** Company default: renewal due this many days before a license expires. */
+      renewalLeadDays: integer('renewal_lead_days'),
+      /** Company default weekend/holiday rule for renewal deadlines. */
+      renewalBusinessDayRule: businessDayRuleEnum('renewal_business_day_rule'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -92,6 +98,10 @@ export const certificationType = rcms
         columns: [t.tenantId, t.issuerId],
         foreignColumns: [issuer.tenantId, issuer.id],
       }),
+      check(
+        'certification_type_renewal_lead_days_check',
+        sql`renewal_lead_days is null or renewal_lead_days between 0 and 3650`,
+      ),
       unique('certification_type_tenant_id_id_key').on(t.tenantId, t.id),
       uniqueIndex('certification_type_tenant_name_active_key')
         .on(t.tenantId, sql`lower(${t.name})`)
@@ -121,6 +131,10 @@ export const staffLicense = rcms
       mimeType: text('mime_type'),
       sizeBytes: bigint('size_bytes', { mode: 'number' }),
       sha256: text('sha256'),
+      /** Renewal decision, required once there is an expiry date (S4.2, like R8.2). */
+      renewalPlan: renewalPlanEnum('renewal_plan'),
+      renewalLeadDays: integer('renewal_lead_days'),
+      noRenewalReason: text('no_renewal_reason'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -144,7 +158,12 @@ export const staffLicense = rcms
         'staff_license_file_check',
         sql`(storage_key is null) = (file_name is null) and (storage_key is null) = (sha256 is null)`,
       ),
+      check(
+        'staff_license_renewal_check',
+        sql`(renewal_plan is distinct from 'not_renewed' or no_renewal_reason is not null) and (renewal_lead_days is null or renewal_lead_days between 0 and 3650)`,
+      ),
       unique('staff_license_storage_key_key').on(t.storageKey),
+      unique('staff_license_tenant_id_id_key').on(t.tenantId, t.id),
       index('staff_license_person_idx').on(t.tenantId, t.personId),
       tenantIsolation('staff_license'),
     ],

@@ -14,6 +14,8 @@ import {
 import { sql } from 'drizzle-orm';
 import { archivedAt, createdAt, id } from './columns';
 import { clause, documentAttachment, sourceDocument, sourceDocumentKindEnum } from './documents';
+import { businessDayRuleEnum } from './enums';
+import { staffLicense } from './people';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { appUser, department, legalEntity, tenant } from './tenancy';
@@ -27,17 +29,15 @@ export const frequencyEnum = rcms.enum('obligation_frequency', [
   'semiannual',
   'annual',
 ]);
-export const businessDayRuleEnum = rcms.enum('business_day_rule', [
-  'keep',
-  'previous_business_day',
-  'next_business_day',
-]);
+// Defined in ./enums so the people schema can use it without an import cycle.
+export { businessDayRuleEnum } from './enums';
 export const riskRatingEnum = rcms.enum('risk_rating', ['low', 'medium', 'high', 'critical']);
 export const obligationOriginEnum = rcms.enum('obligation_origin', [
   'manual',
   'import',
   'ai_confirmed',
   'document_renewal',
+  'staff_license_renewal',
 ]);
 
 /** The unit of control in M1: something the company must do, by when, owned by whom. */
@@ -78,6 +78,8 @@ export const obligation = rcms
       origin: obligationOriginEnum('origin').notNull().default('manual'),
       /** Set on the renewal obligation of a document with an expiry date (R8.2). */
       renewalDocumentId: uuid('renewal_document_id'),
+      /** Set on the renewal obligation of a staff license with an expiry date (S4.2). */
+      renewalStaffLicenseId: uuid('renewal_staff_license_id'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -151,6 +153,15 @@ export const obligation = rcms
         name: 'obligation_renewal_document_same_tenant_fk',
         columns: [t.tenantId, t.renewalDocumentId],
         foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
+      // A staff license has at most one live renewal obligation (S4.2).
+      uniqueIndex('obligation_renewal_staff_license_live_key')
+        .on(t.renewalStaffLicenseId)
+        .where(sql`status <> 'retired' and archived_at is null`),
+      foreignKey({
+        name: 'obligation_renewal_staff_license_same_tenant_fk',
+        columns: [t.tenantId, t.renewalStaffLicenseId],
+        foreignColumns: [staffLicense.tenantId, staffLicense.id],
       }),
       index('obligation_pic_idx').on(t.picUserId),
       tenantIsolation('obligation'),

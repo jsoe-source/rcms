@@ -290,6 +290,8 @@ export async function archiveLicenseTypeAction(_: CompanyFormState, f: FormData)
 const certFields = (f: FormData) => ({
   name: str(f, 'name'),
   issuerId: str(f, 'issuerId'),
+  renewalLeadDays: str(f, 'renewalLeadDays'),
+  renewalBusinessDayRule: str(f, 'renewalBusinessDayRule'),
 });
 
 export async function createCertificationTypeAction(_: CompanyFormState, f: FormData) {

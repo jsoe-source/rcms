@@ -1,9 +1,11 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
+import { RenewalError } from '@/lib/documents/renewal';
 import { UploadError } from '@/lib/documents/service';
 import { createSupabaseStorage } from '@/lib/documents/supabase-storage';
 import {
@@ -14,9 +16,35 @@ import {
   PeopleError,
   updatePerson,
 } from '@/lib/people/service';
+import { saveStaffRenewal, type StaffRenewalText } from '@/lib/people/renewal';
 
 export interface PeopleFormState {
   problems: string[];
+  /** Problems with the renewal section, shown there (documents.renewal.problems). */
+  renewalProblems?: string[];
+  done?: boolean;
+}
+
+const RENEWAL_FIELDS = [
+  'plan',
+  'picUserId',
+  'backupPicUserId',
+  'departmentId',
+  'leadDays',
+  'businessDayRule',
+  'riskRating',
+  'reason',
+] as const;
+
+const renewalFields = (get: (k: string) => string) =>
+  Object.fromEntries(RENEWAL_FIELDS.map((k) => [k, get(k)]));
+
+async function staffRenewalText(): Promise<StaffRenewalText> {
+  const t = await getTranslations('people.renewal');
+  return {
+    title: (person, type) => t('obligationTitle', { person, type }),
+    evidence: t('evidence'),
+  };
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '');
@@ -31,6 +59,7 @@ async function run(
     await fn({ tenantId: session.tenantId, userId: session.user.id });
   } catch (error) {
     if (error instanceof PeopleError) return { problems: [error.problem] };
+    if (error instanceof RenewalError) return { problems: [], renewalProblems: error.problems };
     // "type" from an upload means the file type, not the certification type.
     if (error instanceof UploadError) {
       return { problems: [error.problem === 'type' ? 'type_file' : error.problem] };
@@ -38,7 +67,7 @@ async function run(
     throw error;
   }
   for (const p of paths) revalidatePath(p);
-  return { problems: [] };
+  return { problems: [], done: true };
 }
 
 const personFields = (f: FormData) => ({
@@ -80,16 +109,26 @@ export async function addStaffLicenseAction(
   personId: string,
   input: Record<string, string>,
 ): Promise<PeopleFormState> {
-  return run(['/people', `/people/${personId}`], (a) =>
-    addStaffLicense(getDb(), createSupabaseStorage(), a, personId, {
-      certificationTypeId: input.certificationTypeId,
-      licenseNumber: input.licenseNumber,
-      issuedOn: input.issuedOn,
-      expiresOn: input.expiresOn,
-      file: input.key
-        ? { key: input.key, fileName: input.fileName, mimeType: input.mimeType }
-        : null,
-    }),
+  const text = await staffRenewalText();
+  return run(['/people', `/people/${personId}`, '/obligations'], (a) =>
+    addStaffLicense(
+      getDb(),
+      createSupabaseStorage(),
+      a,
+      personId,
+      {
+        certificationTypeId: input.certificationTypeId,
+        licenseNumber: input.licenseNumber,
+        issuedOn: input.issuedOn,
+        expiresOn: input.expiresOn,
+        replacesLicenseId: input.replacesLicenseId,
+        file: input.key
+          ? { key: input.key, fileName: input.fileName, mimeType: input.mimeType }
+          : null,
+        renewal: input.expiresOn ? renewalFields((k) => input[`renewal.${k}`] ?? '') : null,
+      },
+      text,
+    ),
   );
 }
 
@@ -97,5 +136,20 @@ export async function archiveStaffLicenseAction(f: FormData) {
   const personId = str(f, 'personId');
   await run(['/people', `/people/${personId}`], (a) =>
     archiveStaffLicense(getDb(), a, str(f, 'licenseId')),
+  );
+}
+
+/** Changes the renewal decision of one staff license (S4.2). */
+export async function saveStaffRenewalAction(_: PeopleFormState, f: FormData) {
+  const personId = str(f, 'personId');
+  const text = await staffRenewalText();
+  return run(['/people', `/people/${personId}`, '/obligations'], (a) =>
+    saveStaffRenewal(
+      getDb(),
+      a,
+      str(f, 'licenseId'),
+      renewalFields((k) => str(f, k)),
+      text,
+    ),
   );
 }

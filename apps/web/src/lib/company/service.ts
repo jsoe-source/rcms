@@ -5,7 +5,7 @@
  * transaction. Nothing is deleted: departments and memberships are archived.
  */
 import { recordAudit } from '@rcms/audit';
-import { ROLES } from '@rcms/core';
+import { BUSINESS_DAY_RULES, ROLES } from '@rcms/core';
 import { type Db, schema, type Tx, withTenant } from '@rcms/db';
 import { and, asc, count, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
@@ -823,6 +823,17 @@ export async function archiveLicenseType(db: Db, actor: Actor, id: string) {
 export const certificationTypeInput = z.object({
   name: z.string().trim().min(1).max(200),
   issuerId: optionalId,
+  /** Company default for renewal obligations of this type (S4.2); none built in. */
+  renewalLeadDays: z
+    .union([z.literal(''), z.coerce.number().int().min(0).max(3650)])
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' || v === undefined ? null : v)),
+  renewalBusinessDayRule: z
+    .union([z.enum(BUSINESS_DAY_RULES), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
 });
 
 /** Every certification type, by name, with how many active staff licenses use it. */
@@ -835,6 +846,8 @@ export async function listCertificationTypes(db: Db, tenantId: string) {
           name: certificationType.name,
           issuerId: certificationType.issuerId,
           issuerName: issuer.name,
+          renewalLeadDays: certificationType.renewalLeadDays,
+          renewalBusinessDayRule: certificationType.renewalBusinessDayRule,
           archivedAt: certificationType.archivedAt,
         })
         .from(certificationType)
@@ -860,9 +873,16 @@ async function assertIssuerUsable(tx: Tx, issuerId: string | null, keep: string 
   if (!row) throw new CompanyError(['invalid']);
 }
 
-const certSnapshot = (r: { name: string; issuerId: string | null }) => ({
+const certSnapshot = (r: {
+  name: string;
+  issuerId: string | null;
+  renewalLeadDays: number | null;
+  renewalBusinessDayRule: string | null;
+}) => ({
   name: r.name,
   issuerId: r.issuerId,
+  renewalLeadDays: r.renewalLeadDays,
+  renewalBusinessDayRule: r.renewalBusinessDayRule,
 });
 
 export async function createCertificationType(db: Db, actor: Actor, input: unknown) {

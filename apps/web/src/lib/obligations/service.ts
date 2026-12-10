@@ -55,6 +55,9 @@ const {
   occurrence,
   reminderPolicy,
   sourceDocument,
+  staffLicense,
+  person,
+  certificationType,
 } = schema;
 
 export interface Actor {
@@ -552,6 +555,9 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
         attachmentTitle: documentAttachment.title,
         attachmentFileName: documentAttachment.fileName,
         attachmentTypeName: attachmentType.name,
+        staffLicensePersonId: person.id,
+        staffLicensePersonName: person.fullName,
+        staffLicenseTypeName: certificationType.name,
       })
       .from(obligation)
       .leftJoin(pic, eq(pic.id, obligation.picUserId))
@@ -562,6 +568,9 @@ export async function getObligation(db: Db, tenantId: string, id: string) {
       .leftJoin(clause, eq(clause.id, obligation.sourceClauseId))
       .leftJoin(documentAttachment, eq(documentAttachment.id, obligation.sourceAttachmentId))
       .leftJoin(attachmentType, eq(attachmentType.id, documentAttachment.attachmentTypeId))
+      .leftJoin(staffLicense, eq(staffLicense.id, obligation.renewalStaffLicenseId))
+      .leftJoin(person, eq(person.id, staffLicense.personId))
+      .leftJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
       .where(and(eq(obligation.id, id), isNull(obligation.archivedAt)));
     if (!row) return null;
     const { obligation: o, ...names } = row;

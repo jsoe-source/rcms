@@ -4,12 +4,28 @@
  * nothing is deleted, only archived.
  */
 import { recordAudit } from '@rcms/audit';
-import { addDays, type CivilDate, staffLicenseStatus, type StaffLicenseStatus } from '@rcms/core';
+import {
+  addDays,
+  type CivilDate,
+  renewalProblems,
+  staffLicenseStatus,
+  type StaffLicenseStatus,
+} from '@rcms/core';
 import { type Db, schema, type Tx, withTenant } from '@rcms/db';
 import { and, asc, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { checkUploadedFile } from '../documents/service';
+import { RenewalError } from '../documents/renewal';
 import type { ObjectStorage } from '../documents/storage';
+import type { Clock } from '../occurrences/service';
+import {
+  parseStaffRenewal,
+  replaceStaffLicenseInTx,
+  retireStaffRenewalInTx,
+  type StaffRenewalText,
+  staffRenewalsInTx,
+  syncStaffRenewalInTx,
+} from './renewal';
 
 const {
   appUser,
@@ -33,6 +49,7 @@ export type PeopleProblem =
   | 'duplicate' // staff number or app user already on another active record
   | 'dates' // expiry before issue date
   | 'type' // choose an active certification type
+  | 'replaces' // the replaced license must be an active one of the same person and type
   | 'user'; // the app user is not a member of this company
 
 export class PeopleError extends Error {
@@ -206,7 +223,7 @@ export const peopleFilters = z.object({
   entity: z.uuid().optional().catch(undefined),
   department: z.uuid().optional().catch(undefined),
   type: z.uuid().optional().catch(undefined),
-  attention: z.enum(['expired']).optional().catch(undefined),
+  attention: z.enum(['expired', 'no_renewal']).optional().catch(undefined),
   within: z.coerce
     .number()
     .refine((n) => (EXPIRY_WINDOWS as readonly number[]).includes(n))
@@ -227,6 +244,8 @@ export interface LicenseSummary {
   certificationTypeId: string;
   expiresOn: CivilDate | null;
   status: StaffLicenseStatus;
+  /** Has an expiry date and nobody owns its renewal (no decision, or no live obligation). */
+  renewalGap: boolean;
 }
 
 /**
@@ -276,13 +295,18 @@ export async function listPeople(
             certificationTypeId: staffLicense.certificationTypeId,
             typeName: certificationType.name,
             expiresOn: staffLicense.expiresOn,
+            renewalPlan: staffLicense.renewalPlan,
           })
           .from(staffLicense)
           .innerJoin(certificationType, eq(certificationType.id, staffLicense.certificationTypeId))
           .where(and(inArray(staffLicense.personId, ids), isNull(staffLicense.archivedAt)))
           .orderBy(asc(staffLicense.expiresOn))
       : [];
-    return { people, licenses };
+    const renewals = await staffRenewalsInTx(
+      tx,
+      licenses.map((l) => l.id),
+    );
+    return { people, licenses, renewals };
   });
 
   const until = filters.within ? addDays(today, filters.within) : null;
@@ -295,11 +319,20 @@ export async function listPeople(
         certificationTypeId: l.certificationTypeId,
         expiresOn: l.expiresOn,
         status: staffLicenseStatus(l.expiresOn, today),
+        renewalGap:
+          l.expiresOn !== null &&
+          (l.renewalPlan === null || (l.renewalPlan === 'renew' && !data.renewals.has(l.id))),
       }));
       return { ...p, licenses };
     })
     .filter((p) => !filters.type || p.licenses.some((l) => l.certificationTypeId === filters.type))
-    .filter((p) => !filters.attention || p.licenses.some((l) => l.status === 'expired'))
+    .filter(
+      (p) =>
+        !filters.attention ||
+        p.licenses.some((l) =>
+          filters.attention === 'expired' ? l.status === 'expired' : l.renewalGap,
+        ),
+    )
     .filter(
       (p) =>
         !until ||
@@ -337,6 +370,9 @@ export async function getPerson(db: Db, tenantId: string, id: string, today: Civ
         issuedOn: staffLicense.issuedOn,
         expiresOn: staffLicense.expiresOn,
         fileName: staffLicense.fileName,
+        renewalPlan: staffLicense.renewalPlan,
+        renewalLeadDays: staffLicense.renewalLeadDays,
+        noRenewalReason: staffLicense.noRenewalReason,
         createdAt: staffLicense.createdAt,
       })
       .from(staffLicense)
@@ -344,7 +380,11 @@ export async function getPerson(db: Db, tenantId: string, id: string, today: Civ
       .leftJoin(issuer, eq(issuer.id, certificationType.issuerId))
       .where(and(eq(staffLicense.personId, id), isNull(staffLicense.archivedAt)))
       .orderBy(asc(certificationType.name), desc(staffLicense.expiresOn));
-    return { p, licenses };
+    const renewals = await staffRenewalsInTx(
+      tx,
+      licenses.map((l) => l.id),
+    );
+    return { p, licenses, renewals };
   });
   if (!data) return null;
   return {
@@ -352,7 +392,11 @@ export async function getPerson(db: Db, tenantId: string, id: string, today: Civ
     legalEntityName: data.p.legalEntityName,
     departmentName: data.p.departmentName,
     userName: data.p.userName,
-    licenses: data.licenses.map((l) => ({ ...l, status: staffLicenseStatus(l.expiresOn, today) })),
+    licenses: data.licenses.map((l) => ({
+      ...l,
+      status: staffLicenseStatus(l.expiresOn, today),
+      renewal: data.renewals.get(l.id) ?? null,
+    })),
   };
 }
 
@@ -372,6 +416,14 @@ export const staffLicenseInput = z.object({
     })
     .optional()
     .nullable(),
+  /** An older license of the same type that this one replaces (a renewal). */
+  replacesLicenseId: z
+    .union([z.uuid(), z.literal('')])
+    .optional()
+    .nullable()
+    .transform((v) => v || null),
+  /** The renewal section (S4.2): required when there is an expiry date. */
+  renewal: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 
 async function assertActiveType(tx: Tx, id: string | null) {
@@ -383,28 +435,57 @@ async function assertActiveType(tx: Tx, id: string | null) {
   if (!row) throw new PeopleError('type');
 }
 
-/** Records a license or certificate a person holds, with an optional copy. */
+async function loadReplaced(tx: Tx, id: string | null, personId: string, typeId: string) {
+  if (!id) return null;
+  const [row] = await tx
+    .select()
+    .from(staffLicense)
+    .where(and(eq(staffLicense.id, id), isNull(staffLicense.archivedAt)))
+    .for('update');
+  if (!row || row.personId !== personId || row.certificationTypeId !== typeId) {
+    throw new PeopleError('replaces');
+  }
+  return row;
+}
+
+/**
+ * Records a license or certificate a person holds, with an optional copy and
+ * its renewal decision. When it replaces an older license, the older one's
+ * renewal deadline is completed and the older license archived.
+ */
 export async function addStaffLicense(
   db: Db,
   storage: ObjectStorage,
   actor: Actor,
   personId: string,
   input: unknown,
+  text: StaffRenewalText,
+  clock: Clock = {},
 ) {
   const data = parse(staffLicenseInput, input);
   if (data.issuedOn && data.expiresOn && data.expiresOn < data.issuedOn) {
     throw new PeopleError('dates');
   }
-  // The person and type are checked before the file is read.
+  const choice = parseStaffRenewal(data.renewal);
+  const missing = renewalProblems({ kind: 'license', expiresOn: data.expiresOn }, choice);
+  if (missing.length) throw new RenewalError(missing);
+  // The person, type and replaced license are checked before the file is read.
   await withTenant(db, actor.tenantId, async (tx) => {
     await loadPerson(tx, personId);
     await assertActiveType(tx, data.certificationTypeId);
+    await loadReplaced(tx, data.replacesLicenseId, personId, data.certificationTypeId);
   });
   const checked = data.file ? await checkUploadedFile(db, storage, actor, data.file) : null;
   try {
     return await withTenant(db, actor.tenantId, async (tx) => {
       await loadPerson(tx, personId);
       await assertActiveType(tx, data.certificationTypeId);
+      const replaced = await loadReplaced(
+        tx,
+        data.replacesLicenseId,
+        personId,
+        data.certificationTypeId,
+      );
       const [row] = await tx
         .insert(staffLicense)
         .values({
@@ -439,8 +520,13 @@ export async function addStaffLicense(
           issuedOn: data.issuedOn,
           expiresOn: data.expiresOn,
           ...(checked ? { fileName: data.file!.fileName, sha256: checked.sha256 } : {}),
+          ...(replaced ? { replaces: replaced.id } : {}),
         },
       });
+      if (replaced) await replaceStaffLicenseInTx(tx, actor, replaced, row!.id);
+      if (data.expiresOn) {
+        await syncStaffRenewalInTx(tx, actor, row!.id, choice, text, clock);
+      }
       return row!;
     });
   } catch (error) {
@@ -460,6 +546,7 @@ export async function archiveStaffLicense(db: Db, actor: Actor, id: string) {
       .where(and(eq(staffLicense.id, id), isNull(staffLicense.archivedAt)))
       .returning();
     if (!row) throw new PeopleError('not_found');
+    await retireStaffRenewalInTx(tx, actor, id);
     await recordAudit(tx, {
       tenantId: actor.tenantId,
       actorUserId: actor.userId,
@@ -515,7 +602,12 @@ export async function peopleFormOptions(db: Db, tenantId: string) {
         .where(and(isNull(membership.archivedAt), isNull(appUser.archivedAt)))
         .orderBy(asc(appUser.fullName)),
       tx
-        .select({ id: certificationType.id, name: certificationType.name })
+        .select({
+          id: certificationType.id,
+          name: certificationType.name,
+          renewalLeadDays: certificationType.renewalLeadDays,
+          renewalBusinessDayRule: certificationType.renewalBusinessDayRule,
+        })
         .from(certificationType)
         .where(isNull(certificationType.archivedAt))
         .orderBy(asc(certificationType.name)),
