@@ -1,4 +1,4 @@
-import { can, documentCode, jakartaToday, obligationCode } from '@rcms/core';
+import { can, documentCode, jakartaToday, obligationCode, pageOf, paginate } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import {
   parseLicenseFilters,
 } from '@/lib/licenses/service';
 import { searchKey } from '@/lib/search-key';
+import { Pager } from '@/components/pager';
 import { StatusBadge } from '../documents/[id]/linkage-section';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ const PARAMS = ['q', 'entity', 'type', 'status', 'within', 'renewal'] as const;
 export default async function LicensesPage({
   searchParams,
 }: {
-  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number] | 'page' | 'size', string>>>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
@@ -37,6 +38,7 @@ export default async function LicensesPage({
     listLicenses(db, session.tenantId, filters, today),
     licenseFilterOptions(db, session.tenantId),
   ]);
+  const pg = paginate(rows.length, params.page, params.size);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
 
@@ -58,6 +60,7 @@ export default async function LicensesPage({
       </div>
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs text-slate-500">
           {t('filters.words')}
           <input
@@ -160,7 +163,7 @@ export default async function LicensesPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((r) => (
+              {pageOf(rows, pg).map((r) => (
                 <tr key={r.id} className="align-top hover:bg-slate-50">
                   <td className="px-4 py-2">
                     <Link
@@ -227,6 +230,7 @@ export default async function LicensesPage({
           </table>
         </div>
       )}
+      <Pager pagination={pg} path="/licenses" params={params} />
     </div>
   );
 }

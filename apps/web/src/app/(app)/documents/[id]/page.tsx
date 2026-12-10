@@ -1,8 +1,16 @@
-import { can, documentCode, missingAttachmentTypes, obligationCode } from '@rcms/core';
+import {
+  can,
+  documentCode,
+  missingAttachmentTypes,
+  obligationCode,
+  pageOf,
+  paginate,
+} from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Pager } from '@/components/pager';
 import { requirePermission } from '@/lib/authorize';
 import { listLicenseTypes } from '@/lib/company/service';
 import { getDb } from '@/lib/db';
@@ -53,11 +61,15 @@ export default async function DocumentPage({
     notice?: string;
     carried?: string;
     moved?: string;
+    page?: string;
+    size?: string;
   }>;
 }) {
   const session = await requirePermission('obligation.read');
-  const [{ id }, { duplicate, q: rawQuery, saved, editError, linkError, notice, carried, moved }] =
-    await Promise.all([params, searchParams]);
+  const [
+    { id },
+    { duplicate, q: rawQuery, saved, editError, linkError, notice, carried, moved, page, size },
+  ] = await Promise.all([params, searchParams]);
   const q = (typeof rawQuery === 'string' ? rawQuery : '').trim().slice(0, 200);
   const doc = await getDocument(getDb(), session.tenantId, id);
   if (!doc) notFound();
@@ -128,6 +140,8 @@ export default async function DocumentPage({
 
   // Keep each clause's position in the full list so move up/down stays correct.
   const shown = doc.clauses.map((c, i) => ({ c, i })).filter(({ c }) => clauseMatches(c, q));
+  // Long regulations have hundreds of clauses: show them a page at a time.
+  const clausePages = paginate(shown.length, page, size);
 
   const facts: [string, string][] = [
     [t('form.kind'), t(`kinds.${doc.kind}`)],
@@ -560,6 +574,7 @@ export default async function DocumentPage({
                 role="search"
                 className="mt-3 flex gap-2"
               >
+                {size ? <input type="hidden" name="size" value={size} /> : null}
                 <input
                   type="search"
                   name="q"
@@ -594,7 +609,7 @@ export default async function DocumentPage({
               <p className="mt-2 text-sm text-slate-500">{t('detail.noClauses')}</p>
             ) : (
               <ol className="mt-3 space-y-3">
-                {shown.map(({ c, i }) => (
+                {pageOf(shown, clausePages).map(({ c, i }) => (
                   <li key={c.id} className="rounded-lg border border-slate-200 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <p className="text-sm font-semibold">
@@ -742,6 +757,12 @@ export default async function DocumentPage({
                 ))}
               </ol>
             )}
+            <Pager
+              pagination={clausePages}
+              path={`/documents/${doc.id}`}
+              params={{ q: q || undefined, size }}
+              hash="#clauses"
+            />
 
             {canWrite ? (
               <form
