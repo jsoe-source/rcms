@@ -14,7 +14,7 @@
 ## Next steps (same module)
 
 - S5.2: response deadlines, see ADR 0028.
-- S5.3: regulator calendar and letter attachments.
+- S5.3: files and regulator calendar, see ADR 0029.
 
 ## Consequences
 

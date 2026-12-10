@@ -202,7 +202,8 @@ export async function checkUploadedFile(
       sql`select 1 as one from rcms.source_document where storage_key = ${file.key}
           union all select 1 from rcms.document_attachment where storage_key = ${file.key}
           union all select 1 from rcms.evidence where storage_key = ${file.key}
-          union all select 1 from rcms.staff_license where storage_key = ${file.key} limit 1`,
+          union all select 1 from rcms.staff_license where storage_key = ${file.key}
+          union all select 1 from rcms.event_file where storage_key = ${file.key} limit 1`,
     ),
   );
   if (taken) throw new UploadError('missing');

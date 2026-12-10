@@ -70,6 +70,16 @@ If you belong to more than one company, use *Switch company* in the top bar.
    values ('source-documents', 'source-documents', false, 52428800);
    ```
 
+   If the bucket limits file types (rcms-dev does), the list must hold every type the app accepts, including saved emails from S5.3:
+
+   ```sql
+   update storage.buckets
+   set allowed_mime_types = array_cat(allowed_mime_types,
+     array['message/rfc822', 'application/vnd.ms-outlook'])
+   where id = 'source-documents'
+     and not ('message/rfc822' = any(allowed_mime_types));
+   ```
+
 2. **Vercel.** Make sure `SUPABASE_SECRET_KEY` is set for Production and Preview. It is the secret key from Project Settings > API Keys, and it never goes in chat or code. Redeploy after adding it.
 
 ## 5. Scheduled jobs (from S3)

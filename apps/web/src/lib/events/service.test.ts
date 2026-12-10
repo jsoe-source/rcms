@@ -16,6 +16,16 @@ import {
   updateEvent,
 } from './service';
 import { listResponseDefaults, setResponseDefault } from './response';
+import { calendarEntries } from './calendar';
+import { prepareUpload, UploadError } from '../documents/service';
+import { MemoryStorage } from '../documents/storage';
+import {
+  addEventFile,
+  archiveEventFile,
+  EventFileError,
+  eventFileDownloadUrl,
+  listEventFiles,
+} from './files';
 
 const { appUser, auditEvent, issuer, legalEntity, membership, obligation, occurrence, tenant } =
   schema;
@@ -314,6 +324,71 @@ describe.skipIf(!testDatabaseUrl)('regulatory events', () => {
     await setResponseDefault(db, admin, { kind: 'query', days: '10' });
     expect(await listResponseDefaults(db, ids.tA)).toEqual({ query: 10 });
     expect(await listResponseDefaults(db, ids.tB)).toEqual({});
+  });
+
+  it('keeps any number of files per event (letters, emails)', async () => {
+    const storage = new MemoryStorage();
+    const stage = async (a: typeof admin, name: string, mimeType: string, body: Uint8Array) => {
+      const { path } = await prepareUpload(storage, a, { fileName: name, size: 20, mimeType });
+      storage.objects.set(path, body);
+      return { key: path, fileName: name, mimeType };
+    };
+    const fileProblem = async (p: Promise<unknown>) => {
+      try {
+        await p;
+      } catch (e) {
+        if (e instanceof EventFileError || e instanceof UploadError) return e.problem;
+        throw e;
+      }
+      return 'ok';
+    };
+    const enc = (t: string) => new TextEncoder().encode(t);
+    const letter = await stage(admin, 'letter.pdf', 'application/pdf', enc('%PDF-1.7\nletter'));
+    await addEventFile(db, storage, admin, query, { ...letter, description: 'Regulator letter' });
+    const email = await stage(admin, 'question.eml', 'message/rfc822', enc('Subject: question'));
+    await addEventFile(db, storage, admin, query, email);
+    let files = await listEventFiles(db, ids.tA, query);
+    expect(files.map((f) => f.fileName)).toEqual(['letter.pdf', 'question.eml']);
+    expect(files[0]!.description).toBe('Regulator letter');
+
+    // The same upload cannot be recorded twice; a file whose bytes lie is refused.
+    expect(await fileProblem(addEventFile(db, storage, admin, query, letter))).toBe('missing');
+    const fake = await stage(admin, 'fake.pdf', 'application/pdf', enc('not a pdf'));
+    expect(await fileProblem(addEventFile(db, storage, admin, query, fake))).toBe('content');
+    // Another company sees nothing and cannot add.
+    expect(await listEventFiles(db, ids.tB, query)).toEqual([]);
+    const theirs = await stage(adminB, 'b.pdf', 'application/pdf', enc('%PDF-1.7\nb'));
+    expect(await fileProblem(addEventFile(db, storage, adminB, query, theirs))).toBe('not_found');
+
+    await archiveEventFile(db, admin, files[1]!.id);
+    files = await listEventFiles(db, ids.tA, query);
+    expect(files.map((f) => f.fileName)).toEqual(['letter.pdf']);
+    expect(await eventFileDownloadUrl(db, storage, ids.tA, files[0]!.id)).toContain('letter.pdf');
+    expect(await eventFileDownloadUrl(db, storage, ids.tB, files[0]!.id)).toBeNull();
+  });
+
+  it('shows events and open response deadlines on the regulator calendar', async () => {
+    const ev = await create(db, admin, {
+      ...base,
+      legalEntityId: ids.entA,
+      title: 'Calendar query (placeholder)',
+      occurredOn: '2027-03-02',
+      internalPicUserId: ids.admin,
+      respondByOn: '2027-03-16',
+      responseRisk: 'medium',
+    });
+    const march = await calendarEntries(db, ids.tA, '2027-03-01', '2027-03-31');
+    expect(march.filter((e) => e.id === ev.id).map((e) => [e.type, e.date])).toEqual([
+      ['event', '2027-03-02'],
+      ['response', '2027-03-16'],
+    ]);
+    expect(march.every((e) => e.regulator === 'REG')).toBe(true);
+    expect(await calendarEntries(db, ids.tA, '2027-03-01', '2027-03-31', ids.tB)).toEqual([]);
+    expect(await calendarEntries(db, ids.tB, '2027-03-01', '2027-03-31')).toEqual([]);
+    // A closed event keeps its date but no longer shows a deadline.
+    await setStatus(db, admin, ev.id, { status: 'closed', closedOn: '2027-03-05' });
+    const after = await calendarEntries(db, ids.tA, '2027-03-01', '2027-03-31');
+    expect(after.filter((e) => e.id === ev.id).map((e) => e.type)).toEqual(['event']);
   });
 
   it('archives instead of deleting', async () => {

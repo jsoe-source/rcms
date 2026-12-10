@@ -26,6 +26,16 @@ describe('source file types', () => {
     expect(contentMatchesType(text('Pasal 1\nKetentuan umum'), 'text/plain')).toBe(true);
     expect(contentMatchesType(bytes(0x41, 0x00, 0x42), 'text/plain')).toBe(false);
     expect(contentMatchesType(new Uint8Array(), 'text/plain')).toBe(false);
+    // Saved emails (S5.3): .eml is text, Outlook .msg is an OLE file.
+    expect(contentMatchesType(text('From: a@example.test\r\nSubject: x'), 'message/rfc822')).toBe(
+      true,
+    );
+    expect(
+      contentMatchesType(
+        bytes(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1),
+        'application/vnd.ms-outlook',
+      ),
+    ).toBe(true);
   });
 
   it('checks the extension against the claimed type', () => {

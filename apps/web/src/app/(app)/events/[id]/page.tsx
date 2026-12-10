@@ -14,8 +14,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
+import { listEventFiles } from '@/lib/events/files';
 import { eventFormOptions, getEvent } from '@/lib/events/service';
 import { archiveEventAction, setEventStatusAction, updateEventAction } from '../actions';
+import { archiveEventFileAction } from '../file-actions';
+import { EventFileForm } from './event-file-form';
 import { EventFields } from '../event-fields';
 import { EventForm } from '../event-form';
 import { ResponseCountdown } from '../countdown';
@@ -33,10 +36,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const e = await getEvent(db, session.tenantId, id);
   if (!e || e.archivedAt) notFound();
   const canWrite = can(session.role, 'obligation.write');
-  const [t, format, options] = await Promise.all([
+  const [t, format, options, files] = await Promise.all([
     getTranslations('events'),
     getFormatter(),
     eventFormOptions(db, session.tenantId),
+    listEventFiles(db, session.tenantId, e.id),
   ]);
   const today = jakartaToday(new Date());
   const prompts = followUpPrompts(e, e.children);
@@ -104,6 +108,45 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             {e.description ? (
               <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{e.description}</p>
             ) : null}
+          </section>
+
+          <section className={card}>
+            <h2 className="font-semibold">{t('files.title')}</h2>
+            {files.length ? (
+              <ul className="mt-2 divide-y divide-slate-100 text-sm">
+                {files.map((f) => (
+                  <li key={f.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+                    <span>
+                      <a href={`/events/files/${f.id}`} className="text-sky-800 underline">
+                        {f.fileName}
+                      </a>
+                      {f.description ? (
+                        <span className="block text-xs text-slate-600">{f.description}</span>
+                      ) : null}
+                      <span className="block text-xs text-slate-500">
+                        {t('files.added', {
+                          name: f.createdByName ?? '—',
+                          date: format.dateTime(f.createdAt, { dateStyle: 'medium' }),
+                          size: Math.max(1, Math.round(f.sizeBytes / 1024)),
+                        })}
+                      </span>
+                    </span>
+                    {canWrite ? (
+                      <form action={archiveEventFileAction}>
+                        <input type="hidden" name="fileId" value={f.id} />
+                        <input type="hidden" name="eventId" value={e.id} />
+                        <button type="submit" className="text-xs text-red-700 underline">
+                          {t('files.archive')}
+                        </button>
+                      </form>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">{t('files.none')}</p>
+            )}
+            {canWrite ? <EventFileForm eventId={e.id} /> : null}
           </section>
 
           <section className={card}>

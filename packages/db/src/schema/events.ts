@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, date, foreignKey, index, integer, text, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  check,
+  date,
+  foreignKey,
+  index,
+  integer,
+  text,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { archivedAt, createdAt, id } from './columns';
 import { issuer } from './documents';
 import { tenantIsolation } from './policy';
@@ -114,6 +124,45 @@ export const eventResponseDefault = rcms
       unique('event_response_default_tenant_kind_key').on(t.tenantId, t.kind),
       check('event_response_default_days_check', sql`days between 0 and 365`),
       tenantIsolation('event_response_default'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * Files of a regulatory event (S5.3): the regulator's letter, the question,
+ * an email, the reply sent. Any number per event. Uploaded straight to the
+ * private bucket and checked like document files; archived, never deleted.
+ */
+export const eventFile = rcms
+  .table(
+    'event_file',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      eventId: uuid('event_id').notNull(),
+      /** Optional short description, for example "Letter from the regulator". */
+      description: text('description'),
+      storageKey: text('storage_key').notNull(),
+      fileName: text('file_name').notNull(),
+      mimeType: text('mime_type').notNull(),
+      sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
+      sha256: text('sha256').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+      archivedBy: uuid('archived_by').references(() => appUser.id),
+    },
+    (t) => [
+      foreignKey({
+        name: 'event_file_event_same_tenant_fk',
+        columns: [t.tenantId, t.eventId],
+        foreignColumns: [regulatoryEvent.tenantId, regulatoryEvent.id],
+      }),
+      unique('event_file_storage_key_key').on(t.storageKey),
+      index('event_file_event_idx').on(t.tenantId, t.eventId),
+      tenantIsolation('event_file'),
     ],
   )
   .enableRLS();

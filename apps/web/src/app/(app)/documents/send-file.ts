@@ -15,11 +15,13 @@ const TYPE_BY_EXTENSION: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   txt: 'text/plain',
+  eml: 'message/rfc822',
+  msg: 'application/vnd.ms-outlook',
 };
 export const typeOf = (file: File) =>
   file.type || TYPE_BY_EXTENSION[file.name.toLowerCase().split('.').pop() ?? ''] || '';
 
-export const ACCEPTED_FILES = '.pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.txt';
+export const ACCEPTED_FILES = '.pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.txt,.eml,.msg';
 
 /**
  * Uploads a file straight from the browser to storage through a one-time URL

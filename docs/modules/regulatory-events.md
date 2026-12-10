@@ -1,6 +1,6 @@
 # Regulatory events (M9, S5.1 to S5.3)
 
-Decisions: `docs/adr/0027-regulatory-events.md`, `docs/adr/0028-event-response-deadlines.md`.
+Decisions: `docs/adr/0027-regulatory-events.md`, `docs/adr/0028-event-response-deadlines.md`, `docs/adr/0029-event-files-and-regulator-calendar.md`.
 
 ## S5.1 Event log
 
@@ -62,3 +62,24 @@ Decided by Julius Soesantio on 10 December 2026: the response deadline is typed 
   - the regulator answered after the last reply: suggest closing.
 
 Acceptance: `apps/web/src/lib/events/service.test.ts`, `packages/core/src/events.test.ts`.
+
+## S5.3 Files and regulator calendar
+
+Asked by Julius Soesantio on 10 December 2026: each event takes any number of files, such as the letter, the question or an email.
+
+### Screens
+
+- **Event page → Files**: the event's files, oldest first, with description, who added them, date and size. *Upload* takes several files at once with one optional description; each file is uploaded and checked in turn, and a failed file is named without stopping the others. *Archive* hides a file added by mistake. Downloads go through `/events/files/{id}` (60-second signed link, read rights).
+- **Regulator calendar** (`/events/calendar`, linked from the event list): a Monday-first month view with previous and next month and a regulator filter. It shows:
+  - events on the day they happened;
+  - open response deadlines on their due date (closed events drop off);
+  - outstanding deadlines of obligations whose source document was issued by a regulator (or by the chosen issuer when filtered).
+
+### Rules
+
+- Accepted files: the document types (PDF, Word, Excel, PNG, JPEG, text) plus saved emails, `.eml` (`message/rfc822`, checked as text) and `.msg` (`application/vnd.ms-outlook`, checked as an Office binary). Up to 50 MB each. The server re-reads every upload and checks its first bytes and extension, as for documents.
+- Files can be added while the event is open or closed, but not to an archived event. Writing needs `obligation.write`.
+- Files are archived, never deleted. Adding and archiving are audited with the file name and SHA-256, never the content.
+- Storage: the same private bucket as documents. Where the bucket limits file types, it must list the two email types (`docs/setup-supabase-vercel.md`).
+
+Acceptance: `apps/web/src/lib/events/service.test.ts`, `packages/core/src/events.test.ts`, `packages/docs-pipeline/src/file-type.test.ts`.

@@ -1316,6 +1316,44 @@
       "log_replyAction": "Log the reply letter",
       "mark_waiting": "The reply has been sent. Mark the event as waiting for the regulator?",
       "close": "The regulator has answered after your reply. Close the matter if nothing is left."
+    },
+    "files": {
+      "title": "Files",
+      "none": "No files yet. Add the letter, the question, emails or the reply.",
+      "choose": "Choose files",
+      "add": "Upload",
+      "uploading": "Uploading {name}…",
+      "description": "Description",
+      "descriptionPlaceholder": "Description for these files (optional)",
+      "types": "PDF, Word, Excel, images, text and saved emails (.eml, .msg), up to 50 MB each. You can choose several files at once.",
+      "added": "Added by {name} on {date} · {size} KB",
+      "archive": "Archive",
+      "problems": {
+        "invalid": "Choose at least one file.",
+        "type": "That file type is not accepted.",
+        "extension": "The file name does not match its type.",
+        "size": "The file is too large.",
+        "content": "The file content does not match its type.",
+        "missing": "The upload did not arrive. Try again.",
+        "not_found": "This event no longer exists.",
+        "failed": "The file could not be saved. Try again."
+      }
+    },
+    "calendar": {
+      "title": "Regulator calendar",
+      "intro": "Regulator events, open response deadlines and deadlines of obligations from regulator-issued documents, by month.",
+      "previous": "Previous",
+      "next": "Next",
+      "today": "This month",
+      "allRegulators": "All regulators",
+      "responseDue": "Response due",
+      "deadline": "Deadline",
+      "empty": "Nothing on the calendar this month.",
+      "legend": {
+        "event": "Event",
+        "response": "Response due",
+        "deadline": "Obligation deadline"
+      }
     }
   }
 }
