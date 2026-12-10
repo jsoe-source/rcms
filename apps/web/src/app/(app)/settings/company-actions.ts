@@ -7,6 +7,9 @@ import {
   archiveDepartment,
   archiveIssuer,
   archiveLicenseType,
+  archiveCertificationType,
+  createCertificationType,
+  updateCertificationType,
   createLicenseType,
   renameLicenseType,
   createIssuer,
@@ -280,5 +283,30 @@ export async function renameLicenseTypeAction(_: CompanyFormState, f: FormData) 
 export async function archiveLicenseTypeAction(_: CompanyFormState, f: FormData) {
   return run('tenant.manage', '/settings/license-types', (a) =>
     archiveLicenseType(getDb(), a, str(f, 'id')),
+  );
+}
+
+/** Certification types for licensed people (S4.2). */
+const certFields = (f: FormData) => ({
+  name: str(f, 'name'),
+  issuerId: str(f, 'issuerId'),
+  cpdHoursPerYear: str(f, 'cpdHoursPerYear'),
+});
+
+export async function createCertificationTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/certification-types', (a) =>
+    createCertificationType(getDb(), a, certFields(f)),
+  );
+}
+
+export async function updateCertificationTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/certification-types', (a) =>
+    updateCertificationType(getDb(), a, str(f, 'id'), certFields(f)),
+  );
+}
+
+export async function archiveCertificationTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/certification-types', (a) =>
+    archiveCertificationType(getDb(), a, str(f, 'id')),
   );
 }

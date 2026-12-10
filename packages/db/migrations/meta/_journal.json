@@ -127,6 +127,13 @@
       "when": 1796874057691,
       "tag": "0017_license_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796877225248,
+      "tag": "0018_licensed_people",
+      "breakpoints": true
     }
   ]
 }
