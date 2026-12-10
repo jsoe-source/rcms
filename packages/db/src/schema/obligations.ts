@@ -3,6 +3,7 @@ import {
   date,
   foreignKey,
   index,
+  bigint,
   integer,
   text,
   timestamp,
@@ -363,6 +364,45 @@ export const notificationDelivery = rcms
       unique('notification_delivery_once_key').on(t.notificationId, t.channel),
       index('notification_delivery_status_idx').on(t.tenantId, t.status),
       tenantIsolation('notification_delivery'),
+    ],
+  )
+  .enableRLS();
+
+/**
+ * Evidence files for one deadline (S3.4, ADR 0022). Added while the deadline
+ * is open or in progress; fixed once it is submitted, and locked for good
+ * once approved. Files are archived, never deleted.
+ */
+export const evidence = rcms
+  .table(
+    'evidence',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      occurrenceId: uuid('occurrence_id').notNull(),
+      /** Optional short description, for example "Receipt from the OJK portal". */
+      description: text('description'),
+      storageKey: text('storage_key').notNull(),
+      fileName: text('file_name').notNull(),
+      mimeType: text('mime_type').notNull(),
+      sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
+      sha256: text('sha256').notNull(),
+      createdAt: createdAt(),
+      createdBy: uuid('created_by').references(() => appUser.id),
+      archivedAt: archivedAt(),
+      archivedBy: uuid('archived_by').references(() => appUser.id),
+    },
+    (t) => [
+      foreignKey({
+        name: 'evidence_occurrence_same_tenant_fk',
+        columns: [t.tenantId, t.occurrenceId],
+        foreignColumns: [occurrence.tenantId, occurrence.id],
+      }),
+      unique('evidence_storage_key_key').on(t.storageKey),
+      index('evidence_occurrence_idx').on(t.tenantId, t.occurrenceId),
+      tenantIsolation('evidence'),
     ],
   )
   .enableRLS();

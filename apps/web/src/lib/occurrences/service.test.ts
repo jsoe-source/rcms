@@ -19,6 +19,7 @@ import {
   setCollectiveLeavePolicy,
   transitionOccurrence,
 } from './service';
+import { giveEvidence } from './test-evidence';
 
 const { appUser, auditEvent, legalEntity, membership, occurrence, tenant } = schema;
 
@@ -211,6 +212,11 @@ describe.skipIf(!testDatabaseUrl)('occurrences', () => {
       'not_assigned',
     ]);
     await transitionOccurrence(db, pic, first!.id, 'start', null);
+    // Submitting needs evidence (S3.4).
+    expect(
+      await failure(transitionOccurrence(db, pic, first!.id, 'submit', 'Sent via portal')),
+    ).toEqual(['evidence_required']);
+    await giveEvidence(db, ids.tA, first!.id);
     await transitionOccurrence(db, pic, first!.id, 'submit', 'Sent via portal');
     expect(await failure(transitionOccurrence(db, admin, first!.id, 'submit', null))).toEqual([
       'transition',
@@ -290,6 +296,7 @@ describe.skipIf(!testDatabaseUrl)('occurrences', () => {
 
   it('cancels open work on retirement but keeps submitted work for approval', async () => {
     const current = (await rows(monthlyId)).filter((r) => r.scheduleVersion === 2);
+    await giveEvidence(db, ids.tA, current[0]!.id);
     await transitionOccurrence(db, pic, current[0]!.id, 'submit', null);
     await changeObligationStatus(db, admin, monthlyId, 'retired', { today });
     const after = await rows(monthlyId);

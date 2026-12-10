@@ -628,7 +628,9 @@
         "transition": "That status change is not allowed.",
         "note_required": "Give a reason.",
         "not_assigned": "Only the PIC or backup PIC can update this deadline.",
-        "invalid": "That action is not valid."
+        "invalid": "That action is not valid.",
+        "evidence_required": "Add at least one evidence file before submitting.",
+        "self_approval": "You submitted this deadline, so someone else must approve it."
       },
       "horizon": "Deadlines are created 12 months ahead and extended daily."
     },
@@ -715,6 +717,32 @@
       "doneSkipped": "{count, plural, one {# row with errors was} other {# rows with errors were}} skipped.",
       "viewObligations": "View obligations",
       "link": "Import CSV"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "none": "No evidence files yet.",
+      "fixed": "(fixed while under review; returning it reopens it)",
+      "locked": "(locked)",
+      "expected": "Expected evidence: {what}",
+      "file": "Evidence file",
+      "description": "Description",
+      "descriptionPlaceholder": "Short description (optional)",
+      "add": "Add file",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "otherApprover": "You submitted this, so another approver must approve it.",
+      "problems": {
+        "invalid": "Choose a file.",
+        "type": "That file type is not accepted.",
+        "extension": "The file name does not match its type.",
+        "size": "The file is too large.",
+        "content": "The file content does not match its type.",
+        "missing": "The upload did not arrive. Try again.",
+        "locked": "Evidence can no longer change for this deadline.",
+        "not_assigned": "Only the PIC or backup PIC can add evidence here.",
+        "not_found": "This deadline no longer exists.",
+        "failed": "The file could not be saved. Try again."
+      }
     }
   },
   "settings": {

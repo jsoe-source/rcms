@@ -8,6 +8,7 @@ import { setDepartmentHead } from '../company/service';
 import { changeObligationStatus, createObligation } from '../obligations/service';
 import { runOccurrenceJob, transitionOccurrence } from '../occurrences/service';
 import { getEscalationPolicy, ReminderError, runReminderJob, setEscalationPolicy } from './service';
+import { giveEvidence } from '../occurrences/test-evidence';
 
 const { appUser, department, legalEntity, membership, notification, occurrence, tenant } = schema;
 
@@ -112,6 +113,7 @@ describe.skipIf(!testDatabaseUrl)('overdue escalation', () => {
     );
     for (let day = '2027-01-25'; day <= '2027-03-15'; day = addDays(day, 1)) {
       if (day === '2027-02-20') {
+        await giveEvidence(db, ids.tA, feb[0]!.id);
         await transitionOccurrence(
           db,
           { tenantId: ids.tA, userId: ids.pic, role: 'pic' },
