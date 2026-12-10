@@ -777,7 +777,8 @@
       "attachmentTypes": "Jenis lampiran",
       "reminders": "Pengingat",
       "licenseTypes": "Jenis izin",
-      "certificationTypes": "Jenis sertifikasi"
+      "certificationTypes": "Jenis sertifikasi",
+      "licensedRoles": "Jabatan berizin"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -939,6 +940,26 @@
       "businessDayRule": "Aturan akhir pekan dan hari libur",
       "noRule": "Tanpa aturan bawaan",
       "renewalHint": "Nilai bawaan opsional untuk kewajiban perpanjangan jenis ini. Nilai ini mengisi bagian perpanjangan saat izin ditambahkan. Tidak ada yang diasumsikan jika kosong."
+    },
+    "licensedRoles": {
+      "title": "Jabatan berizin",
+      "intro": "Jabatan yang hanya boleh dipegang oleh orang berizin, dan sertifikasi yang dibutuhkan masing-masing. Tidak ada daftar bawaan.",
+      "name": "Nama jabatan",
+      "entity": "Badan hukum",
+      "allEntities": "Semua badan hukum",
+      "required": "Sertifikasi wajib (semua harus berlaku)",
+      "noRequirements": "Tidak ada sertifikasi wajib",
+      "add": "Tambah jabatan berizin",
+      "addButton": "Tambah jabatan",
+      "edit": "Ubah",
+      "save": "Simpan",
+      "archive": "Arsipkan",
+      "empty": "Belum ada jabatan berizin.",
+      "holders": "{count, plural, =0 {Belum ada pemegang} other {# pemegang saat ini}}",
+      "allRequiredHint": "Pemegang harus memiliki izin yang berlaku untuk setiap sertifikasi yang dicentang.",
+      "archiveHint": "Jabatan bisa diarsipkan jika tidak ada pemegangnya. Akhiri penugasannya di halaman orang tersebut terlebih dahulu.",
+      "noTypes": "Tambahkan jenis sertifikasi terlebih dahulu.",
+      "manageTypes": "Jenis sertifikasi"
     }
   },
   "deadlines": {
@@ -1120,7 +1141,11 @@
       "content": "Isi file tidak sesuai dengan jenisnya.",
       "missing": "Unggahan tidak sampai. Coba lagi.",
       "failed": "Terjadi kesalahan. Coba lagi.",
-      "replaces": "Izin yang diganti harus izin aktif dengan jenis yang sama milik orang ini."
+      "replaces": "Izin yang diganti harus izin aktif dengan jenis yang sama milik orang ini.",
+      "unlicensed": "Orang ini tidak memiliki izin yang berlaku untuk sertifikasi wajib.",
+      "reason": "Isi alasan penugasan tanpa izin yang berlaku.",
+      "in_use": "Jabatan ini masih memiliki pemegang.",
+      "entity": "Pilih badan hukum yang aktif."
     },
     "noRenewalCount": "{count, plural, other {# izin tanpa penanggung jawab perpanjangan}}",
     "renewal": {
@@ -1134,6 +1159,43 @@
       "change": "Ubah perpanjangan",
       "obligationTitle": "Perpanjang {type}: {person}",
       "evidence": "Izin yang sudah diperpanjang, ditambahkan di halaman orang tersebut sebagai izin yang menggantikan izin ini."
+    },
+    "roles": {
+      "title": "Jabatan berizin",
+      "empty": "Tidak memegang jabatan berizin.",
+      "role": "Jabatan",
+      "chooseRole": "Pilih jabatan",
+      "startsOn": "Mulai",
+      "add": "Tugaskan jabatan berizin",
+      "assign": "Tugaskan",
+      "assignAnyway": "Tetap tugaskan",
+      "assigned": "Jabatan ditugaskan.",
+      "since": "Sejak {from}",
+      "period": "{from} sampai {to}",
+      "licensed": "Memiliki semua izin wajib.",
+      "missing": "Tidak memiliki izin yang berlaku: {types}",
+      "assignedAnyway": "Ditugaskan tanpa izin yang berlaku: {reason}",
+      "unlicensedWarning": "Orang ini tidak memiliki izin yang berlaku untuk: {types}. Jabatan berizin seharusnya dipegang oleh orang berizin.",
+      "confirm": "Saya mengerti. Tetap tugaskan, catat di jejak audit, dan tampilkan di daftar orang berisiko.",
+      "reason": "Alasan",
+      "end": "Akhiri",
+      "endsOn": "Tanggal berakhir",
+      "noRoles": "Tambahkan jabatan berizin di Pengaturan terlebih dahulu.",
+      "manageRoles": "Jabatan berizin"
+    },
+    "atRisk": {
+      "link": "Orang berisiko",
+      "back": "Kembali ke daftar orang",
+      "title": "Orang berisiko",
+      "intro": "Orang dalam jabatan berizin tanpa izin yang berlaku, izin yang segera berakhir, dan jabatan tanpa pemegang. Dicek terhadap tanggal hari ini.",
+      "unlicensed": "{count, plural, =0 {Tidak ada pemegang jabatan tanpa izin} other {# orang dalam jabatan tanpa izin yang berlaku}}",
+      "expiring": "{count, plural, =0 {Tidak ada izin wajib yang berakhir sebelum {date}} other {# pemegang dengan izin wajib yang berakhir sebelum {date}}}",
+      "vacant": "{count, plural, =0 {Tidak ada jabatan kosong} other {# jabatan tanpa pemegang}}",
+      "missing": "Kurang: {types}",
+      "reason": "Tetap ditugaskan: {reason}",
+      "expiresOn": "{type} berakhir {date}",
+      "days": "{days} hari",
+      "none": "Tidak ada."
     }
   }
 }

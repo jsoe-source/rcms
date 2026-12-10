@@ -130,4 +130,11 @@ export {
   reminderDueToday,
   resolveReminderDays,
 } from './reminders';
-export { STAFF_LICENSE_STATUSES, staffLicenseStatus, type StaffLicenseStatus } from './people';
+export {
+  checkRoleLicenses,
+  STAFF_LICENSE_STATUSES,
+  staffLicenseStatus,
+  type HeldLicense,
+  type RoleLicenseCheck,
+  type StaffLicenseStatus,
+} from './people';

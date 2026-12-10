@@ -17,11 +17,15 @@ import {
   updatePerson,
 } from '@/lib/people/service';
 import { saveStaffRenewal, type StaffRenewalText } from '@/lib/people/renewal';
+import { assignRole, endRoleAssignment, RoleError } from '@/lib/people/roles';
+import { jakartaToday } from '@rcms/core';
 
 export interface PeopleFormState {
   problems: string[];
   /** Problems with the renewal section, shown there (documents.renewal.problems). */
   renewalProblems?: string[];
+  /** For a licensed-role assignment: the certification types the person lacks. */
+  missing?: string[];
   done?: boolean;
 }
 
@@ -60,6 +64,7 @@ async function run(
   } catch (error) {
     if (error instanceof PeopleError) return { problems: [error.problem] };
     if (error instanceof RenewalError) return { problems: [], renewalProblems: error.problems };
+    if (error instanceof RoleError) return { problems: [error.problem], missing: error.missing };
     // "type" from an upload means the file type, not the certification type.
     if (error instanceof UploadError) {
       return { problems: [error.problem === 'type' ? 'type_file' : error.problem] };
@@ -151,5 +156,31 @@ export async function saveStaffRenewalAction(_: PeopleFormState, f: FormData) {
       renewalFields((k) => str(f, k)),
       text,
     ),
+  );
+}
+
+/** Assigns a licensed role (S4.3); a missing license comes back as a warning to confirm. */
+export async function assignRoleAction(_: PeopleFormState, f: FormData) {
+  const personId = str(f, 'personId');
+  return run(['/people', `/people/${personId}`, '/people/at-risk'], (a) =>
+    assignRole(
+      getDb(),
+      a,
+      personId,
+      {
+        roleId: str(f, 'roleId'),
+        startsOn: str(f, 'startsOn'),
+        confirmUnlicensed: str(f, 'confirmUnlicensed'),
+        reason: str(f, 'reason'),
+      },
+      jakartaToday(new Date()),
+    ),
+  );
+}
+
+export async function endRoleAssignmentAction(_: PeopleFormState, f: FormData) {
+  const personId = str(f, 'personId');
+  return run(['/people', `/people/${personId}`, '/people/at-risk'], (a) =>
+    endRoleAssignment(getDb(), a, str(f, 'assignmentId'), str(f, 'endsOn')),
   );
 }

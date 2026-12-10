@@ -42,6 +42,12 @@ import {
   setEmailNotifications,
   setReminderPolicy,
 } from '@/lib/reminders/service';
+import {
+  archiveLicensedRole,
+  createLicensedRole,
+  RoleError,
+  updateLicensedRole,
+} from '@/lib/people/roles';
 import { getTranslations } from 'next-intl/server';
 
 export interface CompanyFormState {
@@ -61,6 +67,16 @@ async function run(
     await fn({ tenantId: session.tenantId, userId: session.user.id });
   } catch (error) {
     if (error instanceof CompanyError) return { problems: error.problems };
+    if (error instanceof RoleError) {
+      const known: CompanyProblem[] = ['not_found', 'duplicate', 'in_use'];
+      return {
+        problems: [
+          known.includes(error.problem as CompanyProblem)
+            ? (error.problem as CompanyProblem)
+            : 'invalid',
+        ],
+      };
+    }
     throw error;
   }
   revalidatePath(path);
@@ -309,5 +325,30 @@ export async function updateCertificationTypeAction(_: CompanyFormState, f: Form
 export async function archiveCertificationTypeAction(_: CompanyFormState, f: FormData) {
   return run('tenant.manage', '/settings/certification-types', (a) =>
     archiveCertificationType(getDb(), a, str(f, 'id')),
+  );
+}
+
+/** Licensed roles (S4.3): name, optional legal entity, required certification types. */
+const roleFields = (f: FormData) => ({
+  name: str(f, 'name'),
+  legalEntityId: str(f, 'legalEntityId'),
+  requiredTypeIds: f.getAll('requiredTypeIds').map(String),
+});
+
+export async function createLicensedRoleAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/licensed-roles', (a) =>
+    createLicensedRole(getDb(), a, roleFields(f)),
+  );
+}
+
+export async function updateLicensedRoleAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/licensed-roles', (a) =>
+    updateLicensedRole(getDb(), a, str(f, 'id'), roleFields(f)),
+  );
+}
+
+export async function archiveLicensedRoleAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/licensed-roles', (a) =>
+    archiveLicensedRole(getDb(), a, str(f, 'id')),
   );
 }

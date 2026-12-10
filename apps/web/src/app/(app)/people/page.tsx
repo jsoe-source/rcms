@@ -43,7 +43,12 @@ export default async function PeoplePage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeading>{t('title')}</PageHeading>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PageHeading>{t('title')}</PageHeading>
+        <Link href="/people/at-risk" className="text-sm text-sky-800 underline">
+          {t('atRisk.link')}
+        </Link>
+      </div>
       <p className="mt-2 text-slate-600">{t('intro')}</p>
 
       {canWrite ? (

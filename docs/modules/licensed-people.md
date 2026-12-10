@@ -1,6 +1,6 @@
 # Licensed people (M7, S4.2)
 
-Decisions: `docs/adr/0024-licensed-people.md`, `docs/adr/0025-staff-license-renewals.md` (renewals).
+Decisions: `docs/adr/0024-licensed-people.md`, `docs/adr/0025-staff-license-renewals.md` (renewals), `docs/adr/0026-licensed-roles.md` (licensed roles, S4.3).
 
 ## Screens
 
@@ -14,6 +14,12 @@ Decisions: `docs/adr/0024-licensed-people.md`, `docs/adr/0025-staff-license-rene
   - *Add a license* asks for the renewal decision once an expiry date is entered: *Track renewal* (PIC, backup, department, risk, days before expiry, weekend rule; days and rule are prefilled from the certification type) or *Renewal not required* (reason). *Replaces* (shown when the person already holds that type) marks the new license as the renewal of an old one.
   - *Edit details* and *Archive person* (for someone who left; records stay).
 - **Settings → Certification types** (admin): name, optional issuer, optional renewal defaults (days before expiry, weekend and holiday rule). Add, edit, archive.
+
+## Licensed roles (S4.3)
+
+- **Settings → Licensed roles** (admin): name, legal entity (or all), required certification types (all must be valid). Edit, archive (only when nobody holds it).
+- **Person page → Licensed roles:** current and past assignments, each checked today ("Holds every required license" or "Missing a valid license: …"). *Assign a licensed role* (role, start date). When a required license is missing, a warning lists it and *Assign anyway* needs a tick and a reason. *End* closes a current assignment on a date.
+- **People at risk** (`/people/at-risk`, linked from the people list): holders without a valid required license, holders whose required license expires within 30/60/90/180 days (90 by default), and roles nobody holds.
 
 ## Not included
 
