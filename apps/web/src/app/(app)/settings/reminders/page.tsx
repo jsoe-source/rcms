@@ -3,9 +3,17 @@ import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
-import { getEscalationPolicy, getReminderPolicies } from '@/lib/reminders/service';
+import {
+  getEmailNotifications,
+  getEscalationPolicy,
+  getReminderPolicies,
+} from '@/lib/reminders/service';
 import { ActionForm } from '../action-form';
-import { setEscalationPolicyAction, setReminderPolicyAction } from '../company-actions';
+import {
+  setEmailNotificationsAction,
+  setEscalationPolicyAction,
+  setReminderPolicyAction,
+} from '../company-actions';
 import { card, input, secondary } from '../styles';
 
 export const dynamic = 'force-dynamic';
@@ -13,12 +21,14 @@ export const dynamic = 'force-dynamic';
 /** Company reminder schedule per risk rating (S3.1). No built-in values. */
 export default async function ReminderSettingsPage() {
   const session = await requirePermission('tenant.manage');
-  const [t, tObl, policies, escalation] = await Promise.all([
+  const [t, tObl, policies, escalation, emailOn] = await Promise.all([
     getTranslations('company'),
     getTranslations('obligations'),
     getReminderPolicies(getDb(), session.tenantId),
     getEscalationPolicy(getDb(), session.tenantId),
+    getEmailNotifications(getDb(), session.tenantId),
   ]);
+  const smtpReady = Boolean(process.env.SMTP_URL && process.env.EMAIL_FROM);
   return (
     <>
       <PageHeading>{t('reminders.title')}</PageHeading>
@@ -102,6 +112,22 @@ export default async function ReminderSettingsPage() {
             {t('escalation.daysOverdue')}
           </label>
           <p className="text-xs text-slate-500">{t('escalation.hint')}</p>
+          <button type="submit" className={secondary}>
+            {t('save')}
+          </button>
+        </ActionForm>
+      </section>
+
+      <section className={`mt-10 ${card}`}>
+        <h2 className="font-semibold">{t('email.title')}</h2>
+        <p className="mt-1 text-sm text-slate-600">{t('email.intro')}</p>
+        <ActionForm action={setEmailNotificationsAction} className="mt-4 space-y-3 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="emailNotifications" defaultChecked={emailOn} />
+            {t('email.enable')}
+          </label>
+          {smtpReady ? null : <p className="text-xs text-amber-700">{t('email.notConfigured')}</p>}
+          <p className="text-xs text-slate-500">{t('email.hint')}</p>
           <button type="submit" className={secondary}>
             {t('save')}
           </button>

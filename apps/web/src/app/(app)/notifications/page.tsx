@@ -68,8 +68,13 @@ export default async function NotificationsPage() {
                   {n.obligationTitle}
                 </Link>
               </div>
-              <span className="text-xs text-slate-500">
+              <span className="text-right text-xs text-slate-500">
                 {format.dateTime(n.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
+                {n.emailStatus ? (
+                  <span className={`block ${n.emailStatus === 'failed' ? 'text-red-600' : ''}`}>
+                    {t(`email.${n.emailStatus}`)}
+                  </span>
+                ) : null}
               </span>
             </li>
           ))}

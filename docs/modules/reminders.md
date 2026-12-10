@@ -22,3 +22,13 @@ Acceptance: a simulated 12-month clock fires every reminder exactly once (`apps/
 - **Notifications** show "Overdue by N days", "Escalated to you as department head" or "Escalated to compliance", with the due date and a link to the obligation, marked with a red edge.
 
 Acceptance: a simulated clock sends each step exactly once and skips a submitted deadline (`apps/web/src/lib/reminders/escalation.test.ts`).
+
+## S3.3 Email notifications
+
+- **Settings → Reminders → Email** (admin): "Send notifications by email", off by default. A warning shows when the server has no mail settings (`SMTP_URL`, `EMAIL_FROM`).
+- **What is emailed:** every reminder and escalation created after email is turned on, to the person it is for. Older notifications are not emailed.
+- **Email:** subject `[Reminder|Overdue|Escalation] OBL-0001 Title`; plain text in English then Indonesian with the due date and a link to the obligation (`APP_URL`).
+- **Delivery record** per notification: pending, sent, failed (retried up to 3 attempts on later runs) or skipped (no mail server, or recipient no longer active). Only a short error code is kept. Every outcome is audited.
+- **Notifications page** shows the email status under each row.
+
+Acceptance: a fake mailer shows nothing queued while off, only new notifications emailed, retries stop at 3, skipped without a mail server, and companies kept apart (`apps/web/src/lib/email/deliveries.test.ts`).

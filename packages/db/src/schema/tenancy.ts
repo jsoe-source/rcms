@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  boolean,
   foreignKey,
   index,
   integer,
@@ -99,6 +100,8 @@ export const tenant = rcms
        */
       escalateHeadAfterDays: integer('escalate_head_after_days'),
       escalateComplianceAfterDays: integer('escalate_compliance_after_days'),
+      /** Also send reminders and escalations by email (S3.3). Off until an admin turns it on. */
+      emailNotifications: boolean('email_notifications').notNull().default(false),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references((): AnyPgColumn => appUser.id),
       archivedAt: archivedAt(),

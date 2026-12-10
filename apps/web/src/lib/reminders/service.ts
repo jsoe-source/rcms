@@ -19,6 +19,8 @@ import {
 import { type Db, schema, type Tx, withSystem, withTenant } from '@rcms/db';
 import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { queueEmails, sendPendingEmails } from '../email/deliveries';
+import { getMailer, type Mailer } from '../email/mailer';
 import { type Clock, todayOf } from '../occurrences/service';
 
 const {
@@ -26,6 +28,7 @@ const {
   department,
   membership,
   notification,
+  notificationDelivery,
   obligation,
   occurrence,
   reminderPolicy,
@@ -171,6 +174,38 @@ export async function setEscalationPolicy(
   });
 }
 
+/** Whether notifications are also emailed (S3.3, ADR 0021). Off by default. */
+export async function getEmailNotifications(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const [row] = await tx
+      .select({ on: tenant.emailNotifications })
+      .from(tenant)
+      .where(eq(tenant.id, tenantId));
+    return row?.on ?? false;
+  });
+}
+
+/** Turns email notifications on or off. Only notifications created later are emailed. */
+export async function setEmailNotifications(db: Db, actor: Actor, on: boolean) {
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const before = await tx
+      .select({ on: tenant.emailNotifications })
+      .from(tenant)
+      .where(eq(tenant.id, actor.tenantId));
+    if (before[0]?.on === on) return;
+    await tx.update(tenant).set({ emailNotifications: on }).where(eq(tenant.id, actor.tenantId));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'tenant.settings_updated',
+      entityType: 'tenant',
+      entityId: actor.tenantId,
+      before: { emailNotifications: before[0]?.on ?? false },
+      after: { emailNotifications: on },
+    });
+  });
+}
+
 const STEP_KIND = {
   overdue: 'overdue',
   head: 'escalation_head',
@@ -181,9 +216,9 @@ const STEP_KIND = {
  * Overdue escalation for one company (S3.2): for every outstanding deadline
  * past its due date, each step whose day has come goes once to its people.
  */
-async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<number> {
+async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<string[]> {
   const policy = await escalationPolicyOf(tx, tenantId);
-  if (policy.headAfterDays === null && policy.complianceAfterDays === null) return 0;
+  if (policy.headAfterDays === null && policy.complianceAfterDays === null) return [];
   const rows = await tx
     .select({
       occurrenceId: occurrence.id,
@@ -208,7 +243,7 @@ async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<num
         lt(occurrence.dueOn, today),
       ),
     );
-  if (!rows.length) return 0;
+  if (!rows.length) return [];
   // Active members of this company: escalations go only to people who can sign in here.
   const members = await tx
     .select({ userId: membership.userId, role: membership.role })
@@ -218,7 +253,7 @@ async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<num
   const active = new Set(members.map((m) => m.userId));
   const compliance = members.filter((m) => m.role === 'compliance').map((m) => m.userId);
 
-  let sent = 0;
+  const sent: string[] = [];
   for (const r of rows) {
     const { daysOverdue, steps } = escalationsDueToday(r.dueOn!, today, policy);
     for (const step of steps) {
@@ -232,18 +267,20 @@ async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<num
         (u): u is string => Boolean(u) && active.has(u!),
       );
       if (!recipients.length) continue;
-      sent += await insertNotifications(
-        tx,
-        tenantId,
-        recipients.map((userId) => ({
-          userId,
-          kind: STEP_KIND[step],
-          obligationId: r.obligationId,
-          occurrenceId: r.occurrenceId,
-          dueOn: r.dueOn!,
-          daysBefore: 0,
-          daysOverdue,
-        })),
+      sent.push(
+        ...(await insertNotifications(
+          tx,
+          tenantId,
+          recipients.map((userId) => ({
+            userId,
+            kind: STEP_KIND[step],
+            obligationId: r.obligationId,
+            occurrenceId: r.occurrenceId,
+            dueOn: r.dueOn!,
+            daysBefore: 0,
+            daysOverdue,
+          })),
+        )),
       );
     }
   }
@@ -253,7 +290,11 @@ async function escalate(tx: Tx, tenantId: string, today: CivilDate): Promise<num
 type NewNotification = Omit<typeof notification.$inferInsert, 'tenantId'>;
 
 /** Inserts what was not sent before (unique key) and audits each new row. */
-async function insertNotifications(tx: Tx, tenantId: string, values: NewNotification[]) {
+async function insertNotifications(
+  tx: Tx,
+  tenantId: string,
+  values: NewNotification[],
+): Promise<string[]> {
   const created = await tx
     .insert(notification)
     .values(values.map((v) => ({ ...v, tenantId })))
@@ -277,7 +318,7 @@ async function insertNotifications(tx: Tx, tenantId: string, values: NewNotifica
       },
     });
   }
-  return created.length;
+  return created.map((n) => n.id);
 }
 
 /**
@@ -288,7 +329,7 @@ async function insertNotifications(tx: Tx, tenantId: string, values: NewNotifica
  * PIC and backup. The unique key on notification makes a repeated run, or two
  * runs at once, send nothing twice.
  */
-export async function runReminderJob(db: Db, clock: Clock = {}) {
+export async function runReminderJob(db: Db, clock: Clock = {}, mailer: Mailer = getMailer()) {
   const today: CivilDate = todayOf(clock);
   // withSystem: listing tenant ids is cross-tenant by nature; all work per
   // tenant then runs inside withTenant() under RLS.
@@ -297,8 +338,10 @@ export async function runReminderJob(db: Db, clock: Clock = {}) {
   );
   let reminded = 0;
   let escalated = 0;
+  const emails = { sent: 0, failed: 0, skipped: 0 };
   for (const t of tenants) {
     await withTenant(db, t.id, async (tx) => {
+      const created: string[] = [];
       const policies = await tx.select().from(reminderPolicy);
       const byRisk: Partial<Record<RiskRating, number[]>> = {};
       for (const p of policies) byRisk[p.riskRating] = p.daysBefore;
@@ -333,7 +376,7 @@ export async function runReminderJob(db: Db, clock: Clock = {}) {
           Boolean(u),
         );
         if (!recipients.length) continue;
-        reminded += await insertNotifications(
+        const ids = await insertNotifications(
           tx,
           t.id,
           recipients.map((userId) => ({
@@ -345,11 +388,22 @@ export async function runReminderJob(db: Db, clock: Clock = {}) {
             daysBefore,
           })),
         );
+        reminded += ids.length;
+        created.push(...ids);
       }
-      escalated += await escalate(tx, t.id, today);
+      const escalations = await escalate(tx, t.id, today);
+      escalated += escalations.length;
+      created.push(...escalations);
+      // Email only what was created in this run, so turning email on later
+      // does not send old notifications.
+      await queueEmails(tx, t.id, created);
     });
+    const r = await sendPendingEmails(db, t.id, mailer);
+    emails.sent += r.sent;
+    emails.failed += r.failed;
+    emails.skipped += r.skipped;
   }
-  return { tenants: tenants.length, sent: reminded + escalated, reminded, escalated };
+  return { tenants: tenants.length, sent: reminded + escalated, reminded, escalated, emails };
 }
 
 /** The signed-in person's notifications, newest first. */
@@ -367,9 +421,17 @@ export async function listNotifications(db: Db, actor: Actor, limit = 100) {
         obligationId: obligation.id,
         obligationNumber: obligation.number,
         obligationTitle: obligation.title,
+        emailStatus: notificationDelivery.status,
       })
       .from(notification)
       .innerJoin(obligation, eq(obligation.id, notification.obligationId))
+      .leftJoin(
+        notificationDelivery,
+        and(
+          eq(notificationDelivery.notificationId, notification.id),
+          eq(notificationDelivery.channel, 'email'),
+        ),
+      )
       .where(eq(notification.userId, actor.userId))
       .orderBy(desc(notification.createdAt), desc(notification.id))
       .limit(limit),
