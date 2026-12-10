@@ -628,7 +628,9 @@
         "transition": "Perubahan status tersebut tidak diizinkan.",
         "note_required": "Isi alasannya.",
         "not_assigned": "Hanya PIC atau PIC cadangan yang dapat memperbarui jatuh tempo ini.",
-        "invalid": "Tindakan tersebut tidak valid."
+        "invalid": "Tindakan tersebut tidak valid.",
+        "evidence_required": "Tambahkan minimal satu file bukti sebelum mengirim.",
+        "self_approval": "Anda yang mengirim tenggat ini, jadi orang lain yang harus menyetujuinya."
       },
       "horizon": "Jatuh tempo dibuat 12 bulan ke depan dan diperpanjang setiap hari."
     },
@@ -715,6 +717,32 @@
       "doneSkipped": "{count} baris bermasalah dilewati.",
       "viewObligations": "Lihat kewajiban",
       "link": "Impor CSV"
+    },
+    "evidence": {
+      "title": "Bukti",
+      "none": "Belum ada file bukti.",
+      "fixed": "(tetap selama ditinjau; dikembalikan berarti dibuka lagi)",
+      "locked": "(terkunci)",
+      "expected": "Bukti yang diharapkan: {what}",
+      "file": "File bukti",
+      "description": "Keterangan",
+      "descriptionPlaceholder": "Keterangan singkat (opsional)",
+      "add": "Tambah file",
+      "uploading": "Mengunggah…",
+      "remove": "Hapus",
+      "otherApprover": "Anda yang mengirim ini, jadi pemberi persetujuan lain yang harus menyetujuinya.",
+      "problems": {
+        "invalid": "Pilih file.",
+        "type": "Jenis file ini tidak diterima.",
+        "extension": "Nama file tidak sesuai dengan jenisnya.",
+        "size": "File terlalu besar.",
+        "content": "Isi file tidak sesuai dengan jenisnya.",
+        "missing": "Unggahan tidak sampai. Coba lagi.",
+        "locked": "Bukti untuk tenggat ini tidak bisa diubah lagi.",
+        "not_assigned": "Hanya PIC atau PIC cadangan yang bisa menambah bukti di sini.",
+        "not_found": "Tenggat ini sudah tidak ada.",
+        "failed": "File tidak bisa disimpan. Coba lagi."
+      }
     }
   },
   "settings": {

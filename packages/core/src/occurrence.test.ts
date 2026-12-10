@@ -5,6 +5,8 @@ import { activationProblems } from './obligation';
 import {
   actionsFor,
   canApplyAction,
+  canChangeEvidence,
+  isSelfApproval,
   isOccurrenceAction,
   isOccurrenceOverdue,
   isOutstanding,
@@ -186,5 +188,18 @@ describe('activation and the cuti bersama choice', () => {
       activationProblems({ ...ready, businessDayRule: 'keep' }, { collectiveLeavePolicy: null }),
     ).toEqual([]);
     expect(activationProblems(ready)).toEqual([]);
+  });
+});
+
+describe('evidence and approval rules (S3.4)', () => {
+  it('lets evidence change only while the PIC is working', () => {
+    expect(OCCURRENCE_STATUSES.filter(canChangeEvidence)).toEqual(['open', 'in_progress']);
+  });
+
+  it('stops the submitter approving their own submission', () => {
+    expect(isSelfApproval('approve', 'a', 'a')).toBe(true);
+    expect(isSelfApproval('approve', 'a', 'b')).toBe(false);
+    expect(isSelfApproval('return', 'a', 'a')).toBe(false);
+    expect(isSelfApproval('approve', null, 'a')).toBe(false);
   });
 });

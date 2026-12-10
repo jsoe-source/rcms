@@ -110,6 +110,30 @@ export function isOccurrenceOverdue(
   );
 }
 
+/**
+ * Evidence (S3.4, ADR 0022) can be added or archived only while the PIC is
+ * still working on the deadline. It is fixed while a reviewer looks at it
+ * (a return reopens it) and locked for good once approved or waived.
+ */
+export function canChangeEvidence(status: OccurrenceStatus): boolean {
+  return status === 'open' || status === 'in_progress';
+}
+
+/** A deadline is submitted with at least this many active evidence files. */
+export const MIN_EVIDENCE_TO_SUBMIT = 1;
+
+/**
+ * Maker-checker: the person who submitted a deadline does not approve it.
+ * `submittedBy` is who moved it to submitted.
+ */
+export function isSelfApproval(
+  action: OccurrenceAction,
+  submittedBy: string | null,
+  actorUserId: string,
+): boolean {
+  return action === 'approve' && submittedBy !== null && submittedBy === actorUserId;
+}
+
 /** How far ahead occurrences are created. */
 export const HORIZON_MONTHS = 12;
 

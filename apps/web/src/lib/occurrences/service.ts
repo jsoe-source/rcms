@@ -14,6 +14,8 @@ import {
   planOccurrences,
   recomputeDueOn,
   canApplyAction,
+  isSelfApproval,
+  MIN_EVIDENCE_TO_SUBMIT,
   type CivilDate,
   type CollectiveLeavePolicy,
   type OccurrenceAction,
@@ -23,7 +25,7 @@ import { type Db, schema, type Tx, withSystem, withTenant } from '@rcms/db';
 import { and, asc, eq, inArray, isNull, max, ne } from 'drizzle-orm';
 import { z } from 'zod';
 
-const { appUser, obligation, occurrence, tenant } = schema;
+const { appUser, evidence, obligation, occurrence, tenant } = schema;
 
 type ObligationRow = typeof obligation.$inferSelect;
 
@@ -173,7 +175,13 @@ export async function cancelOccurrences(
   return rows.length;
 }
 
-export type OccurrenceProblem = 'not_found' | 'transition' | 'note_required' | 'not_assigned';
+export type OccurrenceProblem =
+  | 'not_found'
+  | 'transition'
+  | 'note_required'
+  | 'not_assigned'
+  | 'evidence_required' // submit needs at least one evidence file (S3.4)
+  | 'self_approval'; // the submitter cannot approve (maker-checker, S3.4)
 
 export class OccurrenceError extends Error {
   constructor(readonly problems: OccurrenceProblem[]) {
@@ -234,6 +242,21 @@ export async function transitionOccurrence(
     ) {
       problems.push('not_assigned');
     }
+    if (isSelfApproval(action, current.statusChangedBy, actor.userId)) {
+      problems.push('self_approval');
+    }
+    // Submitting or approving records the evidence as it stands (S3.4).
+    const files =
+      action === 'submit' || action === 'approve'
+        ? await tx
+            .select({ id: evidence.id, fileName: evidence.fileName, sha256: evidence.sha256 })
+            .from(evidence)
+            .where(and(eq(evidence.occurrenceId, id), isNull(evidence.archivedAt)))
+            .orderBy(asc(evidence.createdAt), asc(evidence.id))
+        : null;
+    if (action === 'submit' && files!.length < MIN_EVIDENCE_TO_SUBMIT) {
+      problems.push('evidence_required');
+    }
     if (problems.length) throw new OccurrenceError(problems);
 
     const [updated] = await tx
@@ -253,7 +276,7 @@ export async function transitionOccurrence(
       entityType: 'occurrence',
       entityId: id,
       before: { status: current.status },
-      after: { status: rule.to, note },
+      after: { status: rule.to, note, ...(files ? { evidence: files } : {}) },
     });
     return updated!;
   });
@@ -272,6 +295,7 @@ export async function listOccurrences(db: Db, tenantId: string, obligationId: st
         status: occurrence.status,
         statusNote: occurrence.statusNote,
         statusChangedAt: occurrence.statusChangedAt,
+        statusChangedBy: occurrence.statusChangedBy,
         statusChangedByName: appUser.fullName,
       })
       .from(occurrence)

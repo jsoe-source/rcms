@@ -39,7 +39,10 @@ export * from './deadlines';
 export {
   actionsFor,
   canApplyAction,
+  canChangeEvidence,
   HORIZON_MONTHS,
+  isSelfApproval,
+  MIN_EVIDENCE_TO_SUBMIT,
   isOccurrenceAction,
   isOccurrenceOverdue,
   isOutstanding,

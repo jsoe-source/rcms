@@ -11,6 +11,7 @@ import {
   NO_DEPARTMENT,
   parseDeadlineFilters,
 } from './service';
+import { giveEvidence } from '../occurrences/test-evidence';
 
 const { appUser, department, legalEntity, membership, tenant } = schema;
 
@@ -138,6 +139,7 @@ describe.skipIf(!testDatabaseUrl)('dashboards', () => {
       picUserId: ids.other,
     });
     const submitted = await firstOccurrence('submitted');
+    await giveEvidence(db, other.tenantId, submitted.id);
     await transitionOccurrence(db, other, submitted.id, 'submit', null);
     await createObligation(db, admin, { ...base, title: 'draft without PIC' });
     // Another company's overdue work must never show up.

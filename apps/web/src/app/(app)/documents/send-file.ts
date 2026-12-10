@@ -28,11 +28,18 @@ export const ACCEPTED_FILES = '.pdf,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.txt';
  */
 export async function sendFile(
   file: File,
+  prepare: (file: {
+    fileName: string;
+    size: number;
+    mimeType: string;
+  }) => Promise<
+    { ok: true; token: string; path: string } | { ok: false; problem: string }
+  > = prepareUploadAction,
 ): Promise<
   { ok: true; key: string; fileName: string; mimeType: string } | { ok: false; problem: string }
 > {
   const mimeType = typeOf(file);
-  const prepared = await prepareUploadAction({ fileName: file.name, size: file.size, mimeType });
+  const prepared = await prepare({ fileName: file.name, size: file.size, mimeType });
   if (!prepared.ok) return { ok: false, problem: prepared.problem };
   const { error } = await createSupabaseBrowserClient()
     .storage.from(SOURCE_DOCUMENTS_BUCKET)
