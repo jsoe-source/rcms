@@ -290,7 +290,6 @@ export async function archiveLicenseTypeAction(_: CompanyFormState, f: FormData)
 const certFields = (f: FormData) => ({
   name: str(f, 'name'),
   issuerId: str(f, 'issuerId'),
-  cpdHoursPerYear: str(f, 'cpdHoursPerYear'),
 });
 
 export async function createCertificationTypeAction(_: CompanyFormState, f: FormData) {

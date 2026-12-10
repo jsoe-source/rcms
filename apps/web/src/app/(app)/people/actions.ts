@@ -8,10 +8,8 @@ import { UploadError } from '@/lib/documents/service';
 import { createSupabaseStorage } from '@/lib/documents/supabase-storage';
 import {
   addStaffLicense,
-  addTraining,
   archivePerson,
   archiveStaffLicense,
-  archiveTraining,
   createPerson,
   PeopleError,
   updatePerson,
@@ -99,25 +97,5 @@ export async function archiveStaffLicenseAction(f: FormData) {
   const personId = str(f, 'personId');
   await run(['/people', `/people/${personId}`], (a) =>
     archiveStaffLicense(getDb(), a, str(f, 'licenseId')),
-  );
-}
-
-export async function addTrainingAction(_: PeopleFormState, f: FormData) {
-  const personId = str(f, 'personId');
-  return run(['/people', `/people/${personId}`], (a) =>
-    addTraining(getDb(), a, personId, {
-      title: str(f, 'title'),
-      provider: str(f, 'provider'),
-      completedOn: str(f, 'completedOn'),
-      hours: str(f, 'hours'),
-      certificationTypeId: str(f, 'certificationTypeId'),
-    }),
-  );
-}
-
-export async function archiveTrainingAction(f: FormData) {
-  const personId = str(f, 'personId');
-  await run(['/people', `/people/${personId}`], (a) =>
-    archiveTraining(getDb(), a, str(f, 'trainingId')),
   );
 }

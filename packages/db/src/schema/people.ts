@@ -5,7 +5,6 @@ import {
   date,
   foreignKey,
   index,
-  integer,
   text,
   unique,
   uniqueIndex,
@@ -18,7 +17,7 @@ import { rcms } from './rcms';
 import { appUser, department, legalEntity, tenant } from './tenancy';
 
 /**
- * A member of staff whose licenses and training are tracked (M7, S4.2,
+ * A member of staff whose licenses and certificates are tracked (M7, S4.2,
  * ADR 0024). Not necessarily an app user: directors, agents and branch staff
  * are recorded without a login, and linked to an app user when they have one.
  */
@@ -83,8 +82,6 @@ export const certificationType = rcms
       name: text('name').notNull(),
       /** Who issues it (regulator or association), from Settings → Issuers. */
       issuerId: uuid('issuer_id'),
-      /** Training hours a holder must log per calendar year, if the company sets one. */
-      cpdHoursPerYear: integer('cpd_hours_per_year'),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references(() => appUser.id),
       archivedAt: archivedAt(),
@@ -95,10 +92,6 @@ export const certificationType = rcms
         columns: [t.tenantId, t.issuerId],
         foreignColumns: [issuer.tenantId, issuer.id],
       }),
-      check(
-        'certification_type_cpd_hours_check',
-        sql`cpd_hours_per_year is null or cpd_hours_per_year between 1 and 1000`,
-      ),
       unique('certification_type_tenant_id_id_key').on(t.tenantId, t.id),
       uniqueIndex('certification_type_tenant_name_active_key')
         .on(t.tenantId, sql`lower(${t.name})`)
@@ -154,45 +147,6 @@ export const staffLicense = rcms
       unique('staff_license_storage_key_key').on(t.storageKey),
       index('staff_license_person_idx').on(t.tenantId, t.personId),
       tenantIsolation('staff_license'),
-    ],
-  )
-  .enableRLS();
-
-/** A training course or CPD activity one person completed (S4.2). */
-export const trainingRecord = rcms
-  .table(
-    'training_record',
-    {
-      id: id(),
-      tenantId: uuid('tenant_id')
-        .notNull()
-        .references(() => tenant.id),
-      personId: uuid('person_id').notNull(),
-      title: text('title').notNull(),
-      provider: text('provider'),
-      completedOn: date('completed_on').notNull(),
-      /** CPD hours in tenths (15 = 1.5 hours), so sums stay exact. */
-      hoursTenths: integer('hours_tenths').notNull().default(0),
-      /** The certification these hours count toward, if any. */
-      certificationTypeId: uuid('certification_type_id'),
-      createdAt: createdAt(),
-      createdBy: uuid('created_by').references(() => appUser.id),
-      archivedAt: archivedAt(),
-    },
-    (t) => [
-      foreignKey({
-        name: 'training_record_person_same_tenant_fk',
-        columns: [t.tenantId, t.personId],
-        foreignColumns: [person.tenantId, person.id],
-      }),
-      foreignKey({
-        name: 'training_record_type_same_tenant_fk',
-        columns: [t.tenantId, t.certificationTypeId],
-        foreignColumns: [certificationType.tenantId, certificationType.id],
-      }),
-      check('training_record_hours_check', sql`hours_tenths between 0 and 10000`),
-      index('training_record_person_idx').on(t.tenantId, t.personId),
-      tenantIsolation('training_record'),
     ],
   )
   .enableRLS();

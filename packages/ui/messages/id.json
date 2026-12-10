@@ -930,8 +930,6 @@
       "name": "Nama",
       "issuer": "Penerbit",
       "noIssuer": "Tanpa penerbit",
-      "cpd": "Jam CPD per tahun",
-      "cpdHint": "Jam CPD per tahun bersifat opsional: isi hanya jika regulator atau asosiasi mewajibkan jumlah jam pelatihan tahunan. Pelatihan dihitung per tahun kalender.",
       "holders": "Pemegang",
       "empty": "Belum ada jenis sertifikasi.",
       "archiveHint": "Mengarsipkan jenis menghapusnya dari pilihan. Izin yang sudah memakainya tetap menampilkannya."
@@ -1037,7 +1035,7 @@
   },
   "people": {
     "title": "Pemegang izin",
-    "intro": "Staf yang izin, sertifikat, dan pelatihannya dipantau perusahaan. Seseorang tidak perlu memiliki akun RCMS.",
+    "intro": "Staf yang izin dan sertifikatnya dipantau perusahaan. Seseorang tidak perlu memiliki akun RCMS.",
     "add": "Tambah orang",
     "save": "Simpan",
     "saving": "Menyimpan…",
@@ -1052,7 +1050,6 @@
     "noLogin": "Tidak punya akun RCMS",
     "until": "s.d. {date}",
     "expiredCount": "{count} izin kedaluwarsa",
-    "cpdShortCount": "Jam CPD kurang untuk {count} sertifikasi",
     "form": {
       "fullName": "Nama lengkap",
       "employeeNo": "Nomor pegawai",
@@ -1077,7 +1074,6 @@
       "type": "Memiliki",
       "attention": "Perlu perhatian",
       "expired": "Izin kedaluwarsa",
-      "cpdShort": "Jam CPD kurang",
       "within": "Izin berakhir dalam",
       "days": "{days} hari",
       "apply": "Terapkan",
@@ -1101,31 +1097,11 @@
       "noTypes": "Tambahkan jenis sertifikasi di Pengaturan terlebih dahulu.",
       "manageTypes": "Jenis sertifikasi"
     },
-    "training": {
-      "title": "Pelatihan dan CPD",
-      "empty": "Belum ada pelatihan.",
-      "course": "Kursus atau kegiatan",
-      "provider": "Penyelenggara",
-      "completedOn": "Selesai pada",
-      "hours": "Jam",
-      "countsToward": "Dihitung untuk",
-      "none": "Tidak ada",
-      "add": "Tambah pelatihan"
-    },
-    "cpd": {
-      "title": "CPD tahun {year}",
-      "none": "Tidak memegang izin.",
-      "progress": "{done} dari {required} jam",
-      "noTarget": "{done} jam (tanpa target tahunan)",
-      "short": "Kurang {hours} jam",
-      "hint": "Menghitung pelatihan yang selesai pada tahun kalender ini dan ditandai untuk sertifikasi tersebut."
-    },
     "problems": {
       "invalid": "Ada data yang tidak valid. Periksa dan coba lagi.",
       "not_found": "Data ini sudah tidak ada.",
       "duplicate": "Orang aktif lain sudah memakai nomor pegawai atau akun RCMS itu.",
       "dates": "Tanggal berakhir tidak boleh sebelum tanggal terbit.",
-      "hours": "Isi jam sebagai angka dengan paling banyak satu desimal, misalnya 1,5.",
       "type": "Pilih jenis sertifikasi dari daftar.",
       "user": "Orang itu bukan anggota perusahaan ini.",
       "type_file": "Jenis file ini tidak didukung.",

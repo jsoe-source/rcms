@@ -130,12 +130,4 @@ export {
   reminderDueToday,
   resolveReminderDays,
 } from './reminders';
-export {
-  cpdProgress,
-  formatHours,
-  parseHours,
-  STAFF_LICENSE_STATUSES,
-  staffLicenseStatus,
-  type CpdProgress,
-  type StaffLicenseStatus,
-} from './people';
+export { STAFF_LICENSE_STATUSES, staffLicenseStatus, type StaffLicenseStatus } from './people';

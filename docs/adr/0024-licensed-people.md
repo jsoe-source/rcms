@@ -2,6 +2,7 @@
 
 - Status: accepted (10 December 2026). Julius Soesantio chose "Staff records, optionally linked" in the project thread.
 - Spec: `docs/modules/licensed-people.md` (S4.2, module M7).
+- Amended 10 December 2026: training records and CPD removed (see the end of this ADR).
 
 ## Context
 
@@ -25,3 +26,7 @@ The company must track every licensed or certified member of staff (directors, r
 
 - Migration 0018 adds the four tables, each with tenant RLS (forced) and same-tenant foreign keys.
 - `/people` lists people with filters (holds type, expired license, CPD short, expiring within 30/60/90/180 days). `/people/{id}` shows licenses, training and CPD.
+
+## Amendment (10 December 2026): CPD removed
+
+Julius Soesantio asked to remove CPD for now ("dont think we need CPD yet"). Migration 0019 drops `training_record` and `certification_type.cpd_hours_per_year` (both were empty in rcms-dev), and the training and CPD screens, filters and core helpers are gone. The `training_record` and CPD bullets above describe what migration 0018 added and are no longer in effect. If CPD comes back, it gets a new ADR, which also settles the calendar-year question.
