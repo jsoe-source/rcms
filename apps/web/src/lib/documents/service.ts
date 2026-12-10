@@ -196,12 +196,13 @@ export async function checkUploadedFile(
   }
   if (!isSourceMimeType(file.mimeType)) throw new UploadError('type');
   if (!extensionMatchesType(file.fileName, file.mimeType)) throw new UploadError('extension');
-  // A key that already belongs to a document, attachment or evidence file (active or archived) is never read or discarded again.
+  // A key that already belongs to any stored file (active or archived) is never read or discarded again.
   const [taken] = await withTenant(db, actor.tenantId, (tx) =>
     tx.execute<{ one: number }>(
       sql`select 1 as one from rcms.source_document where storage_key = ${file.key}
           union all select 1 from rcms.document_attachment where storage_key = ${file.key}
-          union all select 1 from rcms.evidence where storage_key = ${file.key} limit 1`,
+          union all select 1 from rcms.evidence where storage_key = ${file.key}
+          union all select 1 from rcms.staff_license where storage_key = ${file.key} limit 1`,
     ),
   );
   if (taken) throw new UploadError('missing');

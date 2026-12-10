@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 const {
   appUser,
+  certificationType,
   department,
   issuer,
   legalEntity,
@@ -813,6 +814,153 @@ export async function archiveLicenseType(db: Db, actor: Actor, id: string) {
       entityType: 'license_type',
       entityId: id,
       before: { name: current.name },
+    });
+  });
+}
+
+// ---------------------------------------------------------------- certification types (S4.2)
+
+export const certificationTypeInput = z.object({
+  name: z.string().trim().min(1).max(200),
+  issuerId: optionalId,
+  cpdHoursPerYear: z
+    .union([z.literal(''), z.coerce.number().int().min(1).max(1000)])
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' || v === undefined ? null : v)),
+});
+
+/** Every certification type, by name, with how many active staff licenses use it. */
+export async function listCertificationTypes(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const [rows, held] = await Promise.all([
+      tx
+        .select({
+          id: certificationType.id,
+          name: certificationType.name,
+          issuerId: certificationType.issuerId,
+          issuerName: issuer.name,
+          cpdHoursPerYear: certificationType.cpdHoursPerYear,
+          archivedAt: certificationType.archivedAt,
+        })
+        .from(certificationType)
+        .leftJoin(issuer, eq(issuer.id, certificationType.issuerId))
+        .orderBy(asc(certificationType.name)),
+      tx
+        .select({ id: schema.staffLicense.certificationTypeId, n: count() })
+        .from(schema.staffLicense)
+        .where(isNull(schema.staffLicense.archivedAt))
+        .groupBy(schema.staffLicense.certificationTypeId),
+    ]);
+    const byType = new Map(held.map((h) => [h.id, h.n]));
+    return rows.map((r) => ({ ...r, licenseCount: byType.get(r.id) ?? 0 }));
+  });
+}
+
+async function assertIssuerUsable(tx: Tx, issuerId: string | null, keep: string | null = null) {
+  if (!issuerId || issuerId === keep) return;
+  const [row] = await tx
+    .select({ id: issuer.id })
+    .from(issuer)
+    .where(and(eq(issuer.id, issuerId), isNull(issuer.archivedAt)));
+  if (!row) throw new CompanyError(['invalid']);
+}
+
+const certSnapshot = (r: {
+  name: string;
+  issuerId: string | null;
+  cpdHoursPerYear: number | null;
+}) => ({
+  name: r.name,
+  issuerId: r.issuerId,
+  cpdHoursPerYear: r.cpdHoursPerYear,
+});
+
+export async function createCertificationType(db: Db, actor: Actor, input: unknown) {
+  const data = parse(certificationTypeInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    await assertIssuerUsable(tx, data.issuerId);
+    try {
+      const [row] = await tx
+        .insert(certificationType)
+        .values({ tenantId: actor.tenantId, ...data, createdBy: actor.userId })
+        .returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'certification_type.created',
+        entityType: 'certification_type',
+        entityId: row!.id,
+        after: certSnapshot(row!),
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+async function loadCertificationType(tx: Tx, id: string) {
+  if (!isId(id)) throw new CompanyError(['not_found']);
+  const [row] = await tx
+    .select()
+    .from(certificationType)
+    .where(and(eq(certificationType.id, id), isNull(certificationType.archivedAt)))
+    .for('update');
+  if (!row) throw new CompanyError(['not_found']);
+  return row;
+}
+
+export async function updateCertificationType(db: Db, actor: Actor, id: string, input: unknown) {
+  const data = parse(certificationTypeInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadCertificationType(tx, id);
+    await assertIssuerUsable(tx, data.issuerId, current.issuerId);
+    const before = certSnapshot(current);
+    const after = certSnapshot(data);
+    const changed = (Object.keys(after) as (keyof typeof after)[]).filter(
+      (k) => before[k] !== after[k],
+    );
+    if (changed.length === 0) return current;
+    try {
+      const [row] = await tx
+        .update(certificationType)
+        .set(data)
+        .where(eq(certificationType.id, id))
+        .returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'certification_type.updated',
+        entityType: 'certification_type',
+        entityId: id,
+        before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+        after: Object.fromEntries(changed.map((k) => [k, after[k]])),
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+/** Archives a certification type: gone from pickers; licenses that use it keep it. */
+export async function archiveCertificationType(db: Db, actor: Actor, id: string) {
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadCertificationType(tx, id);
+    await tx
+      .update(certificationType)
+      .set({ archivedAt: new Date() })
+      .where(eq(certificationType.id, id));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'certification_type.archived',
+      entityType: 'certification_type',
+      entityId: id,
+      before: certSnapshot(current),
     });
   });
 }
