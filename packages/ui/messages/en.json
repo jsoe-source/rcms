@@ -1197,5 +1197,84 @@
       "days": "{days} days",
       "none": "Nothing here."
     }
+  },
+  "events": {
+    "title": "Regulatory events",
+    "intro": "One log of every interaction with regulators: queries, examinations and audits, letters in and out, and meetings.",
+    "new": "Log an event",
+    "newFollowUp": "Log a follow-up",
+    "save": "Save",
+    "back": "Back to regulatory events",
+    "empty": "No events logged yet.",
+    "noMatch": "No events match these filters.",
+    "count": "{count, plural, one {# event} other {# events}}",
+    "noIssuers": "Add the regulator in Settings → Issuers first.",
+    "manageIssuers": "Issuers",
+    "kinds": {
+      "query": "Query",
+      "examination": "Examination or audit",
+      "letter_in": "Letter received",
+      "letter_out": "Letter sent",
+      "meeting": "Meeting"
+    },
+    "statuses": {
+      "open": "Open",
+      "waiting_regulator": "Waiting for regulator",
+      "closed": "Closed"
+    },
+    "fields": {
+      "kind": "Type",
+      "regulator": "Regulator",
+      "title": "Subject",
+      "referenceNo": "Reference number",
+      "occurredOn": "Date",
+      "occurredOnHint": "When it was received, sent or held.",
+      "legalEntity": "Legal entity",
+      "pic": "Internal PIC",
+      "regulatorContact": "Regulator contact",
+      "parent": "Follow-up of",
+      "noParent": "None (a new matter)",
+      "description": "Notes",
+      "status": "Status",
+      "choose": "Choose…",
+      "none": "None"
+    },
+    "columns": {
+      "event": "Event"
+    },
+    "filters": {
+      "words": "Search",
+      "placeholder": "Subject, reference or EVT number",
+      "any": "Any",
+      "notClosed": "Not closed",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "clear": "Clear"
+    },
+    "detail": {
+      "loggedBy": "Logged by",
+      "closedOn": "Closed on {date}",
+      "chain": "Related events",
+      "parent": "Follow-up of",
+      "followUps": "Follow-ups",
+      "noFollowUps": "No follow-ups yet.",
+      "addFollowUp": "Log a follow-up",
+      "edit": "Edit details",
+      "saved": "Saved.",
+      "closedOnLabel": "Closed on (used when the status is Closed)",
+      "updateStatus": "Update status",
+      "archive": "Archive event",
+      "archiveHint": "For an event logged by mistake. It stays in the audit trail."
+    },
+    "problems": {
+      "invalid": "Some details are not valid. Check them and try again.",
+      "not_found": "This event no longer exists.",
+      "entity_required": "Choose the legal entity.",
+      "issuer": "Choose a regulator from the list.",
+      "pic": "The internal PIC must be a member of this company.",
+      "parent": "Choose another event as the parent, one that is not a follow-up of this one.",
+      "closed_on": "The closing date cannot be before the event date."
+    }
   }
 }

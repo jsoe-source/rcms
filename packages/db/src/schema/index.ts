@@ -4,3 +4,4 @@ export * from './audit';
 export * from './documents';
 export * from './obligations';
 export * from './people';
+export * from './events';

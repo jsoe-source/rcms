@@ -1,0 +1,202 @@
+import {
+  can,
+  EVENT_STATUSES,
+  eventCode,
+  type EventKind,
+  type EventStatus,
+  jakartaToday,
+} from '@rcms/core';
+import { PageHeading } from '@rcms/ui';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requirePermission } from '@/lib/authorize';
+import { getDb } from '@/lib/db';
+import { eventFormOptions, getEvent } from '@/lib/events/service';
+import { archiveEventAction, setEventStatusAction, updateEventAction } from '../actions';
+import { EventFields } from '../event-fields';
+import { EventForm } from '../event-form';
+import { EventStatusBadge } from '../status-badge';
+
+export const dynamic = 'force-dynamic';
+
+const card = 'rounded-lg border border-slate-200 bg-white p-5';
+
+/** One regulator interaction: details, status, the chain of follow-ups (S5.1). */
+export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await requirePermission('obligation.read');
+  const { id } = await params;
+  const db = getDb();
+  const e = await getEvent(db, session.tenantId, id);
+  if (!e || e.archivedAt) notFound();
+  const canWrite = can(session.role, 'obligation.write');
+  const [t, format, options] = await Promise.all([
+    getTranslations('events'),
+    getFormatter(),
+    eventFormOptions(db, session.tenantId),
+  ]);
+  const date = (d: string | null) =>
+    d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
+  const facts: [string, React.ReactNode][] = [
+    [t('fields.kind'), t(`kinds.${e.kind}`)],
+    [
+      t('fields.regulator'),
+      e.issuerShortName ? `${e.issuerShortName} · ${e.issuerName}` : e.issuerName,
+    ],
+    [t('fields.referenceNo'), e.referenceNo ?? '—'],
+    [t('fields.occurredOn'), date(e.occurredOn)],
+    [t('fields.legalEntity'), e.legalEntityName],
+    [t('fields.pic'), e.picName ?? '—'],
+    [t('fields.regulatorContact'), e.regulatorContact ?? '—'],
+    [t('detail.loggedBy'), e.createdByName ?? '—'],
+  ];
+  const related = (r: {
+    id: string;
+    number: number;
+    title: string;
+    kind: EventKind;
+    occurredOn: string;
+    status: EventStatus;
+  }) => (
+    <li key={r.id} className="py-2">
+      <span className="font-mono text-xs text-slate-500">{eventCode(r.number)}</span>{' '}
+      <Link href={`/events/${r.id}`} className="underline">
+        {r.title}
+      </Link>
+      <span className="block text-xs text-slate-500">
+        {t(`kinds.${r.kind}`)} · {date(r.occurredOn)} · {t(`statuses.${r.status}`)}
+      </span>
+    </li>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Link href="/events" className="text-sm text-slate-600 underline">
+        {t('back')}
+      </Link>
+      <p className="mt-4 font-mono text-xs text-slate-500">{eventCode(e.number)}</p>
+      <PageHeading>{e.title}</PageHeading>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <EventStatusBadge status={e.status} label={t(`statuses.${e.status}`)} />
+        {e.closedOn ? (
+          <span className="text-xs text-slate-500">
+            {t('detail.closedOn', { date: date(e.closedOn) })}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="space-y-6">
+          <section className={card}>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-xs text-slate-500">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {e.description ? (
+              <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{e.description}</p>
+            ) : null}
+          </section>
+
+          <section className={card}>
+            <h2 className="font-semibold">{t('detail.chain')}</h2>
+            {e.parent ? (
+              <>
+                <h3 className="mt-3 text-xs font-medium text-slate-500">{t('detail.parent')}</h3>
+                <ul>{related(e.parent)}</ul>
+              </>
+            ) : null}
+            <h3 className="mt-3 text-xs font-medium text-slate-500">{t('detail.followUps')}</h3>
+            {e.children.length ? (
+              <ul className="divide-y divide-slate-100">{e.children.map(related)}</ul>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">{t('detail.noFollowUps')}</p>
+            )}
+            {canWrite ? (
+              <Link
+                href={`/events/new?parent=${e.id}`}
+                className="mt-3 inline-block text-sm text-sky-800 underline"
+              >
+                {t('detail.addFollowUp')}
+              </Link>
+            ) : null}
+          </section>
+
+          {canWrite ? (
+            <section className={card}>
+              <details>
+                <summary className="cursor-pointer font-semibold">{t('detail.edit')}</summary>
+                <EventForm
+                  action={updateEventAction}
+                  className="mt-4 space-y-4"
+                  doneText={t('detail.saved')}
+                >
+                  <input type="hidden" name="id" value={e.id} />
+                  <EventFields options={options} values={e} />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                  >
+                    {t('save')}
+                  </button>
+                </EventForm>
+              </details>
+            </section>
+          ) : null}
+        </div>
+
+        <aside className="space-y-6">
+          {canWrite ? (
+            <section className={card}>
+              <h2 className="font-semibold">{t('fields.status')}</h2>
+              <EventForm action={setEventStatusAction} className="mt-3 space-y-3">
+                <input type="hidden" name="id" value={e.id} />
+                <select
+                  name="status"
+                  defaultValue={e.status}
+                  aria-label={t('fields.status')}
+                  className="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  {EVENT_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {t(`statuses.${s}`)}
+                    </option>
+                  ))}
+                </select>
+                <label className="block text-sm">
+                  <span className="text-xs text-slate-500">{t('detail.closedOnLabel')}</span>
+                  <input
+                    name="closedOn"
+                    type="date"
+                    defaultValue={e.closedOn ?? jakartaToday(new Date())}
+                    className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                >
+                  {t('detail.updateStatus')}
+                </button>
+              </EventForm>
+            </section>
+          ) : null}
+          {canWrite ? (
+            <section className={card}>
+              <form action={archiveEventAction}>
+                <input type="hidden" name="id" value={e.id} />
+                <button type="submit" className="text-sm text-red-700 underline">
+                  {t('detail.archive')}
+                </button>
+              </form>
+              <p className="mt-1 text-xs text-slate-500">{t('detail.archiveHint')}</p>
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
