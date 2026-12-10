@@ -481,6 +481,8 @@ export async function listVersionCandidates(db: Db, tenantId: string) {
         kind: sourceDocument.kind,
         issuerId: sourceDocument.issuerId,
         legalEntityId: sourceDocument.legalEntityId,
+        licenseTypeId: sourceDocument.licenseTypeId,
+        licenseScope: sourceDocument.licenseScope,
         versionNo: sourceDocument.versionNo,
         familyTitle: documentFamily.title,
       })

@@ -175,7 +175,12 @@
       "newVersion": "New version of an existing document",
       "newVersionHint": "For example a renewed agreement or license. Same type as the earlier document.",
       "previousVersion": "Earlier version",
-      "choosePrevious": "Choose a document"
+      "choosePrevious": "Choose a document",
+      "licenseType": "License type",
+      "noLicenseType": "Not set",
+      "manageLicenseTypes": "Manage license types",
+      "licenseScope": "Scope",
+      "licenseScopeHint": "What the license covers, for example a business line, product or branch."
     },
     "problems": {
       "type": "This file type is not supported.",
@@ -189,7 +194,8 @@
       "dates": "The expiry date cannot be before the effective date.",
       "version": "That document cannot take this one as its next version. It must be active, of the same type, the newest version, and not take effect later than this one.",
       "renewal": "Complete the renewal section: name who renews this document, or mark it as not requiring renewal and say why.",
-      "attachment": "An attachment could not be saved, so nothing was saved. Check the attachment files and types."
+      "attachment": "An attachment could not be saved, so nothing was saved. Check the attachment files and types.",
+      "license_type": "Choose a license type from the list. That one is not available."
     },
     "detail": {
       "back": "All documents",
@@ -767,7 +773,8 @@
       "issuers": "Issuers",
       "renewals": "Renewals",
       "attachmentTypes": "Attachment types",
-      "reminders": "Reminders"
+      "reminders": "Reminders",
+      "licenseTypes": "License types"
     },
     "save": "Save",
     "add": "Add",
@@ -905,6 +912,15 @@
       "enable": "Send notifications by email",
       "notConfigured": "Email is not set up on this server yet (SMTP_URL and EMAIL_FROM). Until it is, emails are recorded as skipped.",
       "hint": "Only notifications created after email is turned on are emailed. Each email is tried up to 3 times; the result shows on the Notifications page."
+    },
+    "licenseTypes": {
+      "title": "License types",
+      "intro": "The kinds of license and permit your company holds, used to group the license register. There is no built-in list: add the types that apply to your sector and regulator.",
+      "add": "Add a license type",
+      "name": "Name",
+      "licenses": "Licenses",
+      "empty": "No license types yet.",
+      "archiveHint": "Archiving a type removes it from the pickers. Licenses that already use it keep it."
     }
   },
   "deadlines": {
@@ -968,6 +984,41 @@
       "sent": "Emailed",
       "failed": "Email failed",
       "skipped": "Email not sent"
+    }
+  },
+  "licenses": {
+    "title": "Licenses & permits",
+    "intro": "The newest version of every license the company holds, with its expiry date and who owns the renewal. Licenses are documents of type \"License\"; renewal deadlines, reminders and evidence work as for any document.",
+    "add": "Add a license",
+    "empty": "No licenses yet. Upload a document of type \"License\" to add one.",
+    "number": "No. {number}",
+    "typeNotSet": "Type not set",
+    "allEntities": "All entities",
+    "renewalDue": "Renewal due {date}",
+    "columns": {
+      "license": "License",
+      "type": "Type",
+      "entity": "Legal entity",
+      "issuer": "Issuer",
+      "expires": "Expires",
+      "status": "Status",
+      "renewal": "Renewal"
+    },
+    "renewal": {
+      "tracked": "Renewal tracked",
+      "not_renewed": "Will not be renewed",
+      "undecided": "No renewal owner"
+    },
+    "filters": {
+      "words": "Search",
+      "placeholder": "Title, license number or scope",
+      "any": "Any",
+      "within": "Expires within",
+      "days": "{days} days",
+      "apply": "Apply",
+      "clear": "Clear",
+      "count": "{count, plural, one {# license} other {# licenses}}",
+      "noMatch": "No licenses match these filters."
     }
   }
 }

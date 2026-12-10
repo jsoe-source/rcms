@@ -11,8 +11,17 @@ import { and, asc, count, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import { uuidv7 } from 'uuidv7';
 import { z } from 'zod';
 
-const { appUser, department, issuer, legalEntity, membership, obligation, sourceDocument, tenant } =
-  schema;
+const {
+  appUser,
+  department,
+  issuer,
+  legalEntity,
+  licenseType,
+  membership,
+  obligation,
+  sourceDocument,
+  tenant,
+} = schema;
 
 export const ISSUER_KINDS = schema.issuerKindEnum.enumValues;
 export type IssuerKind = (typeof ISSUER_KINDS)[number];
@@ -705,6 +714,105 @@ export async function archiveIssuer(db: Db, actor: Actor, id: string) {
       entityType: 'issuer',
       entityId: id,
       before: issuerSnapshot(current),
+    });
+  });
+}
+
+// ---------------------------------------------------------------- license types (S4.1)
+
+export const licenseTypeInput = z.object({ name: z.string().trim().min(1).max(200) });
+
+/** Every license type, active first by name, with how many active licenses use it. */
+export async function listLicenseTypes(db: Db, tenantId: string) {
+  return withTenant(db, tenantId, async (tx) => {
+    const [rows, docs] = await Promise.all([
+      tx.select().from(licenseType).orderBy(asc(licenseType.name)),
+      tx
+        .select({ id: sourceDocument.licenseTypeId, n: count() })
+        .from(sourceDocument)
+        .where(isNull(sourceDocument.archivedAt))
+        .groupBy(sourceDocument.licenseTypeId),
+    ]);
+    const byType = new Map(docs.map((d) => [d.id, d.n]));
+    return rows.map((r) => ({ ...r, licenseCount: byType.get(r.id) ?? 0 }));
+  });
+}
+
+export async function createLicenseType(db: Db, actor: Actor, input: unknown) {
+  const data = parse(licenseTypeInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    try {
+      const [row] = await tx
+        .insert(licenseType)
+        .values({ tenantId: actor.tenantId, name: data.name, createdBy: actor.userId })
+        .returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'license_type.created',
+        entityType: 'license_type',
+        entityId: row!.id,
+        after: { name: row!.name },
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+async function loadLicenseType(tx: Tx, id: string) {
+  if (!isId(id)) throw new CompanyError(['not_found']);
+  const [row] = await tx
+    .select()
+    .from(licenseType)
+    .where(and(eq(licenseType.id, id), isNull(licenseType.archivedAt)))
+    .for('update');
+  if (!row) throw new CompanyError(['not_found']);
+  return row;
+}
+
+export async function renameLicenseType(db: Db, actor: Actor, id: string, input: unknown) {
+  const data = parse(licenseTypeInput, input);
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadLicenseType(tx, id);
+    if (current.name === data.name) return current;
+    try {
+      const [row] = await tx
+        .update(licenseType)
+        .set({ name: data.name })
+        .where(eq(licenseType.id, id))
+        .returning();
+      await recordAudit(tx, {
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        action: 'license_type.updated',
+        entityType: 'license_type',
+        entityId: id,
+        before: { name: current.name },
+        after: { name: data.name },
+      });
+      return row!;
+    } catch (e) {
+      if (pgCode(e) === '23505') throw new CompanyError(['duplicate']);
+      throw e;
+    }
+  });
+}
+
+/** Archives a license type: gone from pickers; licenses that use it keep showing it. */
+export async function archiveLicenseType(db: Db, actor: Actor, id: string) {
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const current = await loadLicenseType(tx, id);
+    await tx.update(licenseType).set({ archivedAt: new Date() }).where(eq(licenseType.id, id));
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'license_type.archived',
+      entityType: 'license_type',
+      entityId: id,
+      before: { name: current.name },
     });
   });
 }

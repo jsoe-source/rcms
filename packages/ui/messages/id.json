@@ -175,7 +175,12 @@
       "newVersion": "Versi baru dari dokumen yang ada",
       "newVersionHint": "Misalnya perjanjian atau izin yang diperpanjang. Jenisnya sama dengan dokumen sebelumnya.",
       "previousVersion": "Versi sebelumnya",
-      "choosePrevious": "Pilih dokumen"
+      "choosePrevious": "Pilih dokumen",
+      "licenseType": "Jenis izin",
+      "noLicenseType": "Belum diatur",
+      "manageLicenseTypes": "Kelola jenis izin",
+      "licenseScope": "Cakupan",
+      "licenseScopeHint": "Apa yang dicakup izin, misalnya lini usaha, produk, atau kantor cabang."
     },
     "problems": {
       "type": "Jenis berkas ini tidak didukung.",
@@ -189,7 +194,8 @@
       "dates": "Tanggal berakhir tidak boleh sebelum tanggal berlaku.",
       "version": "Dokumen itu tidak dapat menerima dokumen ini sebagai versi berikutnya. Dokumen harus aktif, jenisnya sama, versi terbaru, dan tidak berlaku lebih lambat dari dokumen ini.",
       "renewal": "Lengkapi bagian perpanjangan: tunjuk siapa yang memperpanjang dokumen ini, atau tandai tidak perlu diperpanjang beserta alasannya.",
-      "attachment": "Sebuah lampiran tidak dapat disimpan, jadi tidak ada yang disimpan. Periksa berkas dan jenis lampiran."
+      "attachment": "Sebuah lampiran tidak dapat disimpan, jadi tidak ada yang disimpan. Periksa berkas dan jenis lampiran.",
+      "license_type": "Pilih jenis izin dari daftar. Jenis itu tidak tersedia."
     },
     "detail": {
       "back": "Semua dokumen",
@@ -767,7 +773,8 @@
       "issuers": "Penerbit",
       "renewals": "Perpanjangan",
       "attachmentTypes": "Jenis lampiran",
-      "reminders": "Pengingat"
+      "reminders": "Pengingat",
+      "licenseTypes": "Jenis izin"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -905,6 +912,15 @@
       "enable": "Kirim notifikasi melalui email",
       "notConfigured": "Email belum diatur di server ini (SMTP_URL dan EMAIL_FROM). Sampai diatur, email dicatat sebagai dilewati.",
       "hint": "Hanya notifikasi yang dibuat setelah email diaktifkan yang dikirim. Setiap email dicoba hingga 3 kali; hasilnya tampil di halaman Notifikasi."
+    },
+    "licenseTypes": {
+      "title": "Jenis izin",
+      "intro": "Jenis izin dan perizinan yang dimiliki perusahaan, untuk mengelompokkan daftar izin. Tidak ada daftar bawaan: tambahkan jenis yang berlaku untuk sektor dan regulator Anda.",
+      "add": "Tambah jenis izin",
+      "name": "Nama",
+      "licenses": "Izin",
+      "empty": "Belum ada jenis izin.",
+      "archiveHint": "Mengarsipkan jenis menghapusnya dari pilihan. Izin yang sudah memakainya tetap menampilkannya."
     }
   },
   "deadlines": {
@@ -968,6 +984,41 @@
       "sent": "Terkirim lewat email",
       "failed": "Email gagal",
       "skipped": "Email tidak dikirim"
+    }
+  },
+  "licenses": {
+    "title": "Izin & perizinan",
+    "intro": "Versi terbaru setiap izin yang dimiliki perusahaan, dengan tanggal berakhir dan penanggung jawab perpanjangannya. Izin adalah dokumen berjenis \"Izin\"; tenggat perpanjangan, pengingat, dan bukti berlaku seperti dokumen lain.",
+    "add": "Tambah izin",
+    "empty": "Belum ada izin. Unggah dokumen berjenis \"Izin\" untuk menambahkannya.",
+    "number": "No. {number}",
+    "typeNotSet": "Jenis belum diatur",
+    "allEntities": "Semua entitas",
+    "renewalDue": "Perpanjangan jatuh tempo {date}",
+    "columns": {
+      "license": "Izin",
+      "type": "Jenis",
+      "entity": "Entitas hukum",
+      "issuer": "Penerbit",
+      "expires": "Berakhir",
+      "status": "Status",
+      "renewal": "Perpanjangan"
+    },
+    "renewal": {
+      "tracked": "Perpanjangan dipantau",
+      "not_renewed": "Tidak diperpanjang",
+      "undecided": "Belum ada penanggung jawab perpanjangan"
+    },
+    "filters": {
+      "words": "Cari",
+      "placeholder": "Judul, nomor izin, atau cakupan",
+      "any": "Semua",
+      "within": "Berakhir dalam",
+      "days": "{days} hari",
+      "apply": "Terapkan",
+      "clear": "Hapus filter",
+      "count": "{count} izin",
+      "noMatch": "Tidak ada izin yang cocok dengan filter ini."
     }
   }
 }

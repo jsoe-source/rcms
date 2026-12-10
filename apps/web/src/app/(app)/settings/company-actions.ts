@@ -6,6 +6,9 @@ import { requirePermission } from '@/lib/authorize';
 import {
   archiveDepartment,
   archiveIssuer,
+  archiveLicenseType,
+  createLicenseType,
+  renameLicenseType,
   createIssuer,
   updateIssuer,
   archiveLegalEntity,
@@ -259,4 +262,23 @@ export async function setEmailNotificationsAction(_: CompanyFormState, f: FormDa
   return run('tenant.manage', '/settings/reminders', async (a) => {
     await setEmailNotifications(getDb(), a, f.get('emailNotifications') === 'on');
   });
+}
+
+/** License types (S4.1). */
+export async function createLicenseTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/license-types', (a) =>
+    createLicenseType(getDb(), a, { name: str(f, 'name') }),
+  );
+}
+
+export async function renameLicenseTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/license-types', (a) =>
+    renameLicenseType(getDb(), a, str(f, 'id'), { name: str(f, 'name') }),
+  );
+}
+
+export async function archiveLicenseTypeAction(_: CompanyFormState, f: FormData) {
+  return run('tenant.manage', '/settings/license-types', (a) =>
+    archiveLicenseType(getDb(), a, str(f, 'id')),
+  );
 }

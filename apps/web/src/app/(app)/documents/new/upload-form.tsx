@@ -24,6 +24,8 @@ export interface VersionCandidate {
   kind: string;
   issuerId: string | null;
   legalEntityId: string | null;
+  licenseTypeId: string | null;
+  licenseScope: string | null;
   versionNo: number | null;
   familyTitle: string | null;
 }
@@ -39,6 +41,8 @@ export function UploadForm({
   previousRenewal,
   attachmentTypes,
   canManageAttachmentTypes,
+  licenseTypes,
+  initialKind,
 }: {
   kinds: string[];
   legalEntities: { id: string; name: string }[];
@@ -53,6 +57,10 @@ export function UploadForm({
   previousRenewal?: Partial<RenewalValues>;
   attachmentTypes: AttachmentTypeOption[];
   canManageAttachmentTypes: boolean;
+  /** Active license types (S4.1), shown when the document is a license. */
+  licenseTypes: { id: string; name: string }[];
+  /** Preselected document type, e.g. "license" from the license register. */
+  initialKind?: string;
 }) {
   const t = useTranslations('documents');
   const router = useRouter();
@@ -61,7 +69,7 @@ export function UploadForm({
   const preset = candidates.find((c) => c.id === previousId);
   // Standalone is the default (R8.1.1); a version history only when chosen.
   const [mode, setMode] = useState<'standalone' | 'version'>(preset ? 'version' : 'standalone');
-  const [kind, setKind] = useState(preset?.kind ?? 'regulation');
+  const [kind, setKind] = useState(preset?.kind ?? initialKind ?? 'regulation');
   const [expiresOn, setExpiresOn] = useState('');
   const [renewalProblems, setRenewalProblems] = useState<string[]>([]);
   const [attachmentProblem, setAttachmentProblem] = useState<string | null>(null);
@@ -110,6 +118,8 @@ export function UploadForm({
         'effectiveOn',
         'expiresOn',
         'legalEntityId',
+        'licenseTypeId',
+        'licenseScope',
       ]) {
         fields[name] = String(form.get(name) ?? '');
       }
@@ -239,6 +249,43 @@ export function UploadForm({
           </span>
         </label>
       </div>
+      {kind === 'license' ? (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-sm font-medium">{t('form.licenseType')}</span>
+            <select
+              name="licenseTypeId"
+              defaultValue={preset?.licenseTypeId ?? ''}
+              className={input}
+            >
+              <option value="">{t('form.noLicenseType')}</option>
+              {licenseTypes.map((lt) => (
+                <option key={lt.id} value={lt.id}>
+                  {lt.name}
+                </option>
+              ))}
+            </select>
+            {canManageIssuers ? (
+              <Link
+                href="/settings/license-types"
+                className="mt-1 block text-xs text-slate-500 underline"
+              >
+                {t('form.manageLicenseTypes')}
+              </Link>
+            ) : null}
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium">{t('form.licenseScope')}</span>
+            <input
+              name="licenseScope"
+              maxLength={500}
+              defaultValue={preset?.licenseScope ?? ''}
+              className={input}
+            />
+            <span className="mt-1 block text-xs text-slate-500">{t('form.licenseScopeHint')}</span>
+          </label>
+        </div>
+      ) : null}
       <label className="block">
         <span className="text-sm font-medium">{t('form.reference')}</span>
         <input name="reference" maxLength={500} className={input} />

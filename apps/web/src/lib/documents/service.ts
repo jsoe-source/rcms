@@ -35,7 +35,7 @@ import { attachmentFileInput, type CheckedAttachment, MAX_ATTACHMENTS } from './
 import { addAttachmentsInTx, AttachmentError } from './attachments';
 import type { ObjectStorage } from './storage';
 
-const { clause, issuer, legalEntity, obligation, sourceDocument } = schema;
+const { clause, issuer, legalEntity, licenseType, obligation, sourceDocument } = schema;
 
 export interface Actor {
   tenantId: string;
@@ -56,7 +56,8 @@ export type UploadProblem =
   | 'dates' // expiry before the effective date
   | 'version' // the chosen previous version cannot take this document as its next version
   | 'renewal' // the renewal section is incomplete (see UploadError.details)
-  | 'attachment'; // an attachment could not be saved (details: its problem)
+  | 'attachment' // an attachment could not be saved (details: its problem)
+  | 'license_type'; // choose an active license type (S4.1)
 
 export class UploadError extends Error {
   constructor(
@@ -120,6 +121,12 @@ export const completeUploadInput = z.object({
     .union([z.uuid(), z.literal('')])
     .optional()
     .transform((v) => v || null),
+  /** Licenses only (S4.1); ignored for other document types. */
+  licenseTypeId: z
+    .union([z.uuid(), z.literal('')])
+    .optional()
+    .transform((v) => v || null),
+  licenseScope: optionalText,
   /** Renewal decision (R8.2); required for contracts and licenses with an expiry date. */
   renewal: renewalInput.optional(),
   /** Files that belong to this document, saved in the same step (R8.3). */
@@ -134,6 +141,23 @@ export const completeUploadInput = z.object({
 /** An expiry date cannot come before the effective date. */
 function assertDates(d: { effectiveOn: string | null; expiresOn: string | null }) {
   if (d.effectiveOn && d.expiresOn && d.expiresOn < d.effectiveOn) throw new UploadError('dates');
+}
+
+/** License fields belong to licenses only; other document types never keep them. */
+function licenseFields<
+  T extends { kind: string; licenseTypeId: string | null; licenseScope: string | null },
+>(d: T): T {
+  return d.kind === 'license' ? d : { ...d, licenseTypeId: null, licenseScope: null };
+}
+
+/** A license type can be chosen only while it is active in this company. */
+async function assertActiveLicenseType(tx: Tx, id: string | null) {
+  if (!id) return;
+  const [row] = await tx
+    .select({ id: licenseType.id })
+    .from(licenseType)
+    .where(and(eq(licenseType.id, id), isNull(licenseType.archivedAt)));
+  if (!row) throw new UploadError('license_type');
 }
 
 /** An issuer can be chosen only while it is active in this company. */
@@ -210,7 +234,7 @@ export async function completeUpload(
   input: z.input<typeof completeUploadInput>,
   renewalText?: RenewalText,
 ): Promise<CompleteUploadResult> {
-  const doc = completeUploadInput.parse(input);
+  const doc = licenseFields(completeUploadInput.parse(input));
   assertDates(doc);
   const { bytes, sha256 } = await checkUploadedFile(db, storage, actor, doc);
   // Attachments are checked the same way; a refused one stops the whole upload.
@@ -232,6 +256,7 @@ export async function completeUpload(
 
   const record = withTenant(db, actor.tenantId, async (tx) => {
     await assertActiveIssuer(tx, doc.issuerId);
+    await assertActiveLicenseType(tx, doc.licenseTypeId);
     const [existing] = await tx
       .select({ id: sourceDocument.id, storageKey: sourceDocument.storageKey })
       .from(sourceDocument)
@@ -256,6 +281,8 @@ export async function completeUpload(
         title: doc.title,
         reference: doc.reference,
         issuerId: doc.issuerId,
+        licenseTypeId: doc.licenseTypeId,
+        licenseScope: doc.licenseScope,
         issuedOn: doc.issuedOn,
         effectiveOn: doc.effectiveOn,
         expiresOn: doc.expiresOn,
@@ -279,6 +306,9 @@ export async function completeUpload(
         title: row!.title,
         reference: row!.reference,
         issuerId: row!.issuerId,
+        ...(row!.kind === 'license'
+          ? { licenseTypeId: row!.licenseTypeId, licenseScope: row!.licenseScope }
+          : {}),
         fileName: row!.fileName,
         sizeBytes: row!.sizeBytes,
         sha256,
@@ -441,6 +471,8 @@ export const documentDetailsInput = completeUploadInput.pick({
   effectiveOn: true,
   expiresOn: true,
   legalEntityId: true,
+  licenseTypeId: true,
+  licenseScope: true,
 });
 
 const DETAIL_FIELDS = [
@@ -452,6 +484,8 @@ const DETAIL_FIELDS = [
   'effectiveOn',
   'expiresOn',
   'legalEntityId',
+  'licenseTypeId',
+  'licenseScope',
 ] as const;
 
 /** Edits a document's details (not its file). Audits the fields that changed. */
@@ -461,7 +495,7 @@ export async function updateDocumentDetails(
   id: string,
   input: z.input<typeof documentDetailsInput>,
 ) {
-  const data = documentDetailsInput.parse(input);
+  const data = licenseFields(documentDetailsInput.parse(input));
   assertDates(data);
   if (!z.uuid().safeParse(id).success) throw new UploadError('missing');
   return withTenant(db, actor.tenantId, async (tx) => {
@@ -473,6 +507,10 @@ export async function updateDocumentDetails(
     if (!current) throw new UploadError('missing');
     // An archived issuer may stay on a document that already has it.
     if (data.issuerId !== current.issuerId) await assertActiveIssuer(tx, data.issuerId);
+    // Likewise an archived license type.
+    if (data.licenseTypeId !== current.licenseTypeId) {
+      await assertActiveLicenseType(tx, data.licenseTypeId);
+    }
     const changed = DETAIL_FIELDS.filter((k) => (current[k] ?? null) !== (data[k] ?? null));
     if (changed.length === 0) return current;
     const [row] = await tx
@@ -545,8 +583,15 @@ export async function getDocument(db: Db, tenantId: string, id: string) {
           .from(legalEntity)
           .where(eq(legalEntity.id, doc.legalEntityId))
       : [];
+    const [licenseTypeRow] = doc.licenseTypeId
+      ? await tx
+          .select({ name: licenseType.name })
+          .from(licenseType)
+          .where(eq(licenseType.id, doc.licenseTypeId))
+      : [];
     return {
       ...doc,
+      licenseTypeName: licenseTypeRow?.name ?? null,
       legalEntityName: entity?.name ?? null,
       issuerName: issuerRow?.name ?? null,
       issuerShortName: issuerRow?.shortName ?? null,
