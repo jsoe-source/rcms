@@ -1,3 +1,4 @@
+import { BUSINESS_DAY_RULES } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -17,8 +18,9 @@ export const dynamic = 'force-dynamic';
 /** Kinds of staff license and certificate (S4.2). No built-in list. */
 export default async function CertificationTypesPage() {
   const session = await requirePermission('tenant.manage');
-  const [t, types, issuers] = await Promise.all([
+  const [t, tObl, types, issuers] = await Promise.all([
     getTranslations('company'),
+    getTranslations('obligations'),
     listCertificationTypes(getDb(), session.tenantId),
     listIssuers(getDb(), session.tenantId),
   ]);
@@ -52,6 +54,30 @@ export default async function CertificationTypesPage() {
           <option value={c.issuerId}>{c.issuerName}</option>
         ) : null}
       </select>
+      <input
+        name="renewalLeadDays"
+        type="number"
+        min={0}
+        max={3650}
+        step={1}
+        defaultValue={c?.renewalLeadDays ?? ''}
+        placeholder={t('certificationTypes.leadDays')}
+        aria-label={t('certificationTypes.leadDays')}
+        className={`${input} w-48`}
+      />
+      <select
+        name="renewalBusinessDayRule"
+        defaultValue={c?.renewalBusinessDayRule ?? ''}
+        aria-label={t('certificationTypes.businessDayRule')}
+        className={input}
+      >
+        <option value="">{t('certificationTypes.noRule')}</option>
+        {BUSINESS_DAY_RULES.map((r) => (
+          <option key={r} value={r}>
+            {tObl(`businessDayRules.${r}`)}
+          </option>
+        ))}
+      </select>
     </>
   );
   return (
@@ -71,6 +97,7 @@ export default async function CertificationTypesPage() {
             {t('add')}
           </button>
         </ActionForm>
+        <p className="mt-2 text-xs text-slate-500">{t('certificationTypes.renewalHint')}</p>
       </section>
 
       {active.length === 0 ? (

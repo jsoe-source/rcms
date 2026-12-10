@@ -116,6 +116,20 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
       o.businessDayRule ? t(`businessDayRules.${o.businessDayRule}`) : '—',
     ],
     [t('detail.origin'), t(`origins.${o.origin}`)],
+    ...(o.staffLicensePersonId
+      ? ([
+          [
+            t('detail.staffLicense'),
+            <Link
+              key="staff-license"
+              href={`/people/${o.staffLicensePersonId}`}
+              className="text-sky-800 underline"
+            >
+              {o.staffLicenseTypeName} · {o.staffLicensePersonName}
+            </Link>,
+          ],
+        ] as [string, React.ReactNode][])
+      : []),
     [t('form.reminders'), reminderText],
   ];
 

@@ -98,7 +98,7 @@ export interface RenewalText {
   evidence: string;
 }
 
-type ObligationRow = typeof obligation.$inferSelect;
+export type ObligationRow = typeof obligation.$inferSelect;
 
 async function liveRenewal(tx: Tx, documentId: string): Promise<ObligationRow | undefined> {
   const [row] = await tx
@@ -116,7 +116,7 @@ async function liveRenewal(tx: Tx, documentId: string): Promise<ObligationRow | 
 }
 
 /** The obligation form's fields, from an existing row. */
-function inputOf(o: ObligationRow): ParsedInput {
+export function inputOf(o: ObligationRow): ParsedInput {
   return {
     title: o.title,
     description: o.description,
@@ -135,7 +135,7 @@ function inputOf(o: ObligationRow): ParsedInput {
   };
 }
 
-const asRenewalError = (error: unknown) =>
+export const asRenewalError = (error: unknown) =>
   error instanceof ObligationError ? new RenewalError(error.problems) : error;
 
 /**
@@ -286,11 +286,28 @@ export async function completeRenewalInTx(
 ) {
   const live = await liveRenewal(tx, previousId);
   if (!live) return;
+  await finishRenewalInTx(tx, actor, live, 'renewed_by_new_version', {
+    evidenceDocumentId: newVersionId,
+  });
+}
+
+/**
+ * The thing was renewed: open deadlines of the renewal obligation are
+ * completed with `evidence` in their audit events, and the obligation retired.
+ * Shared with staff license renewals (S4.2).
+ */
+export async function finishRenewalInTx(
+  tx: Tx,
+  actor: Actor,
+  live: ObligationRow,
+  note: string,
+  evidence: Record<string, string>,
+) {
   const done = await tx
     .update(occurrence)
     .set({
       status: 'completed',
-      statusNote: 'renewed_by_new_version',
+      statusNote: note,
       statusChangedAt: new Date(),
       statusChangedBy: actor.userId,
     })
@@ -308,7 +325,7 @@ export async function completeRenewalInTx(
       action: 'occurrence.completed',
       entityType: 'occurrence',
       entityId: o.id,
-      after: { status: 'completed', reason: 'renewed', evidenceDocumentId: newVersionId },
+      after: { status: 'completed', reason: 'renewed', ...evidence },
     });
   }
   await retireInTx(tx, actor, live, 'renewed');

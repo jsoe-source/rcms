@@ -1,7 +1,8 @@
-import { can, jakartaToday } from '@rcms/core';
+import { can, jakartaToday, obligationCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -10,6 +11,7 @@ import { archivePersonAction, archiveStaffLicenseAction, updatePersonAction } fr
 import { PeopleForm } from '../people-form';
 import { PersonFields } from '../person-fields';
 import { StaffLicenseForm } from './staff-license-form';
+import { StaffRenewalForm } from './staff-renewal-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +33,15 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   ]);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
+  const renewalOptions = {
+    members: options.members,
+    departments: options.departments,
+    defaults: [],
+  };
+  const typeDefaults = (typeId: string) => {
+    const c = options.types.find((x) => x.id === typeId);
+    return c ? { leadDays: c.renewalLeadDays, businessDayRule: c.renewalBusinessDayRule } : null;
+  };
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -74,52 +85,112 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {p.licenses.map((l) => (
-                    <tr key={l.id} className="align-top">
-                      <td className="py-2">
-                        <span className="font-medium">{l.typeName}</span>
-                        {l.issuerName ? (
-                          <span className="block text-xs text-slate-500">
-                            {l.issuerShortName ?? l.issuerName}
-                          </span>
-                        ) : null}
-                      </td>
-                      <td className="py-2 text-slate-600">
-                        {l.licenseNumber ?? '—'}
-                        {l.fileName ? (
-                          <a
-                            href={`/staff-licenses/${l.id}`}
-                            className="block text-xs text-sky-800 underline"
-                          >
-                            {l.fileName}
-                          </a>
-                        ) : null}
-                      </td>
-                      <td className="py-2">
-                        {l.status === 'no_expiry' ? (
-                          <span className="text-slate-500">{t('licenses.noExpiry')}</span>
-                        ) : (
-                          <>
-                            {date(l.expiresOn)}
-                            {l.status === 'expired' ? (
-                              <span className="ml-2 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">
-                                {t('licenses.expired')}
+                    <Fragment key={l.id}>
+                      <tr className="align-top">
+                        <td className="py-2">
+                          <span className="font-medium">{l.typeName}</span>
+                          {l.issuerName ? (
+                            <span className="block text-xs text-slate-500">
+                              {l.issuerShortName ?? l.issuerName}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="py-2 text-slate-600">
+                          {l.licenseNumber ?? '—'}
+                          {l.fileName ? (
+                            <a
+                              href={`/staff-licenses/${l.id}`}
+                              className="block text-xs text-sky-800 underline"
+                            >
+                              {l.fileName}
+                            </a>
+                          ) : null}
+                        </td>
+                        <td className="py-2">
+                          {l.status === 'no_expiry' ? (
+                            <span className="text-slate-500">{t('licenses.noExpiry')}</span>
+                          ) : (
+                            <>
+                              {date(l.expiresOn)}
+                              {l.status === 'expired' ? (
+                                <span className="ml-2 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">
+                                  {t('licenses.expired')}
+                                </span>
+                              ) : null}
+                            </>
+                          )}
+                        </td>
+                        <td className="py-2 text-right">
+                          {canWrite ? (
+                            <form action={archiveStaffLicenseAction}>
+                              <input type="hidden" name="licenseId" value={l.id} />
+                              <input type="hidden" name="personId" value={p.id} />
+                              <button type="submit" className="text-xs text-slate-500 underline">
+                                {t('remove')}
+                              </button>
+                            </form>
+                          ) : null}
+                        </td>
+                      </tr>
+                      {l.expiresOn ? (
+                        <tr className="border-t-0">
+                          <td colSpan={4} className="pb-3 text-xs">
+                            <span className="font-medium text-slate-700">
+                              {t('renewal.title')}:{' '}
+                            </span>
+                            {l.renewal ? (
+                              <>
+                                {l.renewal.status === 'draft'
+                                  ? t('renewal.draft')
+                                  : l.renewal.picName
+                                    ? t('renewal.tracked', {
+                                        pic: l.renewal.picName,
+                                        due: date(l.renewal.dueOn),
+                                      })
+                                    : t('renewal.trackedNoPic', {
+                                        due: date(l.renewal.dueOn),
+                                      })}{' '}
+                                <Link
+                                  href={`/obligations/${l.renewal.obligationId}`}
+                                  className="text-sky-800 underline"
+                                >
+                                  {t('renewal.open', { number: obligationCode(l.renewal.number) })}
+                                </Link>
+                              </>
+                            ) : l.renewalPlan === 'not_renewed' ? (
+                              <span className="text-slate-600">
+                                {t('renewal.notRequired', { reason: l.noRenewalReason ?? '' })}
                               </span>
+                            ) : (
+                              <span className="text-amber-800">{t('renewal.missing')}</span>
+                            )}
+                            {canWrite ? (
+                              <details className="mt-1">
+                                <summary className="cursor-pointer text-slate-600 underline">
+                                  {t('renewal.change')}
+                                </summary>
+                                <StaffRenewalForm
+                                  personId={p.id}
+                                  licenseId={l.id}
+                                  options={renewalOptions}
+                                  fallback={typeDefaults(l.certificationTypeId)}
+                                  initial={{
+                                    plan: l.renewalPlan,
+                                    reason: l.noRenewalReason,
+                                    leadDays: l.renewalLeadDays,
+                                    picUserId: l.renewal?.picUserId ?? null,
+                                    backupPicUserId: l.renewal?.backupPicUserId ?? null,
+                                    departmentId: l.renewal?.departmentId ?? null,
+                                    riskRating: l.renewal?.riskRating ?? null,
+                                    businessDayRule: l.renewal?.businessDayRule ?? null,
+                                  }}
+                                />
+                              </details>
                             ) : null}
-                          </>
-                        )}
-                      </td>
-                      <td className="py-2 text-right">
-                        {canWrite ? (
-                          <form action={archiveStaffLicenseAction}>
-                            <input type="hidden" name="licenseId" value={l.id} />
-                            <input type="hidden" name="personId" value={p.id} />
-                            <button type="submit" className="text-xs text-slate-500 underline">
-                              {t('remove')}
-                            </button>
-                          </form>
-                        ) : null}
-                      </td>
-                    </tr>
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
@@ -130,7 +201,18 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   <summary className="cursor-pointer text-sm font-medium">
                     {t('licenses.add')}
                   </summary>
-                  <StaffLicenseForm personId={p.id} types={options.types} />
+                  <StaffLicenseForm
+                    personId={p.id}
+                    types={options.types}
+                    renewalOptions={renewalOptions}
+                    held={p.licenses.map((l) => ({
+                      id: l.id,
+                      certificationTypeId: l.certificationTypeId,
+                      label: [l.typeName, l.licenseNumber, l.expiresOn ? date(l.expiresOn) : null]
+                        .filter(Boolean)
+                        .join(' · '),
+                    }))}
+                  />
                 </details>
               ) : (
                 <p className="mt-3 text-sm text-slate-500">

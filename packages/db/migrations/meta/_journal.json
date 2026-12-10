@@ -141,6 +141,13 @@
       "when": 1796879314645,
       "tag": "0019_remove_cpd",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796879587225,
+      "tag": "0020_staff_license_renewals",
+      "breakpoints": true
     }
   ]
 }

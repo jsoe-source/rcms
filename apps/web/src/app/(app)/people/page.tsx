@@ -113,6 +113,7 @@ export default async function PeoplePage({
           <select name="attention" defaultValue={filters.attention ?? ''} className={field}>
             <option value="">{t('filters.any')}</option>
             <option value="expired">{t('filters.expired')}</option>
+            <option value="no_renewal">{t('filters.noRenewal')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -160,6 +161,7 @@ export default async function PeoplePage({
             <tbody className="divide-y divide-slate-100">
               {rows.map((p) => {
                 const expired = p.licenses.filter((l) => l.status === 'expired').length;
+                const noRenewal = p.licenses.filter((l) => l.renewalGap).length;
                 return (
                   <tr key={p.id} className="align-top hover:bg-slate-50">
                     <td className="px-4 py-2">
@@ -190,7 +192,12 @@ export default async function PeoplePage({
                           {t('expiredCount', { count: expired })}
                         </p>
                       ) : null}
-                      {!expired ? <span className="text-slate-400">—</span> : null}
+                      {noRenewal ? (
+                        <p className="text-amber-800">
+                          {t('noRenewalCount', { count: noRenewal })}
+                        </p>
+                      ) : null}
+                      {!expired && !noRenewal ? <span className="text-slate-400">—</span> : null}
                     </td>
                   </tr>
                 );

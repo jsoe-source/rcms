@@ -516,7 +516,8 @@
       "manual": "Entered by hand",
       "import": "Imported",
       "ai_confirmed": "AI suggestion, confirmed by a person",
-      "document_renewal": "Renewal of a document"
+      "document_renewal": "Renewal of a document",
+      "staff_license_renewal": "Renewal of a staff license"
     },
     "form": {
       "newHeading": "New obligation",
@@ -595,7 +596,8 @@
       "system": "System",
       "remindersCustom": "{days} days before each due date (own schedule)",
       "remindersCompany": "{days} days before each due date (company schedule)",
-      "remindersUnset": "None: the company schedule for this risk rating is not set"
+      "remindersUnset": "None: the company schedule for this risk rating is not set",
+      "staffLicense": "Staff license"
     },
     "actions": {
       "created": "Created",
@@ -932,7 +934,11 @@
       "noIssuer": "No issuer",
       "holders": "Holders",
       "empty": "No certification types yet.",
-      "archiveHint": "Archiving a type removes it from the pickers. Licenses that already use it keep it."
+      "archiveHint": "Archiving a type removes it from the pickers. Licenses that already use it keep it.",
+      "leadDays": "Renewal due (days before expiry)",
+      "businessDayRule": "Weekend and holiday rule",
+      "noRule": "No default rule",
+      "renewalHint": "Optional defaults for renewal obligations of this type. They prefill the renewal section when a license is added. Nothing is assumed when they are empty."
     }
   },
   "deadlines": {
@@ -1079,7 +1085,8 @@
       "apply": "Apply",
       "clear": "Clear",
       "count": "{count, plural, one {# person} other {# people}}",
-      "noMatch": "No people match these filters."
+      "noMatch": "No people match these filters.",
+      "noRenewal": "No renewal owner"
     },
     "licenses": {
       "title": "Licenses and certificates",
@@ -1095,7 +1102,10 @@
       "file": "Copy of the license (optional)",
       "add": "Add a license or certificate",
       "noTypes": "Add certification types in Settings first.",
-      "manageTypes": "Certification types"
+      "manageTypes": "Certification types",
+      "replaces": "Replaces",
+      "replacesNone": "Nothing (not a renewal)",
+      "replacesHint": "Choose the license this one renews. Its renewal deadline is marked done and the old license is archived."
     },
     "problems": {
       "invalid": "Some details are not valid. Check them and try again.",
@@ -1109,7 +1119,21 @@
       "extension": "The file name does not match its type.",
       "content": "The file content does not match its type.",
       "missing": "The upload did not arrive. Try again.",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "replaces": "The license to replace must be an active license of the same type held by this person."
+    },
+    "noRenewalCount": "{count, plural, one {# license without a renewal owner} other {# licenses without a renewal owner}}",
+    "renewal": {
+      "title": "Renewal",
+      "tracked": "Renewal by {pic}, due {due}.",
+      "trackedNoPic": "Renewal due {due}.",
+      "draft": "The renewal obligation is still a draft with no deadline. Open it to see what is missing.",
+      "open": "Open {number}",
+      "notRequired": "Renewal not required: {reason}",
+      "missing": "No renewal owner yet.",
+      "change": "Change renewal",
+      "obligationTitle": "Renew {type}: {person}",
+      "evidence": "The renewed license, added on the person’s page as a license that replaces this one."
     }
   }
 }

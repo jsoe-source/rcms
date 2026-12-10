@@ -34,6 +34,7 @@ export function RenewalFields({
   initial,
   note,
   problems = [],
+  fallback: fallbackOverride,
 }: {
   kind: string;
   options: RenewalOptions;
@@ -41,6 +42,8 @@ export function RenewalFields({
   /** A line under the heading, such as "Prefilled from the previous version". */
   note?: string;
   problems?: string[];
+  /** Lead time and rule defaults from elsewhere, such as a certification type (S4.2). */
+  fallback?: { leadDays: number | null; businessDayRule: string | null } | null;
 }) {
   const t = useTranslations('documents.renewal');
   const tObl = useTranslations('obligations');
@@ -50,7 +53,10 @@ export function RenewalFields({
     initial?.leadDays === null || initial?.leadDays === undefined ? null : String(initial.leadDays),
   );
   const [rule, setRule] = useState<string | null>(initial?.businessDayRule ?? null);
-  const fallback = options.defaults.find((d) => d.documentKind === kind);
+  const fallback =
+    fallbackOverride !== undefined
+      ? fallbackOverride
+      : options.defaults.find((d) => d.documentKind === kind);
   const plans = required
     ? (['renew', 'not_renewed'] as const)
     : (['', 'renew', 'not_renewed'] as const);
@@ -149,12 +155,14 @@ export function RenewalFields({
               min={0}
               max={3650}
               step={1}
-              value={leadDays ?? (fallback ? String(fallback.leadDays) : '')}
+              value={leadDays ?? (fallback?.leadDays != null ? String(fallback.leadDays) : '')}
               onChange={(e) => setLeadDays(e.target.value)}
               className={input}
             />
             <span className="mt-1 block text-xs text-slate-500">
-              {fallback ? t('leadDaysDefault', { days: fallback.leadDays }) : t('noDefault')}
+              {fallback?.leadDays != null
+                ? t('leadDaysDefault', { days: fallback.leadDays })
+                : t('noDefault')}
             </span>
           </label>
           <label className="block">
