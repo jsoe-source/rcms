@@ -20,6 +20,9 @@ export const SOURCE_FILE_TYPES = {
   'image/png': { extensions: ['png'], family: 'png' },
   'image/jpeg': { extensions: ['jpg', 'jpeg'], family: 'jpeg' },
   'text/plain': { extensions: ['txt'], family: 'text' },
+  // Saved emails (S5.3), for example a regulator's query that came by email.
+  'message/rfc822': { extensions: ['eml'], family: 'text' },
+  'application/vnd.ms-outlook': { extensions: ['msg'], family: 'ole' },
 } as const;
 
 export type SourceMimeType = keyof typeof SOURCE_FILE_TYPES;

@@ -1316,6 +1316,44 @@
       "log_replyAction": "Catat surat balasan",
       "mark_waiting": "Balasan sudah dikirim. Tandai peristiwa sebagai menunggu regulator?",
       "close": "Regulator sudah menjawab setelah balasan Anda. Tutup perkara jika tidak ada yang tersisa."
+    },
+    "files": {
+      "title": "Berkas",
+      "none": "Belum ada berkas. Tambahkan surat, pertanyaan, email, atau balasan.",
+      "choose": "Pilih berkas",
+      "add": "Unggah",
+      "uploading": "Mengunggah {name}…",
+      "description": "Keterangan",
+      "descriptionPlaceholder": "Keterangan untuk berkas ini (opsional)",
+      "types": "PDF, Word, Excel, gambar, teks, dan email tersimpan (.eml, .msg), maksimal 50 MB per berkas. Anda dapat memilih beberapa berkas sekaligus.",
+      "added": "Ditambahkan oleh {name} pada {date} · {size} KB",
+      "archive": "Arsipkan",
+      "problems": {
+        "invalid": "Pilih minimal satu berkas.",
+        "type": "Jenis berkas tersebut tidak diterima.",
+        "extension": "Nama berkas tidak sesuai dengan jenisnya.",
+        "size": "Berkas terlalu besar.",
+        "content": "Isi berkas tidak sesuai dengan jenisnya.",
+        "missing": "Unggahan tidak sampai. Coba lagi.",
+        "not_found": "Peristiwa ini sudah tidak ada.",
+        "failed": "Berkas tidak dapat disimpan. Coba lagi."
+      }
+    },
+    "calendar": {
+      "title": "Kalender regulator",
+      "intro": "Peristiwa regulator, batas tanggapan yang masih terbuka, dan tenggat kewajiban dari dokumen yang diterbitkan regulator, per bulan.",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "today": "Bulan ini",
+      "allRegulators": "Semua regulator",
+      "responseDue": "Batas tanggapan",
+      "deadline": "Tenggat",
+      "empty": "Tidak ada apa pun di kalender bulan ini.",
+      "legend": {
+        "event": "Peristiwa",
+        "response": "Batas tanggapan",
+        "deadline": "Tenggat kewajiban"
+      }
     }
   }
 }

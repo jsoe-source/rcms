@@ -3,6 +3,9 @@ import {
   canLinkParent,
   eventCode,
   followUpPrompts,
+  monthGrid,
+  parseMonth,
+  shiftMonth,
   parseEventCode,
   responseCountdown,
   suggestRespondBy,
@@ -71,5 +74,28 @@ describe('event response deadlines (S5.2)', () => {
     ).toEqual(['close']);
     expect(followUpPrompts({ ...q, status: 'closed' }, [])).toEqual([]);
     expect(followUpPrompts({ kind: 'meeting', status: 'open' }, [])).toEqual([]);
+  });
+});
+
+describe('regulator calendar (S5.3)', () => {
+  it('parses and shifts months', () => {
+    expect(parseMonth('2027-02')).toBe('2027-02');
+    expect(parseMonth('2027-13')).toBeNull();
+    expect(parseMonth(undefined)).toBeNull();
+    expect(shiftMonth('2027-01', -1)).toBe('2026-12');
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+  });
+
+  it('lays out a month in Monday-first weeks', () => {
+    // February 2027 starts on a Monday and has 28 days: exactly four weeks.
+    const feb = monthGrid('2027-02');
+    expect(feb).toHaveLength(4);
+    expect(feb[0]![0]).toBe('2027-02-01');
+    expect(feb[3]![6]).toBe('2027-02-28');
+    // December 2026 starts on a Tuesday: the first week begins on 30 November.
+    const dec = monthGrid('2026-12');
+    expect(dec[0]![0]).toBe('2026-11-30');
+    expect(dec.at(-1)![6]).toBe('2027-01-03');
+    expect(dec.every((w) => w.length === 7)).toBe(true);
   });
 });

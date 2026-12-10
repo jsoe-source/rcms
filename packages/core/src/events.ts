@@ -103,3 +103,39 @@ export function followUpPrompts(
   if (answered) return ['close'];
   return event.status === 'open' ? ['mark_waiting'] : [];
 }
+
+// ------------------------------------------------ regulator calendar (S5.3)
+
+/** "2027-02" from a typed month, or null when it is not a real month. */
+export function parseMonth(text: string | undefined | null): string | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(text ?? '');
+  if (!m) return null;
+  const month = Number(m[2]);
+  return Number(m[1]) >= 1900 && month >= 1 && month <= 12 ? `${m[1]}-${m[2]}` : null;
+}
+
+/** The month before or after `month` ("2027-01" ± 1). */
+export function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const index = y * 12 + (m - 1) + by;
+  return `${String(Math.floor(index / 12)).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`;
+}
+
+/**
+ * The weeks of a month view, Monday first, as dates. Days outside the month
+ * fill the first and last week. Pure calendar arithmetic in UTC, so the
+ * result never depends on the server's time zone.
+ */
+export function monthGrid(month: string): string[][] {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const first = Date.UTC(y, m - 1, 1);
+  const last = Date.UTC(y, m, 0);
+  const back = (new Date(first).getUTCDay() + 6) % 7; // days since Monday
+  const forward = (7 - new Date(last).getUTCDay()) % 7; // days until Sunday
+  const weeks: string[][] = [];
+  for (let t = first - back * 86_400_000; t <= last + forward * 86_400_000; t += 86_400_000) {
+    if (weeks.length === 0 || weeks.at(-1)!.length === 7) weeks.push([]);
+    weeks.at(-1)!.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return weeks;
+}

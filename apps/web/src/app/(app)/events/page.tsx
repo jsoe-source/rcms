@@ -54,14 +54,19 @@ export default async function EventsPage({
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PageHeading>{t('title')}</PageHeading>
-        {can(session.role, 'obligation.write') ? (
-          <Link
-            href="/events/new"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            {t('new')}
+        <div className="flex items-center gap-3">
+          <Link href="/events/calendar" className="text-sm text-sky-800 underline">
+            {t('calendar.title')}
           </Link>
-        ) : null}
+          {can(session.role, 'obligation.write') ? (
+            <Link
+              href="/events/new"
+              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            >
+              {t('new')}
+            </Link>
+          ) : null}
+        </div>
       </div>
       <p className="mt-2 text-slate-600">{t('intro')}</p>
 
