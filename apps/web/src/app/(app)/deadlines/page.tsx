@@ -1,4 +1,11 @@
-import { DEADLINE_VIEWS, jakartaToday, OCCURRENCE_STATUSES, RISK_RATINGS } from '@rcms/core';
+import {
+  DEADLINE_VIEWS,
+  jakartaToday,
+  OCCURRENCE_STATUSES,
+  pageOf,
+  paginate,
+  RISK_RATINGS,
+} from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -12,6 +19,7 @@ import {
 } from '@/lib/dashboard/service';
 import { getDb } from '@/lib/db';
 import { obligationFormOptions } from '@/lib/obligations/service';
+import { Pager } from '@/components/pager';
 import { DeadlineTable } from './parts';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +30,7 @@ const PARAMS = ['view', 'status', 'department', 'pic', 'risk', 'from', 'to', 'mi
 export default async function DeadlinesPage({
   searchParams,
 }: {
-  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number] | 'page' | 'size', string>>>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
@@ -38,6 +46,7 @@ export default async function DeadlinesPage({
     listDeadlines(db, session.tenantId, filters, today),
     obligationFormOptions(db, session.tenantId),
   ]);
+  const pg = paginate(result.rows.length, params.page, params.size);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -45,6 +54,7 @@ export default async function DeadlinesPage({
       <p className="mt-2 text-slate-600">{t('intro')}</p>
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         <label className="flex flex-col gap-1 text-xs text-slate-500">
           {t('filters.view')}
           <select name="view" defaultValue={filters.view ?? ''} className={field}>
@@ -138,9 +148,10 @@ export default async function DeadlinesPage({
         </p>
       ) : (
         <div className="mt-3 rounded-lg border border-slate-200 bg-white">
-          <DeadlineTable rows={result.rows} today={today} />
+          <DeadlineTable rows={pageOf(result.rows, pg)} today={today} />
         </div>
       )}
+      <Pager pagination={pg} path="/deadlines" params={params} />
     </div>
   );
 }

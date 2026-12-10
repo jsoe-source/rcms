@@ -1,7 +1,8 @@
-import { obligationCode } from '@rcms/core';
+import { obligationCode, pageOf, paginate } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { Pager } from '@/components/pager';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { listNotifications } from '@/lib/reminders/service';
@@ -10,15 +11,21 @@ import { markAllReadAction } from './actions';
 export const dynamic = 'force-dynamic';
 
 /** The signed-in person's in-app notifications (S3.1). */
-export default async function NotificationsPage() {
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; size?: string }>;
+}) {
+  const params = await searchParams;
   const session = await requirePermission('obligation.read');
   const [t, format, rows] = await Promise.all([
     getTranslations('notifications'),
     getFormatter(),
-    listNotifications(getDb(), { tenantId: session.tenantId, userId: session.user.id }),
+    listNotifications(getDb(), { tenantId: session.tenantId, userId: session.user.id }, 1000),
   ]);
   const date = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' });
   const unread = rows.filter((r) => !r.readAt).length;
+  const pg = paginate(rows.length, params.page, params.size);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -43,7 +50,7 @@ export default async function NotificationsPage() {
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
-          {rows.map((n) => (
+          {pageOf(rows, pg).map((n) => (
             <li
               key={n.id}
               className={`flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm ${
@@ -80,6 +87,7 @@ export default async function NotificationsPage() {
           ))}
         </ul>
       )}
+      <Pager pagination={pg} path="/notifications" params={params} />
     </div>
   );
 }

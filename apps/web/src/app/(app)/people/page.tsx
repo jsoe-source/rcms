@@ -1,4 +1,4 @@
-import { can, jakartaToday } from '@rcms/core';
+import { can, jakartaToday, pageOf, paginate } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import {
   peopleFormOptions,
 } from '@/lib/people/service';
 import { searchKey } from '@/lib/search-key';
+import { Pager } from '@/components/pager';
 import { createPersonAction } from './actions';
 import { PeopleForm } from './people-form';
 import { PersonFields } from './person-fields';
@@ -24,7 +25,7 @@ const PARAMS = ['q', 'entity', 'department', 'type', 'attention', 'within'] as c
 export default async function PeoplePage({
   searchParams,
 }: {
-  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number] | 'page' | 'size', string>>>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
@@ -39,6 +40,7 @@ export default async function PeoplePage({
     listPeople(db, session.tenantId, filters, today),
     peopleFormOptions(db, session.tenantId),
   ]);
+  const pg = paginate(rows.length, params.page, params.size);
   const date = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' });
 
   return (
@@ -67,6 +69,7 @@ export default async function PeoplePage({
       ) : null}
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs text-slate-500">
           {t('filters.words')}
           <input
@@ -164,7 +167,7 @@ export default async function PeoplePage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((p) => {
+              {pageOf(rows, pg).map((p) => {
                 const expired = p.licenses.filter((l) => l.status === 'expired').length;
                 const noRenewal = p.licenses.filter((l) => l.renewalGap).length;
                 return (
@@ -211,6 +214,7 @@ export default async function PeoplePage({
           </table>
         </div>
       )}
+      <Pager pagination={pg} path="/people" params={params} />
     </div>
   );
 }
