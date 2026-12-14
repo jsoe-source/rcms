@@ -1366,5 +1366,51 @@
     "previous": "Previous",
     "next": "Next",
     "perPage": "Per page"
+  },
+  "audit": {
+    "title": "Audit trail",
+    "intro": "Every recorded change in this company: who did what, when, and what changed. Read-only. Nothing here can be edited or deleted.",
+    "system": "System",
+    "unknownUser": "Unknown user",
+    "open": "Open",
+    "history": "History",
+    "showChange": "Show change",
+    "before": "Before",
+    "after": "After",
+    "empty": "Nothing has been recorded yet.",
+    "noMatch": "No events match these filters.",
+    "columns": {
+      "when": "When (WIB)",
+      "who": "Who",
+      "action": "Action",
+      "record": "Record",
+      "change": "Change"
+    },
+    "filters": {
+      "actor": "Who",
+      "anyone": "Anyone",
+      "type": "Record type",
+      "action": "Action",
+      "any": "Any",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "clear": "Clear",
+      "entityOnly": "Showing the history of one record ({id}).",
+      "allRecords": "Show all records"
+    },
+    "chain": {
+      "ok": "Audit chain intact",
+      "okDetail": "{count, plural, one {# event} other {# events}} re-checked just now in {ms} ms. No event has been changed, removed or added out of order.",
+      "broken": "Audit chain broken",
+      "brokenDetail": "The chain breaks at event #{seq} ({reason}). The {checked, plural, one {# event} other {# events}} before it are intact. Report this to your administrator.",
+      "head": "Latest hash",
+      "how": "Each event carries a SHA-256 hash of its content and of the event before it, so any later change to history shows here.",
+      "reasons": {
+        "seq_gap": "an event is missing",
+        "prev_hash_mismatch": "the link to the event before does not match",
+        "hash_mismatch": "its content was changed"
+      }
+    }
   }
 }

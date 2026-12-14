@@ -1366,5 +1366,51 @@
     "previous": "Sebelumnya",
     "next": "Berikutnya",
     "perPage": "Per halaman"
+  },
+  "audit": {
+    "title": "Jejak audit",
+    "intro": "Setiap perubahan yang tercatat di perusahaan ini: siapa melakukan apa, kapan, dan apa yang berubah. Hanya-baca. Tidak ada yang dapat diubah atau dihapus di sini.",
+    "system": "Sistem",
+    "unknownUser": "Pengguna tidak dikenal",
+    "open": "Buka",
+    "history": "Riwayat",
+    "showChange": "Lihat perubahan",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "empty": "Belum ada yang tercatat.",
+    "noMatch": "Tidak ada peristiwa yang cocok dengan filter ini.",
+    "columns": {
+      "when": "Waktu (WIB)",
+      "who": "Siapa",
+      "action": "Tindakan",
+      "record": "Catatan",
+      "change": "Perubahan"
+    },
+    "filters": {
+      "actor": "Siapa",
+      "anyone": "Siapa saja",
+      "type": "Jenis catatan",
+      "action": "Tindakan",
+      "any": "Semua",
+      "from": "Dari",
+      "to": "Sampai",
+      "apply": "Terapkan",
+      "clear": "Hapus",
+      "entityOnly": "Menampilkan riwayat satu catatan ({id}).",
+      "allRecords": "Tampilkan semua catatan"
+    },
+    "chain": {
+      "ok": "Rantai audit utuh",
+      "okDetail": "{count, plural, other {# peristiwa}} baru saja diperiksa ulang dalam {ms} md. Tidak ada peristiwa yang diubah, dihapus, atau ditambahkan di luar urutan.",
+      "broken": "Rantai audit rusak",
+      "brokenDetail": "Rantai terputus pada peristiwa #{seq} ({reason}). {checked, plural, other {# peristiwa}} sebelumnya utuh. Laporkan ke administrator Anda.",
+      "head": "Hash terakhir",
+      "how": "Setiap peristiwa membawa hash SHA-256 dari isinya dan dari peristiwa sebelumnya, sehingga setiap perubahan riwayat akan terlihat di sini.",
+      "reasons": {
+        "seq_gap": "ada peristiwa yang hilang",
+        "prev_hash_mismatch": "tautan ke peristiwa sebelumnya tidak cocok",
+        "hash_mismatch": "isinya telah diubah"
+      }
+    }
   }
 }
