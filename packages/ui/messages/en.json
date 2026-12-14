@@ -1359,5 +1359,12 @@
       }
     },
     "saving": "Saving…"
+  },
+  "pager": {
+    "label": "Pages",
+    "showing": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "perPage": "Per page"
   }
 }

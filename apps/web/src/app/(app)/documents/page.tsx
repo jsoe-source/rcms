@@ -1,4 +1,4 @@
-import { can, documentCode } from '@rcms/core';
+import { can, documentCode, pageOf, paginate } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import {
   parseDocumentFilters,
 } from '@/lib/documents/service';
 import { ISSUER_KINDS } from '@/lib/company/service';
+import { Pager } from '@/components/pager';
 import { formatBytes } from './format';
 import { StatusBadge } from './[id]/linkage-section';
 
@@ -23,7 +24,7 @@ const PARAMS = ['q', 'kind', 'issuer', 'issuerKind', 'from', 'to', 'latest'] as 
 export default async function DocumentsPage({
   searchParams,
 }: {
-  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number] | 'page' | 'size', string>>>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
@@ -36,6 +37,7 @@ export default async function DocumentsPage({
     listDocuments(db, session.tenantId, filters),
     listActiveIssuers(db, session.tenantId),
   ]);
+  const pg = paginate(docs.length, params.page, params.size);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -55,6 +57,7 @@ export default async function DocumentsPage({
       </div>
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         <label className="flex min-w-64 flex-1 flex-col gap-1 text-xs text-slate-500">
           {t('search.words')}
           <input
@@ -158,7 +161,7 @@ export default async function DocumentsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {docs.map((d) => (
+              {pageOf(docs, pg).map((d) => (
                 <tr key={d.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-mono text-xs whitespace-nowrap text-slate-500">
                     {documentCode(d.number)}
@@ -211,6 +214,7 @@ export default async function DocumentsPage({
           </table>
         </div>
       )}
+      <Pager pagination={pg} path="/documents" params={params} />
     </div>
   );
 }

@@ -1,4 +1,12 @@
-import { can, EVENT_KINDS, EVENT_STATUSES, eventCode, jakartaToday } from '@rcms/core';
+import {
+  can,
+  EVENT_KINDS,
+  EVENT_STATUSES,
+  eventCode,
+  jakartaToday,
+  pageOf,
+  paginate,
+} from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -6,6 +14,7 @@ import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { eventFormOptions, listEvents, parseEventFilters } from '@/lib/events/service';
 import { searchKey } from '@/lib/search-key';
+import { Pager } from '@/components/pager';
 import { ResponseCountdown } from './countdown';
 import { EventStatusBadge } from './status-badge';
 
@@ -28,7 +37,7 @@ const PARAMS = [
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<Partial<Record<(typeof PARAMS)[number], string>>>;
+  searchParams: Promise<Partial<Record<(typeof PARAMS)[number] | 'page' | 'size', string>>>;
 }) {
   const session = await requirePermission('obligation.read');
   const params = await searchParams;
@@ -42,6 +51,7 @@ export default async function EventsPage({
     listEvents(db, session.tenantId, filters, today),
     eventFormOptions(db, session.tenantId),
   ]);
+  const pg = paginate(rows.length, params.page, params.size);
   const date = (d: string) => format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' });
   const label = (text: string, control: React.ReactNode) => (
     <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -74,6 +84,7 @@ export default async function EventsPage({
         key={searchKey(params)}
         className="mt-6 flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4"
       >
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         {label(
           t('filters.words'),
           <input
@@ -185,7 +196,7 @@ export default async function EventsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((e) => (
+              {pageOf(rows, pg).map((e) => (
                 <tr key={e.id} className="align-top">
                   <td className="px-4 py-2">
                     <span className="font-mono text-xs text-slate-500">{eventCode(e.number)}</span>
@@ -223,6 +234,7 @@ export default async function EventsPage({
           </table>
         </div>
       )}
+      <Pager pagination={pg} path="/events" params={params} />
     </div>
   );
 }

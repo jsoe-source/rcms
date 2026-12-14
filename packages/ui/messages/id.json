@@ -1359,5 +1359,12 @@
       }
     },
     "saving": "Menyimpan…"
+  },
+  "pager": {
+    "label": "Halaman",
+    "showing": "Menampilkan {from}–{to} dari {total}",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "perPage": "Per halaman"
   }
 }

@@ -1,5 +1,7 @@
 import {
   can,
+  pageOf,
+  paginate,
   documentCode,
   OBLIGATION_STATUSES,
   obligationCode,
@@ -13,6 +15,7 @@ import { searchKey } from '@/lib/search-key';
 import { getDb } from '@/lib/db';
 import { getDocument } from '@/lib/documents/service';
 import { listObligations, obligationFormOptions } from '@/lib/obligations/service';
+import { Pager } from '@/components/pager';
 import { RiskBadge, StatusBadge } from './badges';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +31,8 @@ export default async function ObligationsPage({
     pic?: string;
     department?: string;
     document?: string;
+    page?: string;
+    size?: string;
   }>;
 }) {
   const session = await requirePermission('obligation.read');
@@ -52,6 +57,7 @@ export default async function ObligationsPage({
     obligationFormOptions(db, session.tenantId),
     params.document ? getDocument(db, session.tenantId, params.document) : Promise.resolve(null),
   ]);
+  const pg = paginate(rows.length, params.page, params.size);
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'medium' }) : '—';
 
@@ -89,6 +95,7 @@ export default async function ObligationsPage({
         </p>
       ) : null}
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
+        {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
         {doc ? <input type="hidden" name="document" value={doc.id} /> : null}
         <input
           name="q"
@@ -171,7 +178,7 @@ export default async function ObligationsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {rows.map((r) => (
+              {pageOf(rows, pg).map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-4 py-2 font-mono text-xs text-slate-500">
                     {obligationCode(r.number)}
@@ -202,6 +209,7 @@ export default async function ObligationsPage({
           </table>
         </div>
       )}
+      <Pager pagination={pg} path="/obligations" params={params} />
     </div>
   );
 }
