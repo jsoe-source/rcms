@@ -1,6 +1,36 @@
 /**
- * @rcms/ai: the AI gateway: personal-data masking, prompt templates, Claude client, call log and spend cap. The only package allowed to import a model SDK.
- *
- * Placeholder created in S0.1. Implemented in S7.1.
+ * @rcms/ai: the AI gateway (S7.1, ADR 0014 and ADR 0032): personal-data
+ * masking, prompt templates, provider adapter, Zod-validated answers, call log
+ * and monthly spending cap. The only package allowed to import a model SDK.
  */
-export {};
+export {
+  AiUnavailableError,
+  getAiSettings,
+  isAiFeatureOn,
+  monthSpendMicroUsd,
+  runAi,
+  type AiResult,
+  type AiSettings,
+  type AiUnavailableReason,
+  type RunAiOptions,
+} from './gateway';
+export { mask, unmask, unmaskDeep, type Masked, type MaskKind, type MaskOptions } from './mask';
+export {
+  connectionTest,
+  documentBlock,
+  renderUserMessage,
+  UNTRUSTED_DOCUMENTS_RULE,
+  type BuiltPrompt,
+  type Effort,
+  type PromptDocument,
+  type PromptTemplate,
+} from './prompts';
+export {
+  createModelClient,
+  providerConfigured,
+  ProviderError,
+  ProviderNotConfiguredError,
+  type ModelClient,
+  type ModelRequest,
+  type ModelResponse,
+} from './providers';

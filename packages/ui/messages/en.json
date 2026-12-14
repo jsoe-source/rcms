@@ -781,7 +781,8 @@
       "licenseTypes": "License types",
       "certificationTypes": "Certification types",
       "licensedRoles": "Licensed roles",
-      "eventResponses": "Event response times"
+      "eventResponses": "Event response times",
+      "ai": "AI features"
     },
     "save": "Save",
     "add": "Add",
@@ -970,6 +971,77 @@
       "kind": "Event type",
       "days": "Days after the event date",
       "notSet": "Not set"
+    },
+    "ai": {
+      "title": "AI features",
+      "intro": "AI reads documents and drafts work for your team. Everything it produces is a draft: nothing is saved, changed or sent until a person accepts it.",
+      "statusOn": "AI is on for this company.",
+      "statusOff": "AI is off for this company. No document is sent to any AI provider.",
+      "enable": "Turn on AI for this company",
+      "enableHint": "Needs a provider, a model and a monthly cap. Turning it off hides every AI button straight away.",
+      "features": {
+        "title": "Features",
+        "hint": "Each feature has its own switch and runs only while AI is on.",
+        "groups": {
+          "reader": "Reader",
+          "drafter": "Drafter"
+        },
+        "names": {
+          "clause_splitting": "Clause splitting",
+          "obligation_extraction": "Obligation highlighting",
+          "letter_summary": "Regulator letter summary",
+          "letter_drafting": "Response letter drafts",
+          "submission_pack": "Submission cover notes and checklists"
+        },
+        "descriptions": {
+          "clause_splitting": "Proposes clause boundaries for documents that the built-in splitter cannot divide. A person confirms them.",
+          "obligation_extraction": "Highlights clauses that create obligations, with what, who and when filled in for review.",
+          "letter_summary": "Drafts a summary of an incoming regulator letter: what is asked, the reference and any deadline wording.",
+          "letter_drafting": "Drafts replies to regulators from your company's letter templates. Coming with the drafter.",
+          "submission_pack": "Drafts the cover note and a checklist of required items for a submission. Coming with the drafter."
+        }
+      },
+      "engine": {
+        "title": "AI provider",
+        "provider": "Provider",
+        "choose": "Choose…",
+        "providers": {
+          "anthropic": "Anthropic (Claude API)",
+          "openai_compatible": "Self-hosted model (OpenAI-compatible)"
+        },
+        "noCredentials": "no credentials on the server",
+        "model": "Model",
+        "cap": "Monthly cap (US$)",
+        "hint": "Credentials are set on the server, never here. When this month's spending reaches the cap, AI stops until the 1st of next month (Jakarta time). A cap of 0 stops all paid calls."
+      },
+      "dataNotice": "Until the UU PDP cross-border review is done, use AI only on public regulations and test documents, not on real client documents.",
+      "save": "Save",
+      "usage": {
+        "title": "Usage",
+        "spent": "Spent this month: {spent} of {cap}.",
+        "spentNoCap": "Spent this month: {spent}. No cap set.",
+        "none": "No AI calls yet.",
+        "when": "When",
+        "purpose": "Purpose",
+        "model": "Model",
+        "result": "Result",
+        "tokens": "Tokens",
+        "cost": "Cost",
+        "statuses": {
+          "ok": "OK",
+          "refused": "Declined by the model",
+          "invalid_output": "Answer rejected",
+          "error": "Error",
+          "over_cap": "Blocked by the cap"
+        }
+      },
+      "test": {
+        "button": "Test connection",
+        "running": "Testing…",
+        "ok": "Connected. {model} answered.",
+        "failed": "Not connected: {reason}.",
+        "hint": "Sends one fixed sentence with no company data. It counts towards the cap."
+      }
     }
   },
   "deadlines": {

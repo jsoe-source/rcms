@@ -781,7 +781,8 @@
       "licenseTypes": "Jenis izin",
       "certificationTypes": "Jenis sertifikasi",
       "licensedRoles": "Jabatan berizin",
-      "eventResponses": "Waktu tanggapan"
+      "eventResponses": "Waktu tanggapan",
+      "ai": "Fitur AI"
     },
     "save": "Simpan",
     "add": "Tambah",
@@ -970,6 +971,77 @@
       "kind": "Jenis peristiwa",
       "days": "Hari setelah tanggal peristiwa",
       "notSet": "Belum diatur"
+    },
+    "ai": {
+      "title": "Fitur AI",
+      "intro": "AI membaca dokumen dan menyiapkan draf pekerjaan untuk tim Anda. Semua hasilnya berupa draf: tidak ada yang disimpan, diubah, atau dikirim sampai seseorang menyetujuinya.",
+      "statusOn": "AI aktif untuk perusahaan ini.",
+      "statusOff": "AI nonaktif untuk perusahaan ini. Tidak ada dokumen yang dikirim ke penyedia AI mana pun.",
+      "enable": "Aktifkan AI untuk perusahaan ini",
+      "enableHint": "Memerlukan penyedia, model, dan batas bulanan. Menonaktifkannya langsung menyembunyikan semua tombol AI.",
+      "features": {
+        "title": "Fitur",
+        "hint": "Setiap fitur memiliki sakelar sendiri dan hanya berjalan saat AI aktif.",
+        "groups": {
+          "reader": "Pembaca",
+          "drafter": "Penyusun draf"
+        },
+        "names": {
+          "clause_splitting": "Pemisahan pasal",
+          "obligation_extraction": "Penandaan kewajiban",
+          "letter_summary": "Ringkasan surat regulator",
+          "letter_drafting": "Draf surat tanggapan",
+          "submission_pack": "Surat pengantar dan daftar periksa penyampaian"
+        },
+        "descriptions": {
+          "clause_splitting": "Mengusulkan batas pasal untuk dokumen yang tidak dapat dipisahkan oleh pemisah bawaan. Seseorang mengonfirmasinya.",
+          "obligation_extraction": "Menandai pasal yang menimbulkan kewajiban, dengan apa, siapa, dan kapan terisi untuk ditinjau.",
+          "letter_summary": "Menyusun ringkasan surat masuk dari regulator: apa yang diminta, nomor surat, dan ketentuan tenggat waktu.",
+          "letter_drafting": "Menyusun draf balasan kepada regulator dari templat surat perusahaan Anda. Hadir bersama penyusun draf.",
+          "submission_pack": "Menyusun surat pengantar dan daftar dokumen yang wajib dilampirkan untuk suatu penyampaian. Hadir bersama penyusun draf."
+        }
+      },
+      "engine": {
+        "title": "Penyedia AI",
+        "provider": "Penyedia",
+        "choose": "Pilih…",
+        "providers": {
+          "anthropic": "Anthropic (Claude API)",
+          "openai_compatible": "Model mandiri (kompatibel OpenAI)"
+        },
+        "noCredentials": "kredensial belum diatur di server",
+        "model": "Model",
+        "cap": "Batas bulanan (US$)",
+        "hint": "Kredensial diatur di server, tidak di sini. Jika pengeluaran bulan ini mencapai batas, AI berhenti sampai tanggal 1 bulan berikutnya (waktu Jakarta). Batas 0 menghentikan semua panggilan berbayar."
+      },
+      "dataNotice": "Sampai tinjauan lintas batas UU PDP selesai, gunakan AI hanya untuk peraturan publik dan dokumen uji, bukan dokumen klien yang sebenarnya.",
+      "save": "Simpan",
+      "usage": {
+        "title": "Penggunaan",
+        "spent": "Pengeluaran bulan ini: {spent} dari {cap}.",
+        "spentNoCap": "Pengeluaran bulan ini: {spent}. Batas belum diatur.",
+        "none": "Belum ada panggilan AI.",
+        "when": "Waktu",
+        "purpose": "Keperluan",
+        "model": "Model",
+        "result": "Hasil",
+        "tokens": "Token",
+        "cost": "Biaya",
+        "statuses": {
+          "ok": "Berhasil",
+          "refused": "Ditolak oleh model",
+          "invalid_output": "Jawaban ditolak",
+          "error": "Galat",
+          "over_cap": "Diblokir oleh batas"
+        }
+      },
+      "test": {
+        "button": "Uji koneksi",
+        "running": "Menguji…",
+        "ok": "Terhubung. {model} menjawab.",
+        "failed": "Tidak terhubung: {reason}.",
+        "hint": "Mengirim satu kalimat tetap tanpa data perusahaan. Dihitung terhadap batas."
+      }
     }
   },
   "deadlines": {
