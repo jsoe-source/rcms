@@ -7,6 +7,7 @@ import {
   index,
   integer,
   text,
+  timestamp,
   unique,
   uniqueIndex,
   uuid,
@@ -280,6 +281,68 @@ export const clause = rcms
       unique('clause_document_id_id_key').on(t.documentId, t.id),
       index('clause_document_position_idx').on(t.documentId, t.position),
       tenantIsolation('clause'),
+    ],
+  )
+  .enableRLS();
+
+export const textExtractionMethodEnum = rcms.enum('text_extraction_method', [
+  'pdf_text',
+  'docx',
+  'plain_text',
+]);
+
+export const textExtractionStatusEnum = rcms.enum('text_extraction_status', [
+  'ok',
+  'partial_scan',
+  'needs_ocr',
+  'empty',
+  'failed',
+]);
+
+/**
+ * The text read from a document's file (S7.2, ADR 0033), one entry per page,
+ * kept so it is extracted once and not again for each use. A file's bytes
+ * never change, so neither does its text. Only a failed read is tried again,
+ * which overwrites its row (audited like the first read).
+ */
+export const documentText = rcms
+  .table(
+    'document_text',
+    {
+      id: id(),
+      tenantId: uuid('tenant_id')
+        .notNull()
+        .references(() => tenant.id),
+      documentId: uuid('document_id').notNull(),
+      method: textExtractionMethodEnum('method'),
+      status: textExtractionStatusEnum('status').notNull(),
+      /** One string per page; a Word or text file is one page. */
+      pages: text('pages')
+        .array()
+        .notNull()
+        .default(sql`'{}'`),
+      /** 1-based numbers of pages that look scanned and have no text yet. */
+      scannedPages: integer('scanned_pages')
+        .array()
+        .notNull()
+        .default(sql`'{}'`),
+      /** Short machine code when status is failed, such as `encrypted`. */
+      errorCode: text('error_code'),
+      extractedAt: timestamp('extracted_at', { withTimezone: true }).notNull().defaultNow(),
+      extractedBy: uuid('extracted_by').references(() => appUser.id),
+    },
+    (t) => [
+      foreignKey({
+        name: 'document_text_document_same_tenant_fk',
+        columns: [t.tenantId, t.documentId],
+        foreignColumns: [sourceDocument.tenantId, sourceDocument.id],
+      }),
+      unique('document_text_document_key').on(t.documentId),
+      check(
+        'document_text_shape',
+        sql`(${t.status} = 'failed') = (${t.errorCode} is not null) and (${t.status} = 'failed' or ${t.method} is not null)`,
+      ),
+      tenantIsolation('document_text'),
     ],
   )
   .enableRLS();

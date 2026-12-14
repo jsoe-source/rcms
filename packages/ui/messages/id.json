@@ -461,6 +461,74 @@
       },
       "titleCount": "Lampiran ({count})",
       "missingRow": "{type}: diharapkan, belum diunggah"
+    },
+    "read": {
+      "link": "Baca klausul dari berkas",
+      "linkHint": "Mengusulkan klausul dari teks dokumen; Anda memilih yang ditambahkan.",
+      "heading": "Baca klausul dari berkas",
+      "intro": "RCMS membaca teks berkas dan mengusulkan klausul menurut penomoran dokumen itu sendiri (BAB, Pasal, ayat). Tidak ada yang ditambahkan sampai Anda mencentang klausul yang diinginkan dan menekan Tambah.",
+      "notExtractable": "Teks hanya dapat dibaca dari berkas PDF, Word (.docx) dan teks.",
+      "readButton": "Baca berkas",
+      "retryButton": "Coba lagi",
+      "failed": {
+        "encrypted": "PDF dilindungi kata sandi. Unggah salinan tanpa kata sandi.",
+        "unreadable": "Berkas tidak dapat dibaca. Mungkin rusak.",
+        "unsupported_type": "Jenis berkas ini tidak dapat dibaca.",
+        "file_missing": "Berkas yang tersimpan tidak ditemukan."
+      },
+      "needsOcr": "PDF ini hasil pindaian tanpa lapisan teks, jadi belum ada yang bisa dibaca. Pembacaan halaman pindaian (OCR) hadir di rilis berikutnya; untuk sementara tambahkan klausul secara manual.",
+      "empty": "Berkas tidak berisi teks.",
+      "summary": "{pages, plural, other {# halaman}} dibaca, {chars} karakter.",
+      "scannedPages": "Halaman {pages} tampak hasil pindaian dan tidak berisi teks; klausul di halaman itu tidak ada.",
+      "confidence": {
+        "high": "Struktur dokumen dikenali.",
+        "low": "Sebagian struktur dikenali. Periksa usulan dengan teliti.",
+        "none": "Tidak ditemukan pasal bernomor, jadi aturan tidak dapat memecah dokumen ini."
+      },
+      "issues": {
+        "no_articles": "Tidak ditemukan judul Pasal atau Article.",
+        "out_of_sequence": "Beberapa judul pasal tidak berurutan dan dibiarkan sebagai teks.",
+        "long_article_cut": "Pasal yang sangat panjang dipotong menjadi bagian bernomor.",
+        "text_outside_articles": "Banyak teks berada di luar pasal.",
+        "amending_regulation": "Ini peraturan perubahan, jadi dipecah menurut angka perubahannya (Pasal I angka 1, 2, …)."
+      },
+      "proposals": "{count, plural, other {# usulan klausul}}",
+      "page": "hlm. {page}",
+      "alreadyExists": "Sudah menjadi klausul",
+      "selectAll": "Centang semua",
+      "selectNone": "Hapus semua centang",
+      "add": "Tambahkan klausul yang dicentang",
+      "added": "{count, plural, other {# klausul ditambahkan}}.",
+      "problems": {
+        "stale": "Usulan berubah sejak halaman ini dibuka. Periksa kembali.",
+        "nothing_selected": "Centang minimal satu klausul yang belum ada.",
+        "no_text": "Baca berkas terlebih dahulu.",
+        "too_long": "Dokumen terlalu panjang untuk dibaca AI sekaligus.",
+        "not_found": "Dokumen tidak ditemukan."
+      },
+      "ai": {
+        "heading": "Usulan AI",
+        "offer": "Minta AI mengusulkan awal setiap klausul. AI hanya menandai awal klausul; teks klausul dipotong dari dokumen itu sendiri. Lalu Anda memilih yang ditambahkan.",
+        "button": "Minta AI mengusulkan klausul",
+        "off": "Pemecahan klausul dengan AI dinonaktifkan untuk perusahaan ini. Tambahkan klausul secara manual, atau minta admin mengaktifkannya di Pengaturan → Fitur AI.",
+        "noPermission": "Hanya pengguna yang dapat meninjau saran AI yang dapat meminta AI mengusulkan klausul.",
+        "pendingIntro": "Diusulkan oleh AI. Centang klausul yang ditambahkan; yang tidak dicentang ditolak. Keduanya tercatat di jejak audit.",
+        "decide": "Tambahkan yang dicentang, tolak sisanya",
+        "outcome": {
+          "ok": "AI mengusulkan {proposed, plural, other {# klausul}}.",
+          "missing": "{missing, plural, other {# usulan}} dibuang karena awalnya tidak ditemukan di teks.",
+          "empty": "AI tidak menemukan klausul yang dapat ditempatkan di teks.",
+          "refused": "Model menolak dokumen ini. Tambahkan klausul secara manual.",
+          "invalid_output": "Jawaban model tidak dapat digunakan. Coba lagi nanti.",
+          "error": "Layanan AI tidak dapat dihubungi. Coba lagi nanti.",
+          "over_cap": "Batas biaya AI bulan ini sudah tercapai.",
+          "ai_off": "AI dinonaktifkan untuk perusahaan ini.",
+          "feature_off": "Pemecahan klausul dengan AI dinonaktifkan untuk perusahaan ini.",
+          "not_configured": "Penyedia AI belum disiapkan di server."
+        },
+        "decided": "{accepted, plural, other {# klausul ditambahkan}}, {rejected} ditolak."
+      },
+      "back": "Kembali ke dokumen"
     }
   },
   "obligations": {

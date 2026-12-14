@@ -16,11 +16,16 @@ export {
 } from './gateway';
 export { mask, unmask, unmaskDeep, type Masked, type MaskKind, type MaskOptions } from './mask';
 export {
+  CLAUSE_SPLITTING_MAX_CHARS,
+  clauseSplitting,
+  clauseSplittingSchema,
   connectionTest,
   documentBlock,
   renderUserMessage,
   UNTRUSTED_DOCUMENTS_RULE,
   type BuiltPrompt,
+  type ClauseSplittingInput,
+  type ClauseSplittingOutput,
   type Effort,
   type PromptDocument,
   type PromptTemplate,
