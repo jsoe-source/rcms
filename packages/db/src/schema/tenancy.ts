@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   foreignKey,
   index,
@@ -32,6 +33,17 @@ export const sectorEnum = rcms.enum('sector', [
 export const collectiveLeavePolicyEnum = rcms.enum('collective_leave_policy', [
   'non_business_day',
   'business_day',
+]);
+
+// Values mirror @rcms/core AI_PROVIDERS (S7.1, ADR 0032).
+export const aiProviderEnum = rcms.enum('ai_provider', ['anthropic', 'openai_compatible']);
+// Values mirror @rcms/core AI_FEATURES: each AI feature has its own switch.
+export const aiFeatureEnum = rcms.enum('ai_feature', [
+  'clause_splitting',
+  'obligation_extraction',
+  'letter_summary',
+  'letter_drafting',
+  'submission_pack',
 ]);
 
 export const memberRoleEnum = rcms.enum('member_role', [
@@ -102,6 +114,21 @@ export const tenant = rcms
       escalateComplianceAfterDays: integer('escalate_compliance_after_days'),
       /** Also send reminders and escalations by email (S3.3). Off until an admin turns it on. */
       emailNotifications: boolean('email_notifications').notNull().default(false),
+      /**
+       * AI settings (S7.1, ADR 0032). Off until an admin turns it on and picks
+       * a provider, a model and a monthly cap; no built-in values. Provider
+       * credentials live in server environment variables, never here.
+       */
+      aiEnabled: boolean('ai_enabled').notNull().default(false),
+      aiProvider: aiProviderEnum('ai_provider'),
+      aiModel: text('ai_model'),
+      /** AI features switched on. A feature runs only if AI is on and it is listed here. */
+      aiFeatures: aiFeatureEnum('ai_features')
+        .array()
+        .notNull()
+        .default(sql`'{}'::rcms.ai_feature[]`),
+      /** Monthly AI spending cap in millionths of a US dollar. */
+      aiMonthlyCapMicroUsd: bigint('ai_monthly_cap_micro_usd', { mode: 'number' }),
       createdAt: createdAt(),
       createdBy: uuid('created_by').references((): AnyPgColumn => appUser.id),
       archivedAt: archivedAt(),
@@ -110,6 +137,11 @@ export const tenant = rcms
       check(
         'tenant_escalation_days',
         sql`(${t.escalateHeadAfterDays} is null or ${t.escalateHeadAfterDays} between 1 and 365) and (${t.escalateComplianceAfterDays} is null or ${t.escalateComplianceAfterDays} between 1 and 365)`,
+      ),
+      // AI can only be on with a provider, a model and a cap chosen.
+      check(
+        'tenant_ai_settings',
+        sql`(not ${t.aiEnabled} or (${t.aiProvider} is not null and ${t.aiModel} is not null and ${t.aiMonthlyCapMicroUsd} is not null)) and (${t.aiMonthlyCapMicroUsd} is null or ${t.aiMonthlyCapMicroUsd} >= 0)`,
       ),
       pgPolicy('tenant_select_own', {
         for: 'select',

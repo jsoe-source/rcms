@@ -12,5 +12,12 @@
   "devDependencies": {
     "@types/node": "^22",
     "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "zod": "4.6.7",
+    "@rcms/core": "workspace:*",
+    "@rcms/db": "workspace:*",
+    "drizzle-orm": "0.45.4"
   }
 }

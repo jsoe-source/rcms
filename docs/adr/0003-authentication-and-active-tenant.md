@@ -4,7 +4,7 @@
 
 ## Decision
 
-- **Supabase Auth email magic links** (no passwords) for the prototype; Microsoft Entra ID / Google OIDC through Supabase Auth before the pilot (S8.1).
+- **Supabase Auth email magic links** (no passwords) for the prototype; Microsoft Entra ID / Google OIDC through Supabase Auth before the pilot (S9.1).
 - **Invite-only.** The login form sends a link only when an active `rcms.app_user` exists for the email, and shows the same message either way so it does not reveal who has an account. Users are created by an admin (`pnpm db:provision` now, an invite screen later).
 - **Linking.** On first sign-in, `resolveIdentity()` links `app_user.auth_user_id` to the Supabase user by verified email. An email already linked to a different auth account is never re-linked.
 - **Active tenant.** Stored in an httpOnly cookie `rcms_tenant` as a preference only. Every request re-checks it against the user's memberships (`chooseActiveTenant` in `@rcms/core`); a user with one membership never sees the picker.

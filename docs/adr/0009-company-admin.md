@@ -25,5 +25,5 @@
 ## Consequences
 
 - Adding an email shows whether an account already exists elsewhere only indirectly: the person's name does not change. This is acceptable for admin-only use.
-- When OIDC arrives (S8.1), an invitation email or an SSO domain rule may replace "sign in with this email".
+- When OIDC arrives (S9.1), an invitation email or an SSO domain rule may replace "sign in with this email".
 - Custom roles or per-department admins would need a new ADR and changes to the permission matrix in `@rcms/core`.
