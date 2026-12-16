@@ -28,6 +28,7 @@ export interface ObligationFormOptions {
 export type ObligationFormValues = Partial<
   Record<
     | 'id'
+    | 'aiSuggestionId'
     | 'title'
     | 'description'
     | 'legalEntityId'
@@ -86,7 +87,11 @@ export function ObligationForm({
       <Fields
         key={state.attempt ?? 0}
         options={options}
-        values={state.values ? { ...state.values, id: values.id } : values}
+        values={
+          state.values
+            ? { ...state.values, id: values.id, aiSuggestionId: values.aiSuggestionId }
+            : values
+        }
         isNew={!values.id}
       />
       <div className="flex items-center gap-3">
@@ -129,6 +134,9 @@ function Fields({
   return (
     <>
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
+      {values.aiSuggestionId ? (
+        <input type="hidden" name="aiSuggestionId" value={values.aiSuggestionId} />
+      ) : null}
 
       <label className="block">
         <span className={label}>{t('form.title')}</span>

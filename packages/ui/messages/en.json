@@ -529,6 +529,57 @@
         "decided": "{accepted, plural, one {# clause added} other {# clauses added}}, {rejected} rejected."
       },
       "back": "Back to the document"
+    },
+    "highlight": {
+      "link": "Highlight obligations with AI",
+      "linkHint": "AI marks the clauses that create obligations; you decide on each.",
+      "heading": "Highlight obligations",
+      "intro": "AI reads the clauses of this document and highlights the words that create obligations for your company, with what, who, how often and the deadline wording filled in. Nothing becomes an obligation until you review it and save it.",
+      "noClauses": "This document has no clauses yet. Read clauses from the file or add them first.",
+      "off": "AI obligation highlighting is switched off for this company. An admin can switch it on in Settings → AI features.",
+      "noPermission": "Only people who can review AI suggestions can use this.",
+      "run": "Highlight obligations",
+      "rerun": "Read again",
+      "rerunHint": "Reading again replaces the proposals below that nobody has decided on.",
+      "clausesRead": "{count, plural, one {# clause} other {# clauses}} in this document.",
+      "decidedCounts": "Decided so far: {accepted} accepted, {rejected} rejected.",
+      "pendingCount": "{count, plural, one {# proposal} other {# proposals}} waiting for review in {clauses, plural, one {# clause} other {# clauses}}.",
+      "nothingPending": "No proposals waiting for review.",
+      "quoteNotFound": "The quoted words were not found exactly in the clause; check the clause text.",
+      "hasObligations": "{count, plural, one {Already has # obligation} other {Already has # obligations}}",
+      "appliesTo": "Applies to",
+      "frequency": "How often",
+      "deadline": "Deadline in the text",
+      "evidence": "Evidence",
+      "eventDriven": "When triggered",
+      "review": "Review and create obligation",
+      "reject": "Reject",
+      "rejectReason": "Reason (optional)",
+      "outcome": {
+        "ok": "AI proposed {proposed, plural, one {# obligation} other {# obligations}} in {clauses, plural, one {# clause} other {# clauses}}.",
+        "failedBatches": "{count, plural, one {# part} other {# parts}} of the document could not be read; read again to retry.",
+        "none_found": "AI found no clauses that create obligations for the company.",
+        "refused": "The model declined this document.",
+        "invalid_output": "The model's answer could not be used. Try again later.",
+        "error": "The AI service could not be reached. Try again later.",
+        "over_cap": "This month's AI spending limit is reached.",
+        "ai_off": "AI is switched off for this company.",
+        "feature_off": "AI obligation highlighting is switched off for this company.",
+        "not_configured": "The AI provider is not set up on the server yet.",
+        "no_clauses": "This document has no clauses yet."
+      },
+      "rejected": "Proposal rejected.",
+      "problems": {
+        "decided": "Someone already decided on this proposal.",
+        "not_found": "Proposal not found.",
+        "stale": "The proposal no longer matches; open it again."
+      },
+      "fromAi": {
+        "heading": "New obligation from an AI proposal",
+        "intro": "AI proposed this obligation from the clause below. Check and complete it, then save. It is saved as a draft; you still choose the PIC, first due date and risk before activating it.",
+        "clause": "Source clause",
+        "gone": "This proposal was already decided or replaced."
+      }
     }
   },
   "obligations": {
@@ -645,7 +696,8 @@
       "invalid": "Some fields are missing or too long.",
       "conflict": "The department, document or clause is not valid for this company.",
       "collective_leave_policy": "Your company has not chosen yet whether cuti bersama counts as a working day. An admin sets this in Settings.",
-      "reminder_days": "Enter reminder days as whole numbers from 0 to 365, separated by commas (up to 10)."
+      "reminder_days": "Enter reminder days as whole numbers from 0 to 365, separated by commas (up to 10).",
+      "suggestion_decided": "This AI proposal was already decided or replaced. Open the document's highlights again."
     },
     "detail": {
       "back": "All obligations",

@@ -4,7 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ZodError } from 'zod';
 import { isOccurrenceAction, OCCURRENCE_ACTIONS } from '@rcms/core';
+import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
+import {
+  acceptObligationSuggestion,
+  describeProposal,
+  getSuggestionForForm,
+  SuggestionError,
+} from '@/lib/obligations/ai-suggestions';
 import { getDb } from '@/lib/db';
 import {
   changeObligationStatus,
@@ -20,7 +27,8 @@ import {
   transitionOccurrence,
 } from '@/lib/occurrences/service';
 
-export type FormProblem = ObligationProblem | 'invalid' | 'conflict' | 'reminder_days';
+export type FormProblem =
+  ObligationProblem | 'invalid' | 'conflict' | 'reminder_days' | 'suggestion_decided';
 export interface FormState {
   problems: FormProblem[];
   /** What the user submitted, so the form can show it again after an error. */
@@ -55,6 +63,7 @@ const fromForm = (formData: FormData) =>
 
 function toProblems(error: unknown): FormProblem[] {
   if (error instanceof ObligationError) return error.problems;
+  if (error instanceof SuggestionError) return ['suggestion_decided'];
   if (error instanceof ZodError) {
     return error.issues.some((i) => i.path[0] === 'reminderDays') ? ['reminder_days'] : ['invalid'];
   }
@@ -75,15 +84,26 @@ export async function createObligationAction(
   formData: FormData,
 ): Promise<FormState> {
   const session = await requirePermission('obligation.write');
+  const suggestionId = String(formData.get('aiSuggestionId') ?? '');
   let id: string;
   try {
-    id = (
-      await createObligation(
-        getDb(),
-        { tenantId: session.tenantId, userId: session.user.id },
-        fromForm(formData),
-      )
-    ).id;
+    const actor = { tenantId: session.tenantId, userId: session.user.id };
+    if (suggestionId) {
+      // Saving a proposal accepts it: that needs the right to review AI suggestions.
+      await requirePermission('ai.review');
+      const proposal = await getSuggestionForForm(getDb(), session.tenantId, suggestionId);
+      if (!proposal) throw new SuggestionError('decided');
+      const t = await getTranslations('documents.highlight');
+      const proposed = describeProposal(proposal.payload, {
+        appliesTo: t('appliesTo'),
+        deadline: t('deadline'),
+      });
+      id = (
+        await acceptObligationSuggestion(getDb(), actor, suggestionId, fromForm(formData), proposed)
+      ).id;
+    } else {
+      id = (await createObligation(getDb(), actor, fromForm(formData))).id;
+    }
   } catch (error) {
     return rejected(prev, formData, error);
   }

@@ -230,7 +230,7 @@ const snapshot = (o: Record<(typeof TRACKED)[number], unknown>) =>
   Object.fromEntries(TRACKED.map((k) => [k, o[k] ?? null]));
 
 /** Next per-company running number. Holds a lock until the transaction ends. */
-async function lockNextNumber(tx: Tx, tenantId: string): Promise<number> {
+export async function lockNextNumber(tx: Tx, tenantId: string): Promise<number> {
   // Per-tenant numbering: one writer at a time, released at commit.
   await tx.execute(
     sql`select pg_advisory_xact_lock(hashtextextended(${'rcms.obligation.number:' + tenantId}, 0))`,
