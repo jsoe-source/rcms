@@ -1186,7 +1186,16 @@
       "closingHint": "Leave empty for the usual closing",
       "save": "Save template",
       "preview": "Preview",
-      "previewAfterSave": "Save the template to see a preview."
+      "previewAfterSave": "Save the template to see a preview.",
+      "logo": {
+        "label": "Letterhead logo",
+        "hint": "PNG or JPEG, up to 300 KB. Shown above the letterhead name.",
+        "upload": "Upload logo",
+        "remove": "Remove logo",
+        "saved": "Logo saved.",
+        "removed": "Logo removed.",
+        "invalid": "The logo must be a PNG or JPEG file of at most 300 KB."
+      }
     }
   },
   "deadlines": {
@@ -1678,5 +1687,107 @@
     "previous": "Previous",
     "next": "Next",
     "perPage": "Per page"
+  },
+  "letters": {
+    "back": "← {code} {title}",
+    "languages": {
+      "id": "Indonesian",
+      "en": "English"
+    },
+    "status": {
+      "draft": "Draft letter in {language}. Edit it, then mark it final to number it.",
+      "final": "Final letter {number}, dated {date}, marked final by {name}. It can no longer be edited."
+    },
+    "neverSent": "RCMS never sends letters. Download it, have it signed and send it yourself, then log the sent letter on the event.",
+    "openTemplates": "Open letter templates",
+    "draftMark": "DRAFT — NOT FINAL",
+    "preview": "Preview",
+    "download": {
+      "docx": "Download Word",
+      "pdf": "Download PDF"
+    },
+    "archive": "Archive this draft",
+    "card": {
+      "title": "Response letters",
+      "hint": "Draft the company's reply from this event using the letter template. A person edits and signs it; RCMS never sends it.",
+      "language": "Letter language",
+      "start": "Draft a response letter",
+      "draft": "Draft · {language}",
+      "final": "Final {number} · {date}"
+    },
+    "edit": {
+      "title": "Letter",
+      "subject": "Subject",
+      "addressee": "To (one line each)",
+      "attachment": "Attachment",
+      "attachmentHint": "Such as: 2 (two) documents",
+      "body": "Body",
+      "bodyHint": "Leave a blank line between paragraphs. Anything in [square brackets] is a placeholder that must be filled in before the letter can be final.",
+      "cc": "Cc (one per line)",
+      "signatoryName": "Signatory name",
+      "signatoryTitle": "Signatory title",
+      "signatoryHint": "Leave empty to use the template's default signatory.",
+      "save": "Save letter"
+    },
+    "ai": {
+      "title": "Draft the body with AI",
+      "off": "AI letter drafting is off for this company. An admin can turn it on in Settings → AI features. You can still write the letter yourself.",
+      "hint": "AI drafts only the body, from the regulator's letter, the asks you reviewed, your points and the evidence on this event. Every statement cites a source; anything it doesn't know becomes a [placeholder]. Nothing changes until you insert it.",
+      "file": "Regulator's letter to read",
+      "noFile": "Don't read a file",
+      "points": "What should the letter say?",
+      "pointsHint": "Facts, figures and positions to include, such as: the report was submitted on 10 December 2026 through the OJK portal.",
+      "privacy": "Names, NIK, NPWP, phone numbers, emails and account numbers are masked before anything is sent to the model.",
+      "draft": "Draft body",
+      "pending": "AI draft from {date}. Review each paragraph and its sources.",
+      "noSource": "No source: check this paragraph",
+      "sources": "Sources",
+      "pointsSource": "your points",
+      "attachments": "Suggested attachments: {ids}",
+      "openQuestions": "Still to find out or decide",
+      "insertHint": "Inserting replaces the letter's body. You can edit everything afterwards.",
+      "insert": "Insert into letter",
+      "discard": "Discard",
+      "discardNote": "Why (optional)"
+    },
+    "finalize": {
+      "title": "Mark as final",
+      "hint": "Final gives the letter the next number for this legal entity and year and today's date, and locks it. Do this when it is ready to sign.",
+      "placeholders": "Fill in these placeholders first:",
+      "button": "Mark as final and number it"
+    },
+    "sent": {
+      "title": "Sent it?",
+      "hint": "After the signed letter is sent, log it as a follow-up of this event and attach the signed copy.",
+      "action": "Log the sent letter"
+    },
+    "notices": {
+      "saved": "Letter saved.",
+      "inserted": "The AI draft is now the letter's body. Review and edit it before marking it final.",
+      "discarded": "AI draft discarded.",
+      "finalized": "The letter is final and numbered."
+    },
+    "outcomes": {
+      "ok": "Draft ready.",
+      "refused": "The model declined to draft this letter. Write the body yourself.",
+      "invalid_output": "The model's answer could not be used. Try again or write the body yourself.",
+      "error": "The AI service could not be reached. Try again later.",
+      "over_cap": "This month's AI spending cap has been reached.",
+      "ai_off": "AI is off for this company.",
+      "feature_off": "AI letter drafting is off for this company.",
+      "not_configured": "The AI provider is not configured on the server."
+    },
+    "problems": {
+      "not_found": "This letter or event no longer exists.",
+      "invalid": "Some fields are missing or too long.",
+      "no_template": "This legal entity has no letter template in this language yet.",
+      "not_draft": "This letter is final and can no longer be changed.",
+      "empty_body": "The letter has no body yet.",
+      "placeholders": "The letter still has [placeholders] to fill in.",
+      "number_taken": "That letter number is already used. Add the year token to the number format in Settings → Letter templates.",
+      "too_long": "The letter and your points are too long to draft in one go. Shorten your points or choose no file.",
+      "decided": "This AI draft was already used or discarded.",
+      "wrong_kind": "Response letters are for queries, examinations and letters received."
+    }
   }
 }

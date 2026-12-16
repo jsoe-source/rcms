@@ -110,7 +110,7 @@ export async function letterFiles(db: Db, tenantId: string, eventId: string) {
 }
 
 /** Reads a letter's text from storage. Nothing is stored; it is read again for review. */
-async function readLetterText(
+export async function readLetterText(
   storage: ObjectStorage,
   file: { storageKey: string; mimeType: string },
 ) {

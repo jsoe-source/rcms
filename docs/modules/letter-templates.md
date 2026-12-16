@@ -14,6 +14,7 @@ Admins set up how outgoing letters look, per legal entity and per letter languag
 | Letter number format | yes | Must contain `{seq}`; see tokens below |
 | Default signatory name / title | no | Shown as `[Nama]` / `[Jabatan]` placeholders when empty |
 | Closing | no | Defaults to "Hormat kami," or "Yours faithfully," |
+| Logo | no | PNG or JPEG up to 300 KB, uploaded after the template is saved (S8.2) |
 
 Number tokens: `{seq}`, `{seq:N}` (pad to N digits, 1–6), `{year}`, `{yy}`, `{month}`, `{month_roman}`.
 
@@ -32,6 +33,6 @@ The page previews each saved template with today's date, sequence 1 and placehol
 - No AI is involved. S8.2 will use `getLetterTemplate` + `buildLetter` and put only the AI-drafted, person-edited body inside.
 - Placeholders are always visible in square brackets; nothing is guessed.
 
-## Not yet
+## Used by
 
-- Logo, DOCX/PDF export and the letter sequence counter (S8.2).
+- Response letters (S8.2, `response-letters.md`): numbering, DOCX/PDF export.

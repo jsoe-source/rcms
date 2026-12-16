@@ -35,6 +35,7 @@ export const aiSuggestionKindEnum = rcms.enum('ai_suggestion_kind', [
   'clause_boundary',
   'obligation',
   'letter_summary',
+  'letter_body',
 ]);
 
 export const aiSuggestionStatusEnum = rcms.enum('ai_suggestion_status', [

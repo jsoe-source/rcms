@@ -2,7 +2,9 @@ import {
   can,
   EVENT_STATUSES,
   eventCode,
+  EXPECTS_REPLY,
   followUpPrompts,
+  LETTER_LANGUAGES,
   obligationCode,
   type EventKind,
   type EventStatus,
@@ -17,6 +19,8 @@ import { getDb } from '@/lib/db';
 import { listEventFiles } from '@/lib/events/files';
 import { letterDraftStatus } from '@/lib/events/letter-reader';
 import { eventFormOptions, getEvent } from '@/lib/events/service';
+import { listEventLetters } from '@/lib/letters/outgoing';
+import { createLetterAction } from '../../letters/actions';
 import { archiveEventAction, setEventStatusAction, updateEventAction } from '../actions';
 import { archiveEventFileAction } from '../file-actions';
 import { EventFileForm } from './event-file-form';
@@ -30,9 +34,15 @@ export const dynamic = 'force-dynamic';
 const card = 'rounded-lg border border-slate-200 bg-white p-5';
 
 /** One regulator interaction: details, status, the chain of follow-ups (S5.1). */
-export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EventPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ letterProblem?: string }>;
+}) {
   const session = await requirePermission('obligation.read');
-  const { id } = await params;
+  const [{ id }, { letterProblem }] = await Promise.all([params, searchParams]);
   const db = getDb();
   const e = await getEvent(db, session.tenantId, id);
   if (!e || e.archivedAt) notFound();
@@ -40,13 +50,20 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   // The AI letter reader (S7.5) is for letters received, not ones the company sent.
   const canReadLetter =
     canWrite && can(session.role, 'ai.review') && e.kind !== 'letter_out' && e.kind !== 'meeting';
-  const [t, format, options, files, letterDraft] = await Promise.all([
+  const answersByLetter = EXPECTS_REPLY.includes(e.kind);
+  const [t, tl, format, options, files, letterDraft, letters] = await Promise.all([
     getTranslations('events'),
+    getTranslations('letters'),
     getFormatter(),
     eventFormOptions(db, session.tenantId),
     listEventFiles(db, session.tenantId, e.id),
     canReadLetter ? letterDraftStatus(db, session.tenantId, e.id) : null,
+    answersByLetter ? listEventLetters(db, session.tenantId, e.id) : [],
   ]);
+  const letterProblemText =
+    letterProblem === 'no_template' || letterProblem === 'invalid' || letterProblem === 'not_found'
+      ? tl(`problems.${letterProblem}`)
+      : null;
   const today = jakartaToday(new Date());
   const prompts = followUpPrompts(e, e.children);
   const date = (d: string | null) =>
@@ -227,6 +244,67 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     ? t('letter.card.again')
                     : t('letter.card.open')}
               </Link>
+            </section>
+          ) : null}
+          {answersByLetter && (canWrite || letters.length) ? (
+            <section id="letters" className={card}>
+              <h2 className="font-semibold">{tl('card.title')}</h2>
+              <p className="mt-1 text-sm text-slate-600">{tl('card.hint')}</p>
+              {letters.length ? (
+                <ul className="mt-2 divide-y divide-slate-100 text-sm">
+                  {letters.map((l) => (
+                    <li key={l.id} className="py-2">
+                      <Link href={`/letters/${l.id}`} className="text-sky-800 underline">
+                        {l.subject}
+                      </Link>
+                      <span className="block text-xs text-slate-500">
+                        {l.status === 'final'
+                          ? tl('card.final', {
+                              number: l.letterNumber ?? '',
+                              date: date(l.letterDate),
+                            })
+                          : tl('card.draft', { language: tl(`languages.${l.language}`) })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {letterProblemText ? (
+                <p role="alert" className="mt-2 text-sm text-red-800">
+                  {letterProblemText}{' '}
+                  {letterProblem === 'no_template' ? (
+                    <Link href="/settings/letter-templates" className="underline">
+                      {tl('openTemplates')}
+                    </Link>
+                  ) : null}
+                </p>
+              ) : null}
+              {canWrite ? (
+                <form
+                  action={createLetterAction}
+                  className="mt-3 flex flex-wrap items-center gap-2"
+                >
+                  <input type="hidden" name="eventId" value={e.id} />
+                  <select
+                    name="language"
+                    defaultValue="id"
+                    aria-label={tl('card.language')}
+                    className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+                  >
+                    {LETTER_LANGUAGES.map((l) => (
+                      <option key={l} value={l}>
+                        {tl(`languages.${l}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                  >
+                    {tl('card.start')}
+                  </button>
+                </form>
+              ) : null}
             </section>
           ) : null}
           <section className={card}>

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bodyParagraphs,
   buildLetter,
+  finalizeProblems,
+  findPlaceholders,
+  joinParagraphs,
+  placeholderParts,
   formatLetterDate,
   formatLetterNumber,
   numberFormatProblem,
@@ -89,5 +94,62 @@ describe('buildLetter', () => {
     expect(l.fields.map((f) => f.label)).toEqual(['Number', 'Subject']);
     expect(l.closing).toBe('Sincerely,');
     expect(l.cc).toEqual({ label: 'Cc', lines: ['Board of Commissioners'] });
+  });
+});
+
+describe('outgoing letter helpers', () => {
+  it('splits and joins paragraphs', () => {
+    expect(bodyParagraphs('Satu\nbaris dua\r\n\r\n\n  Dua  \n\n')).toEqual([
+      'Satu\nbaris dua',
+      'Dua',
+    ]);
+    expect(joinParagraphs([' a ', '', 'b'])).toBe('a\n\nb');
+  });
+
+  it('finds placeholders and splits text around them', () => {
+    expect(findPlaceholders('Per [tanggal] ada [jumlah] dan [tanggal].')).toEqual([
+      '[tanggal]',
+      '[jumlah]',
+    ]);
+    expect(placeholderParts('a [b] c')).toEqual([
+      { text: 'a ', placeholder: false },
+      { text: '[b]', placeholder: true },
+      { text: ' c', placeholder: false },
+    ]);
+  });
+
+  it('refuses to finalize an empty or unfinished letter', () => {
+    const tpl = {
+      language: 'id' as const,
+      letterheadName: 'PT Contoh',
+      letterheadLines: null,
+      place: 'Jakarta',
+      numberFormat: '{seq}',
+      signatoryName: 'Nama (contoh)',
+      signatoryTitle: 'Direktur',
+      closing: null,
+    };
+    const content = {
+      date: '2026-12-16',
+      number: null,
+      attachment: null,
+      subject: 'Tanggapan',
+      addressee: ['Kepala Departemen (contoh)'],
+      body: [],
+      cc: [],
+    };
+    expect(finalizeProblems(buildLetter(tpl, content)).problem).toBe('empty_body');
+    expect(
+      finalizeProblems(buildLetter(tpl, { ...content, body: ['Data per [tanggal].'] })),
+    ).toEqual({ problem: 'placeholders', placeholders: ['[tanggal]'] });
+    // The unnumbered letter's [Nomor] placeholder does not block: finalizing fills it.
+    expect(finalizeProblems(buildLetter(tpl, { ...content, body: ['Selesai.'] })).problem).toBe(
+      null,
+    );
+    expect(
+      finalizeProblems(
+        buildLetter({ ...tpl, signatoryName: null }, { ...content, body: ['Selesai.'] }),
+      ).placeholders,
+    ).toEqual(['[Nama]']);
   });
 });

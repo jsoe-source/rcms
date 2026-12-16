@@ -82,7 +82,8 @@ export type FollowUpPrompt =
   | 'close'; // the regulator answered after the reply: the matter may be closed
 
 /** Event types that usually expect a reply letter from the company. */
-const EXPECTS_REPLY: readonly EventKind[] = ['query', 'examination', 'letter_in'];
+/** Event kinds the company answers with a letter (follow-up prompts, S8.2 response letters). */
+export const EXPECTS_REPLY: readonly EventKind[] = ['query', 'examination', 'letter_in'];
 
 /**
  * Deterministic next-step prompts for an event, from its type, status and
