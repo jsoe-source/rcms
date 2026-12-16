@@ -1,9 +1,10 @@
-import { can } from '@rcms/core';
+import { can, eventCode } from '@rcms/core';
 import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
+import { getLetterAskForForm } from '@/lib/events/letter-reader';
 import { describeProposal, getSuggestionForForm } from '@/lib/obligations/ai-suggestions';
 import { obligationFormOptions } from '@/lib/obligations/service';
 import { createObligationAction } from '../actions';
@@ -14,10 +15,10 @@ export const dynamic = 'force-dynamic';
 export default async function NewObligationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ clause?: string; suggestion?: string }>;
+  searchParams: Promise<{ clause?: string; suggestion?: string; letter?: string; ask?: string }>;
 }) {
   const session = await requirePermission('obligation.write');
-  const [{ clause, suggestion }, t, th, options] = await Promise.all([
+  const [{ clause, suggestion, letter, ask }, t, th, options] = await Promise.all([
     searchParams,
     getTranslations('obligations'),
     getTranslations('documents.highlight'),
@@ -72,6 +73,57 @@ export default async function NewObligationPage({
           }}
           submitLabel={t('form.create')}
           cancelHref={`/documents/${proposal.documentId}/highlight`}
+        />
+      </div>
+    );
+  }
+
+  // "Create an obligation for this" from an ask in a regulator letter (S7.5).
+  // A plain manual obligation: the person completes and saves it.
+  if (letter) {
+    const tl = await getTranslations('events.letter.fromAsk');
+    const found = await getLetterAskForForm(getDb(), session.tenantId, letter, Number(ask));
+    if (!found) {
+      return (
+        <div className="mx-auto max-w-3xl">
+          <PageHeading>{tl('heading')}</PageHeading>
+          <p className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">{tl('gone')}</p>
+          <Link href="/events" className="mt-4 inline-block text-sm underline">
+            {t('form.cancel')}
+          </Link>
+        </div>
+      );
+    }
+    const code = eventCode(found.event.number);
+    return (
+      <div className="mx-auto max-w-3xl">
+        <PageHeading>{tl('heading')}</PageHeading>
+        <p className="mt-2 text-slate-600">{tl('intro', { code })}</p>
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
+          <p className="font-medium">
+            {code} · {found.event.title}
+          </p>
+          <p className="mt-1 italic text-slate-700">“{found.ask.quote}”</p>
+        </div>
+        <ObligationForm
+          action={createObligationAction}
+          options={options}
+          values={{
+            title: found.ask.what.slice(0, 300),
+            frequency: 'once',
+            description: [
+              `${tl('from', { code })}: "${found.ask.quote}"`,
+              found.ask.ownDeadlineText
+                ? `${tl('deadline')}: "${found.ask.ownDeadlineText}"`
+                : null,
+            ]
+              .filter(Boolean)
+              .join('\n'),
+            picUserId: found.event.internalPicUserId ?? undefined,
+            legalEntityId: found.event.legalEntityId,
+          }}
+          submitLabel={t('form.create')}
+          cancelHref={`/events/${found.event.id}/letter`}
         />
       </div>
     );
