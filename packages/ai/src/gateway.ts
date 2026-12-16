@@ -165,6 +165,59 @@ export async function runAi<Input, Output>(
     throw new AiUnavailableError('not_configured');
   }
 
+  const r = await completeTemplate(client, model, template, input, { names: options.names });
+  if (r.status === 'error') {
+    return {
+      status: 'error',
+      errorCode: r.errorCode,
+      callId: await log({ status: 'error', errorCode: r.errorCode, ...r.usage }),
+    };
+  }
+  if (r.status === 'refused') {
+    return { status: 'refused', callId: await log({ status: 'refused', ...r.usage }) };
+  }
+  if (r.status === 'invalid_output') {
+    return {
+      status: 'invalid_output',
+      errorCode: r.errorCode,
+      callId: await log({ status: 'invalid_output', errorCode: r.errorCode, ...r.usage }),
+    };
+  }
+  return {
+    status: 'ok',
+    model: r.usage.model,
+    data: r.data,
+    callId: await log({ status: 'ok', ...r.usage }),
+  };
+}
+
+export interface CallUsage {
+  model?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  maskedItems: number;
+  durationMs: number;
+}
+
+export type CompleteResult<Output> =
+  | { status: 'ok'; data: Output; usage: CallUsage & { model: string } }
+  | { status: 'refused'; usage: CallUsage }
+  | { status: 'invalid_output'; errorCode: 'schema' | 'truncated'; usage: CallUsage }
+  | { status: 'error'; errorCode: string; usage: CallUsage };
+
+/**
+ * One model call for a template, without settings, cap or call log: masks the
+ * input, wraps documents, asks the model for JSON that follows the template's
+ * schema, validates it and unmasks it. `runAi` uses it for company calls; the
+ * eval script (S7.4) uses it directly so it measures exactly what users get.
+ */
+export async function completeTemplate<Input, Output>(
+  client: ModelClient,
+  model: string,
+  template: PromptTemplate<Input, Output>,
+  input: Input,
+  options: { names?: readonly string[] } = {},
+): Promise<CompleteResult<Output>> {
   const built = template.build(input);
   const masked = mask(renderUserMessage(built), { names: options.names });
   const started = Date.now();
@@ -186,12 +239,7 @@ export async function runAi<Input, Output>(
     return {
       status: 'error',
       errorCode: code,
-      callId: await log({
-        status: 'error',
-        errorCode: code,
-        maskedItems: masked.count,
-        durationMs: Date.now() - started,
-      }),
+      usage: { maskedItems: masked.count, durationMs: Date.now() - started },
     };
   }
 
@@ -202,25 +250,17 @@ export async function runAi<Input, Output>(
     maskedItems: masked.count,
     durationMs: Date.now() - started,
   };
-  if (response.stop === 'refusal') {
-    return { status: 'refused', callId: await log({ status: 'refused', ...usage }) };
-  }
+  if (response.stop === 'refusal') return { status: 'refused', usage };
 
   const parsed = template.schema.safeParse(parseJson(response.text));
   if (!parsed.success) {
-    const errorCode = response.stop === 'max_tokens' ? 'truncated' : 'schema';
     return {
       status: 'invalid_output',
-      errorCode,
-      callId: await log({ status: 'invalid_output', errorCode, ...usage }),
+      errorCode: response.stop === 'max_tokens' ? 'truncated' : 'schema',
+      usage,
     };
   }
-  return {
-    status: 'ok',
-    model: response.model,
-    data: unmaskDeep(parsed.data, masked.replacements),
-    callId: await log({ status: 'ok', ...usage }),
-  };
+  return { status: 'ok', data: unmaskDeep(parsed.data, masked.replacements), usage };
 }
 
 function parseJson(text: string): unknown {

@@ -1,0 +1,37 @@
+{
+  "id": "sample-license-conditions",
+  "synthetic": true,
+  "title": "Sample business license conditions [PLACEHOLDER — not a real license]",
+  "documentKind": "license",
+  "company": { "sectors": ["multifinance"], "regulators": ["OJK"] },
+  "clauses": [
+    {
+      "reference": "Ketentuan 1",
+      "heading": null,
+      "text": "Izin usaha ini diberikan kepada perusahaan sebagaimana tercantum di atas dan berlaku sejak tanggal ditetapkan.",
+      "expected": []
+    },
+    {
+      "reference": "Ketentuan 2",
+      "heading": null,
+      "text": "Perusahaan wajib melakukan kegiatan usaha paling lambat 6 (enam) bulan sejak tanggal izin usaha ditetapkan dan melaporkan pelaksanaannya kepada Otoritas Jasa Keuangan.",
+      "expected": [
+        { "frequency": "once", "keyPhrase": "wajib melakukan kegiatan usaha" },
+        { "frequency": "once", "keyPhrase": "melaporkan pelaksanaannya" }
+      ]
+    },
+    {
+      "reference": "Ketentuan 3",
+      "heading": null,
+      "text": "Perusahaan wajib mencantumkan nomor izin usaha pada setiap dokumen perjanjian pembiayaan dengan konsumen.",
+      "expected": [{ "frequency": null, "keyPhrase": "wajib mencantumkan nomor izin usaha" }]
+    },
+    {
+      "reference": "Ketentuan 4",
+      "heading": null,
+      "text": "Izin usaha dapat dicabut apabila perusahaan tidak memenuhi ketentuan dalam izin ini.",
+      "expected": [],
+      "note": "Consequence, not a duty"
+    }
+  ]
+}
