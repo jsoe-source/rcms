@@ -15,6 +15,7 @@ import { notFound } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { listEventFiles } from '@/lib/events/files';
+import { letterDraftStatus } from '@/lib/events/letter-reader';
 import { eventFormOptions, getEvent } from '@/lib/events/service';
 import { archiveEventAction, setEventStatusAction, updateEventAction } from '../actions';
 import { archiveEventFileAction } from '../file-actions';
@@ -36,11 +37,15 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const e = await getEvent(db, session.tenantId, id);
   if (!e || e.archivedAt) notFound();
   const canWrite = can(session.role, 'obligation.write');
-  const [t, format, options, files] = await Promise.all([
+  // The AI letter reader (S7.5) is for letters received, not ones the company sent.
+  const canReadLetter =
+    canWrite && can(session.role, 'ai.review') && e.kind !== 'letter_out' && e.kind !== 'meeting';
+  const [t, format, options, files, letterDraft] = await Promise.all([
     getTranslations('events'),
     getFormatter(),
     eventFormOptions(db, session.tenantId),
     listEventFiles(db, session.tenantId, e.id),
+    canReadLetter ? letterDraftStatus(db, session.tenantId, e.id) : null,
   ]);
   const today = jakartaToday(new Date());
   const prompts = followUpPrompts(e, e.children);
@@ -200,6 +205,30 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <aside className="space-y-6">
+          {canReadLetter ? (
+            <section className="rounded-lg border border-violet-200 bg-violet-50 p-5 text-sm">
+              <h2 className="font-semibold">{t('letter.card.title')}</h2>
+              <p className="mt-1 text-slate-700">
+                {letterDraft?.status === 'pending'
+                  ? t('letter.card.pending')
+                  : letterDraft?.status === 'accepted' && letterDraft.decidedAt
+                    ? t('letter.card.applied', {
+                        date: format.dateTime(letterDraft.decidedAt, { dateStyle: 'medium' }),
+                      })
+                    : t('letter.card.hint')}
+              </p>
+              <Link
+                href={`/events/${e.id}/letter`}
+                className="mt-2 inline-block rounded-md bg-violet-700 px-3 py-1.5 font-medium text-white"
+              >
+                {letterDraft?.status === 'pending'
+                  ? t('letter.card.review')
+                  : letterDraft
+                    ? t('letter.card.again')
+                    : t('letter.card.open')}
+              </Link>
+            </section>
+          ) : null}
           <section className={card}>
             <h2 className="font-semibold">{t('response.title')}</h2>
             {e.respondByOn ? (

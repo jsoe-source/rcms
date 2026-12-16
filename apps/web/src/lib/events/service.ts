@@ -262,31 +262,44 @@ export async function updateEvent(
 ) {
   const data = parse(input);
   return withTenant(db, actor.tenantId, async (tx) => {
-    const current = await loadEvent(tx, id);
-    const { fields: valid, risk } = await validate(tx, data, id);
-    const changed = TRACKED.filter((k) => (current[k] ?? null) !== (valid[k] ?? null));
-    if (changed.length === 0) {
-      // The risk rating lives on the response obligation and may change alone.
-      await syncResponseInTx(tx, actor, current, risk, text, clock);
-      return current;
-    }
-    const [row] = await tx
-      .update(regulatoryEvent)
-      .set(Object.fromEntries(changed.map((k) => [k, valid[k]])))
-      .where(eq(regulatoryEvent.id, id))
-      .returning();
-    await recordAudit(tx, {
-      tenantId: actor.tenantId,
-      actorUserId: actor.userId,
-      action: 'regulatory_event.updated',
-      entityType: 'regulatory_event',
-      entityId: id,
-      before: Object.fromEntries(changed.map((k) => [k, auditValue(k, current[k])])),
-      after: Object.fromEntries(changed.map((k) => [k, auditValue(k, valid[k])])),
-    });
-    await syncResponseInTx(tx, actor, row!, risk, text, clock);
-    return row!;
+    return (await updateEventInTx(tx, actor, id, data, text, clock)).event;
   });
+}
+
+/** The update itself, for callers that change other records in the same transaction (S7.5). */
+export async function updateEventInTx(
+  tx: Tx,
+  actor: Actor,
+  id: string,
+  input: unknown,
+  text: EventResponseText,
+  clock: Clock = {},
+) {
+  const data = parse(input);
+  const current = await loadEvent(tx, id);
+  const { fields: valid, risk } = await validate(tx, data, id);
+  const changed = TRACKED.filter((k) => (current[k] ?? null) !== (valid[k] ?? null));
+  if (changed.length === 0) {
+    // The risk rating lives on the response obligation and may change alone.
+    await syncResponseInTx(tx, actor, current, risk, text, clock);
+    return { event: current, changed };
+  }
+  const [row] = await tx
+    .update(regulatoryEvent)
+    .set(Object.fromEntries(changed.map((k) => [k, valid[k]])))
+    .where(eq(regulatoryEvent.id, id))
+    .returning();
+  await recordAudit(tx, {
+    tenantId: actor.tenantId,
+    actorUserId: actor.userId,
+    action: 'regulatory_event.updated',
+    entityType: 'regulatory_event',
+    entityId: id,
+    before: Object.fromEntries(changed.map((k) => [k, auditValue(k, current[k])])),
+    after: Object.fromEntries(changed.map((k) => [k, auditValue(k, valid[k])])),
+  });
+  await syncResponseInTx(tx, actor, row!, risk, text, clock);
+  return { event: row!, changed };
 }
 
 export const statusInput = z.object({

@@ -33,3 +33,10 @@ export {
   type DeadlineSpec,
   type Occurrence,
 } from './schedule';
+export {
+  countPeriod,
+  MAX_PERIOD_DAYS,
+  PERIOD_UNITS,
+  type CountResult,
+  type PeriodUnit,
+} from './count';
