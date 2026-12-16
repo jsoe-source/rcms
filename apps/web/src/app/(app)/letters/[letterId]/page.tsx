@@ -119,7 +119,7 @@ export default async function LetterPage({
               name: found.finalizedByName ?? '—',
             })}
       </p>
-      <p className="mt-1 text-xs text-slate-500">{t('neverSent')}</p>
+      <p className="mt-1 text-xs text-slate-500">{t(event ? 'neverSent' : 'neverSentCover')}</p>
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
@@ -340,18 +340,20 @@ export default async function LetterPage({
               ) : (
                 <form action={draftBodyAction} className="mt-2 space-y-3">
                   <input type="hidden" name="letterId" value={letter.id} />
-                  <p className="text-slate-700">{t('ai.hint')}</p>
-                  <label className="block">
-                    <span className="font-medium">{t('ai.file')}</span>
-                    <select name="fileId" defaultValue={files[0]?.id ?? ''} className={input}>
-                      <option value="">{t('ai.noFile')}</option>
-                      {files.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.fileName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <p className="text-slate-700">{t(event ? 'ai.hint' : 'ai.hintCover')}</p>
+                  {event ? (
+                    <label className="block">
+                      <span className="font-medium">{t('ai.file')}</span>
+                      <select name="fileId" defaultValue={files[0]?.id ?? ''} className={input}>
+                        <option value="">{t('ai.noFile')}</option>
+                        {files.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.fileName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="block">
                     <span className="font-medium">{t('ai.points')}</span>
                     <textarea

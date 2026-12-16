@@ -1751,7 +1751,8 @@
       "insertHint": "Memasukkan draf akan mengganti isi surat. Anda tetap dapat mengedit semuanya setelahnya.",
       "insert": "Masukkan ke surat",
       "discard": "Buang",
-      "discardNote": "Alasan (opsional)"
+      "discardNote": "Alasan (opsional)",
+      "hintCover": "AI hanya menyusun isi surat, dari item wajib, berkas bukti pada batas waktu ini, dan poin Anda. Setiap pernyataan menyebut sumbernya; yang tidak diketahui menjadi [placeholder]. Tidak ada yang berubah sampai Anda menyisipkannya."
     },
     "finalize": {
       "title": "Tandai final",
@@ -1794,7 +1795,8 @@
       "decided": "Draf AI ini sudah dipakai atau dibuang.",
       "wrong_kind": "Surat tanggapan untuk permintaan, pemeriksaan, dan surat masuk."
     },
-    "backPack": "← Paket penyampaian: {title}"
+    "backPack": "← Paket penyampaian: {title}",
+    "neverSentCover": "RCMS tidak pernah mengirim surat. Unduh, mintakan tanda tangan, dan kirim sendiri bersama penyampaian, lalu unggah salinan bertanda tangan sebagai bukti pada batas waktu."
   },
   "pack": {
     "back": "← {code} {title}",

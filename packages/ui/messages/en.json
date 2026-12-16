@@ -1751,7 +1751,8 @@
       "insertHint": "Inserting replaces the letter's body. You can edit everything afterwards.",
       "insert": "Insert into letter",
       "discard": "Discard",
-      "discardNote": "Why (optional)"
+      "discardNote": "Why (optional)",
+      "hintCover": "AI drafts only the body, from the required items, the evidence files on this deadline and your points. Every statement cites a source; anything it doesn't know becomes a [placeholder]. Nothing changes until you insert it."
     },
     "finalize": {
       "title": "Mark as final",
@@ -1794,7 +1795,8 @@
       "decided": "This AI draft was already used or discarded.",
       "wrong_kind": "Response letters are for queries, examinations and letters received."
     },
-    "backPack": "← Submission pack: {title}"
+    "backPack": "← Submission pack: {title}",
+    "neverSentCover": "RCMS never sends letters. Download it, have it signed and send it yourself with the submission, then upload the signed copy as evidence on the deadline."
   },
   "pack": {
     "back": "← {code} {title}",
