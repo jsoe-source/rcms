@@ -725,7 +725,10 @@
       "created": "Dibuat",
       "updated": "Diubah",
       "activated": "Diaktifkan",
-      "retired": "Dihentikan"
+      "retired": "Dihentikan",
+      "ai_items_suggested": "AI menyarankan item wajib",
+      "ai_items_accepted": "Menambahkan item wajib dari AI",
+      "ai_items_rejected": "Membuang saran item dari AI"
     },
     "occurrences": {
       "title": "Jatuh tempo",

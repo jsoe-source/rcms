@@ -725,7 +725,10 @@
       "created": "Created",
       "updated": "Updated",
       "activated": "Activated",
-      "retired": "Retired"
+      "retired": "Retired",
+      "ai_items_suggested": "AI suggested required items",
+      "ai_items_accepted": "Added required items from AI",
+      "ai_items_rejected": "Discarded AI suggested items"
     },
     "occurrences": {
       "title": "Deadlines",
