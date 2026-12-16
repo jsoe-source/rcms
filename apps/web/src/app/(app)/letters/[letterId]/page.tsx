@@ -148,7 +148,12 @@ export default async function LetterPage({
           {draft && canWrite ? (
             <section className={card}>
               <h2 className="font-semibold">{t('edit.title')}</h2>
-              <form action={saveLetterAction} className="mt-3 space-y-3 text-sm">
+              {/* Keyed by the last change, so fields show the saved letter after an insert or save. */}
+              <form
+                key={letter.updatedAt.toISOString()}
+                action={saveLetterAction}
+                className="mt-3 space-y-3 text-sm"
+              >
                 <input type="hidden" name="letterId" value={letter.id} />
                 <label className="block">
                   <span className="font-medium">{t('edit.subject')}</span>
