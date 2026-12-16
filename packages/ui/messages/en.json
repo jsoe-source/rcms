@@ -902,6 +902,7 @@
       "certificationTypes": "Certification types",
       "licensedRoles": "Licensed roles",
       "eventResponses": "Event response times",
+      "letterTemplates": "Letter templates",
       "ai": "AI features"
     },
     "save": "Save",
@@ -974,7 +975,8 @@
       "user_archived": "This account has been deactivated. Contact support.",
       "last_admin": "The company needs at least one administrator.",
       "is_pic": "This person is PIC or backup on open obligations. Reassign them first.",
-      "last_entity": "The company needs at least one legal entity."
+      "last_entity": "The company needs at least one legal entity.",
+      "number_format": "The letter number format must include the sequence token and use only the listed tokens."
     },
     "issuers": {
       "title": "Document issuers",
@@ -1162,6 +1164,29 @@
         "failed": "Not connected: {reason}.",
         "hint": "Sends one fixed sentence with no company data. It counts towards the cap."
       }
+    },
+    "letterTemplates": {
+      "title": "Letter templates",
+      "intro": "Each legal entity has one letter template in Indonesian and one in English. RCMS fills the letterhead, letter number, date and signatory from here; AI only ever drafts the body, and a person edits and sends the letter.",
+      "language": "Letter language",
+      "languages": {
+        "id": "Indonesian",
+        "en": "English"
+      },
+      "notSet": "Not set up yet. Letters for this entity in this language can't be drafted until it is saved.",
+      "letterheadName": "Letterhead name",
+      "letterheadLines": "Letterhead lines",
+      "letterheadLinesHint": "Address, phone and website, one per line.",
+      "place": "Place of signing",
+      "numberFormat": "Letter number format",
+      "numberFormatHint": "Tokens: {tokens}. {seq} is required; {seqPadded} pads it to 3 digits.",
+      "signatoryName": "Default signatory name",
+      "signatoryTitle": "Default signatory title",
+      "closing": "Closing",
+      "closingHint": "Leave empty for the usual closing",
+      "save": "Save template",
+      "preview": "Preview",
+      "previewAfterSave": "Save the template to see a preview."
     }
   },
   "deadlines": {

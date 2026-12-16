@@ -44,7 +44,8 @@ export type CompanyProblem =
   | 'user_archived'
   | 'last_admin'
   | 'is_pic'
-  | 'last_entity';
+  | 'last_entity'
+  | 'number_format';
 
 export class CompanyError extends Error {
   constructor(readonly problems: CompanyProblem[]) {
