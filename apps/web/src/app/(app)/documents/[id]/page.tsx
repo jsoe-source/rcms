@@ -6,6 +6,7 @@ import {
   pageOf,
   paginate,
 } from '@rcms/core';
+import { isExtractable } from '@rcms/docs-pipeline';
 import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -566,6 +567,14 @@ export default async function DocumentPage({
                 </span>
               ) : null}
             </h2>
+            {canWrite && isExtractable(doc.mimeType) ? (
+              <p className="mt-1 text-sm">
+                <Link href={`/documents/${doc.id}/read`} className="text-slate-700 underline">
+                  {t('read.link')}
+                </Link>
+                <span className="ml-2 text-slate-500">{t('read.linkHint')}</span>
+              </p>
+            ) : null}
             {doc.clauses.length > 0 ? (
               <form
                 key={q || 'none'}

@@ -183,6 +183,13 @@
       "when": 1797237943034,
       "tag": "0025_ai_gateway",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797240011740,
+      "tag": "0026_document_text",
+      "breakpoints": true
     }
   ]
 }

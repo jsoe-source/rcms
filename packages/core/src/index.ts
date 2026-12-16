@@ -196,3 +196,4 @@ export {
   type SuggestionDecision,
   type TokenUsage,
 } from './ai';
+export * from './clause-split';
