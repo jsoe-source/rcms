@@ -8,7 +8,7 @@ import { LetterPreview, logoDataUrl } from '@/components/letter-preview';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { letterFiles } from '@/lib/events/letter-reader';
-import { getLetter, getPendingBody } from '@/lib/letters/outgoing';
+import { getLetter, getPendingBody, subjectHref } from '@/lib/letters/outgoing';
 import {
   archiveLetterAction,
   discardBodyAction,
@@ -84,7 +84,7 @@ export default async function LetterPage({
   const db = getDb();
   const found = await getLetter(db, session.tenantId, letterId);
   if (!found) notFound();
-  const { letter, event, layout, check, template } = found;
+  const { letter, event, cover, layout, check, template } = found;
   const canWrite = can(session.role, 'obligation.write');
   const draft = letter.status === 'draft';
   const canAi = draft && canWrite && can(session.role, 'ai.review');
@@ -92,7 +92,7 @@ export default async function LetterPage({
     getTranslations('letters'),
     getFormatter(),
     canAi ? isAiFeatureOn(db, session.tenantId, 'letter_drafting') : false,
-    canAi ? letterFiles(db, session.tenantId, event.id) : [],
+    canAi && event ? letterFiles(db, session.tenantId, event.id) : [],
     canAi ? getPendingBody(db, session.tenantId, letter.id) : null,
   ]);
   const outcome = OUTCOMES.find((o) => o === sp.outcome);
@@ -104,8 +104,10 @@ export default async function LetterPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={`/events/${event.id}#letters`} className="text-sm text-slate-600 underline">
-        {t('back', { code: eventCode(event.number), title: event.title })}
+      <Link href={subjectHref(letter)} className="text-sm text-slate-600 underline">
+        {event
+          ? t('back', { code: eventCode(event.number), title: event.title })
+          : t('backPack', { title: cover?.obligationTitle ?? '' })}
       </Link>
       <PageHeading>{letter.subject}</PageHeading>
       <p className="mt-1 text-sm text-slate-600">
@@ -441,7 +443,7 @@ export default async function LetterPage({
             </section>
           ) : null}
 
-          {!draft && canWrite ? (
+          {!draft && canWrite && event ? (
             <section className="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm">
               <h2 className="font-semibold">{t('sent.title')}</h2>
               <p className="mt-1">{t('sent.hint')}</p>
@@ -450,6 +452,18 @@ export default async function LetterPage({
                 className="mt-2 inline-block text-sky-800 underline"
               >
                 {t('sent.action')}
+              </Link>
+            </section>
+          ) : null}
+          {!draft && canWrite && cover ? (
+            <section className="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm">
+              <h2 className="font-semibold">{t('sent.title')}</h2>
+              <p className="mt-1">{t('sent.coverHint')}</p>
+              <Link
+                href={`/deadlines/${cover.id}/pack`}
+                className="mt-2 inline-block text-sky-800 underline"
+              >
+                {t('sent.coverAction')}
               </Link>
             </section>
           ) : null}

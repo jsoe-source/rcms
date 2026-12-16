@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachmentLine,
   bodyParagraphs,
+  coverNoteBody,
+  numberInWords,
   buildLetter,
   finalizeProblems,
   findPlaceholders,
@@ -151,5 +154,31 @@ describe('outgoing letter helpers', () => {
         buildLetter({ ...tpl, signatoryName: null }, { ...content, body: ['Selesai.'] }),
       ).placeholders,
     ).toEqual(['[Nama]']);
+  });
+});
+
+describe('cover note helpers', () => {
+  it('writes counts in words', () => {
+    expect(numberInWords(3, 'id')).toBe('tiga');
+    expect(numberInWords(11, 'id')).toBe('sebelas');
+    expect(numberInWords(17, 'id')).toBe('tujuh belas');
+    expect(numberInWords(40, 'id')).toBe('empat puluh');
+    expect(numberInWords(21, 'en')).toBe('twenty-one');
+    expect(attachmentLine(3, 'id')).toBe('3 (tiga) berkas');
+    expect(attachmentLine(1, 'en')).toBe('1 (one) file');
+  });
+
+  it('writes the body from the items, with a placeholder when there are none', () => {
+    const body = coverNoteBody('id', {
+      obligationTitle: 'Laporan bulanan (contoh)',
+      dueOn: '2027-01-15',
+      items: ['Laporan bulanan', 'Surat pernyataan direksi'],
+    });
+    expect(body).toContain('batas waktu 15 Januari 2027');
+    expect(body).toContain('1. Laporan bulanan\n2. Surat pernyataan direksi');
+    expect(bodyParagraphs(body)).toHaveLength(2);
+    expect(
+      findPlaceholders(coverNoteBody('en', { obligationTitle: 'X', dueOn: null, items: [] })),
+    ).toEqual(['[List of documents enclosed]']);
   });
 });

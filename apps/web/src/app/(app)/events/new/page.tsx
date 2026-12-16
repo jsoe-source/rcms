@@ -51,7 +51,7 @@ export default async function NewEventPage({
                     title: sentLetter.letter.subject,
                     referenceNo: sentLetter.letter.letterNumber,
                     legalEntityId: sentLetter.letter.legalEntityId,
-                    issuerId: sentLetter.event.issuerId,
+                    issuerId: sentLetter.event?.issuerId,
                   }
                 : {}),
               parentId: parentRow?.id ?? null,

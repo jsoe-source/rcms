@@ -425,6 +425,7 @@ export const evidence = rcms
         foreignColumns: [occurrence.tenantId, occurrence.id],
       }),
       unique('evidence_storage_key_key').on(t.storageKey),
+      unique('evidence_tenant_id_id_key').on(t.tenantId, t.id),
       index('evidence_occurrence_idx').on(t.tenantId, t.occurrenceId),
       tenantIsolation('evidence'),
     ],

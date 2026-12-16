@@ -299,3 +299,101 @@ export function finalizeProblems(layout: LetterLayout): {
 
 /** Lines of a multi-line field, trimmed, without empty ones. */
 export const textLines = (s: string | null | undefined) => lines(s);
+
+// ------------------------------------------------ cover notes (S8.3)
+
+const ID_ONES = [
+  'nol',
+  'satu',
+  'dua',
+  'tiga',
+  'empat',
+  'lima',
+  'enam',
+  'tujuh',
+  'delapan',
+  'sembilan',
+  'sepuluh',
+  'sebelas',
+];
+const EN_ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const EN_TENS = [
+  '',
+  '',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+];
+
+/** A whole number from 0 to 99 in words, as letters write counts: "3 (tiga)". */
+export function numberInWords(n: number, language: LetterLanguage): string {
+  if (!Number.isInteger(n) || n < 0 || n > 99) throw new RangeError(`Out of range: ${n}`);
+  if (language === 'id') {
+    if (n < 12) return ID_ONES[n]!;
+    if (n < 20) return `${ID_ONES[n - 10]} belas`;
+    const tens = Math.floor(n / 10);
+    const rest = n % 10;
+    return `${ID_ONES[tens]} puluh${rest ? ` ${ID_ONES[rest]}` : ''}`;
+  }
+  if (n < 20) return EN_ONES[n]!;
+  const rest = n % 10;
+  return `${EN_TENS[Math.floor(n / 10)]}${rest ? `-${EN_ONES[rest]}` : ''}`;
+}
+
+/** The attachment line for a number of files: "3 (tiga) berkas", "1 (one) file". */
+export function attachmentLine(count: number, language: LetterLanguage): string {
+  const words = count <= 99 ? ` (${numberInWords(count, language)})` : '';
+  if (language === 'id') return `${count}${words} berkas`;
+  return `${count}${words} ${count === 1 ? 'file' : 'files'}`;
+}
+
+/**
+ * The body of a cover note, written by code from the required items:
+ * an opening, the numbered list, and a closing sentence. Items not yet
+ * ready stay in the list; a person removes them or waits.
+ */
+export function coverNoteBody(
+  language: LetterLanguage,
+  input: { obligationTitle: string; dueOn: CivilDate | null; items: readonly string[] },
+): string {
+  const id = language === 'id';
+  const due = input.dueOn ? formatLetterDate(input.dueOn, language) : null;
+  const opening = id
+    ? `Dalam rangka memenuhi kewajiban ${input.obligationTitle}${due ? ` dengan batas waktu ${due}` : ''}, bersama ini kami sampaikan dokumen sebagai berikut:`
+    : `In fulfillment of our obligation "${input.obligationTitle}"${due ? ` due on ${due}` : ''}, we enclose the following documents:`;
+  const list = input.items.length
+    ? input.items.map((item, i) => `${i + 1}. ${item.trim()}`).join('\n')
+    : id
+      ? '[Daftar dokumen yang disampaikan]'
+      : '[List of documents enclosed]';
+  const closing = id
+    ? 'Demikian kami sampaikan. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.'
+    : 'Thank you for your attention.';
+  return joinParagraphs([`${opening}\n${list}`, closing]);
+}

@@ -1759,7 +1759,9 @@
     "sent": {
       "title": "Sent it?",
       "hint": "After the signed letter is sent, log it as a follow-up of this event and attach the signed copy.",
-      "action": "Log the sent letter"
+      "action": "Log the sent letter",
+      "coverHint": "After the signed cover note is sent with the submission, upload the signed copy as evidence on the deadline, then submit the deadline.",
+      "coverAction": "Back to the submission pack"
     },
     "notices": {
       "saved": "Letter saved.",
@@ -1788,6 +1790,91 @@
       "too_long": "The letter and your points are too long to draft in one go. Shorten your points or choose no file.",
       "decided": "This AI draft was already used or discarded.",
       "wrong_kind": "Response letters are for queries, examinations and letters received."
+    },
+    "backPack": "← Submission pack: {title}"
+  },
+  "pack": {
+    "back": "← {code} {title}",
+    "title": "Submission pack: {title}",
+    "due": "Due {date}",
+    "to": "To {name}",
+    "saved": "Saved.",
+    "link": "Submission pack · {ready} of {total} ready",
+    "linkEmpty": "Submission pack",
+    "problems": {
+      "invalid": "That could not be saved. Check the file and note, then try again.",
+      "not_found": "This item or deadline no longer exists.",
+      "locked": "This deadline is submitted or closed, so its checklist is locked.",
+      "not_assigned": "Only the PIC or backup PIC of this obligation can tick items."
+    },
+    "items": {
+      "title": "Required items",
+      "progress": "{ready} of {total} ready",
+      "hint": "Tick each item when it is ready, and point to the evidence file that covers it. This is a checklist for your team; it does not stop anyone from submitting.",
+      "locked": "This deadline is submitted or closed, so the checklist can no longer change.",
+      "empty": "This obligation has no required items yet.",
+      "define": "Add them on the obligation page",
+      "readyBy": "Ready · {name}, {at}",
+      "file": "file: {name}",
+      "notReady": "Not ready yet",
+      "fileLabel": "Evidence file",
+      "noFile": "No file",
+      "note": "Note (optional)",
+      "update": "Update",
+      "markReady": "Mark ready",
+      "unmark": "Not ready"
+    },
+    "cover": {
+      "title": "Cover note",
+      "hint": "A letter that goes with the submission. RCMS fills it from your letter template and the required items. Nothing is sent: you print or export it, sign it and send it yourself.",
+      "start": "Start cover note"
+    },
+    "evidence": {
+      "title": "Evidence files",
+      "none": "No evidence files yet.",
+      "manage": "Add or remove files on the obligation page"
+    },
+    "required": {
+      "title": "Required items for each submission",
+      "hint": "What every submission for this obligation must include. Each deadline gets its own checklist from this list.",
+      "problems": {
+        "invalid": "Type an item of up to 300 characters.",
+        "not_found": "That item or suggestion no longer exists.",
+        "decided": "Someone already decided on this suggestion.",
+        "too_many": "An obligation can have at most 30 required items."
+      },
+      "outcomes": {
+        "ok": "AI suggested items below. Pick the ones to add.",
+        "accepted": "The ticked items were added.",
+        "rejected": "The suggestion was discarded.",
+        "refused": "The model declined this request. Add the items by hand.",
+        "invalid_output": "The model's answer could not be read. Try again or add the items by hand.",
+        "error": "The AI service could not be reached. Try again later.",
+        "over_cap": "This month's AI spending limit is reached.",
+        "ai_off": "AI features are switched off for your company.",
+        "feature_off": "AI submission packs are switched off in Settings → AI features.",
+        "not_configured": "No AI provider is set up yet."
+      },
+      "fromAi": "AI suggested",
+      "remove": "Remove",
+      "empty": "No required items yet.",
+      "placeholder": "For example: Monthly report in the regulator's format",
+      "label": "Required item",
+      "add": "Add item",
+      "ai": {
+        "title": "Suggest items with AI",
+        "off": "AI submission packs are off. An admin can switch them on in Settings → AI features.",
+        "review": "Check each suggestion against the quoted text, reword if needed, and untick any you don't want.",
+        "none": "AI found no further items.",
+        "pick": "Add suggestion {n}",
+        "quoteMissing": "(quote not found in the clause; check it)",
+        "noQuote": "No quote: based on the evidence description.",
+        "accept": "Add ticked items",
+        "reject": "Discard suggestion",
+        "hint": "AI reads the source clause and the evidence description and suggests items. Nothing is added until you pick.",
+        "hintNoClause": "This obligation has no source clause, so AI works from the evidence description only.",
+        "suggest": "Suggest items"
+      }
     }
   }
 }
