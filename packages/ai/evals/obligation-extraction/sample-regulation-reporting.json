@@ -1,0 +1,78 @@
+{
+  "id": "sample-regulation-reporting",
+  "synthetic": true,
+  "title": "Sample regulation on reporting by financing companies [PLACEHOLDER — not a real regulation]",
+  "documentKind": "regulation",
+  "company": { "sectors": ["multifinance"], "regulators": ["OJK"] },
+  "clauses": [
+    {
+      "reference": "Pasal 1",
+      "heading": "Ketentuan Umum",
+      "text": "Dalam Peraturan ini yang dimaksud dengan:\n1. Perusahaan Pembiayaan adalah badan usaha yang melakukan kegiatan pembiayaan.\n2. Laporan Bulanan adalah laporan keuangan dan kegiatan usaha yang disusun setiap bulan.",
+      "expected": []
+    },
+    {
+      "reference": "Pasal 2",
+      "heading": null,
+      "text": "(1) Perusahaan Pembiayaan wajib menyampaikan Laporan Bulanan kepada Otoritas Jasa Keuangan.\n(2) Laporan Bulanan sebagaimana dimaksud pada ayat (1) disampaikan paling lambat tanggal 15 bulan berikutnya.",
+      "expected": [
+        {
+          "frequency": "monthly",
+          "keyPhrase": "wajib menyampaikan Laporan Bulanan",
+          "note": "One duty; ayat (2) gives its deadline"
+        }
+      ]
+    },
+    {
+      "reference": "Pasal 3",
+      "heading": null,
+      "text": "Perusahaan Pembiayaan wajib menyampaikan laporan keuangan tahunan yang telah diaudit oleh akuntan publik kepada Otoritas Jasa Keuangan paling lambat akhir bulan keempat setelah tahun buku berakhir.",
+      "expected": [
+        { "frequency": "annual", "keyPhrase": "wajib menyampaikan laporan keuangan tahunan" }
+      ]
+    },
+    {
+      "reference": "Pasal 4",
+      "heading": null,
+      "text": "(1) Perusahaan Pembiayaan wajib memberitahukan kepada Otoritas Jasa Keuangan setiap perubahan alamat kantor pusat paling lambat 10 (sepuluh) hari kerja setelah perubahan.\n(2) Perusahaan Pembiayaan dilarang menggunakan nama yang sama dengan nama perusahaan pembiayaan lain.",
+      "expected": [
+        {
+          "frequency": null,
+          "keyPhrase": "wajib memberitahukan kepada Otoritas Jasa Keuangan",
+          "note": "Event-triggered"
+        },
+        {
+          "frequency": null,
+          "keyPhrase": "dilarang menggunakan nama yang sama",
+          "note": "Prohibition"
+        }
+      ]
+    },
+    {
+      "reference": "Pasal 5",
+      "heading": null,
+      "text": "Otoritas Jasa Keuangan berwenang meminta Perusahaan Pembiayaan untuk menyampaikan keterangan tambahan atas laporan yang telah disampaikan.",
+      "expected": [],
+      "note": "Power of the regulator, not a duty of the company"
+    },
+    {
+      "reference": "Pasal 6",
+      "heading": null,
+      "text": "Direksi Perusahaan Pembiayaan wajib memastikan laporan yang disampaikan kepada Otoritas Jasa Keuangan disusun berdasarkan data yang benar dan dapat dipertanggungjawabkan.",
+      "expected": [{ "frequency": null, "keyPhrase": "wajib memastikan laporan" }]
+    },
+    {
+      "reference": "Pasal 7",
+      "heading": null,
+      "text": "Perusahaan modal ventura wajib menyampaikan laporan kegiatan usaha secara triwulanan kepada Otoritas Jasa Keuangan.",
+      "expected": [],
+      "note": "Applies to another kind of company"
+    },
+    {
+      "reference": "Pasal 8",
+      "heading": null,
+      "text": "Peraturan ini mulai berlaku pada tanggal diundangkan.",
+      "expected": []
+    }
+  ]
+}

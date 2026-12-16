@@ -5,6 +5,7 @@
  */
 export {
   AiUnavailableError,
+  completeTemplate,
   getAiSettings,
   isAiFeatureOn,
   monthSpendMicroUsd,
@@ -12,6 +13,8 @@ export {
   type AiResult,
   type AiSettings,
   type AiUnavailableReason,
+  type CallUsage,
+  type CompleteResult,
   type RunAiOptions,
 } from './gateway';
 export { mask, unmask, unmaskDeep, type Masked, type MaskKind, type MaskOptions } from './mask';

@@ -1,0 +1,52 @@
+{
+  "id": "sample-outsourcing-contract",
+  "synthetic": true,
+  "title": "Sample IT outsourcing agreement [PLACEHOLDER — fictional parties]",
+  "documentKind": "contract",
+  "company": { "sectors": ["multifinance"], "regulators": ["OJK"] },
+  "clauses": [
+    {
+      "reference": "Clause 1",
+      "heading": "Definitions",
+      "text": "In this Agreement, \"Customer\" means the financing company named above and \"Provider\" means the IT service provider named above. \"Services\" means the hosting and support services described in Schedule 1.",
+      "expected": []
+    },
+    {
+      "reference": "Clause 4.1",
+      "heading": "Service reports",
+      "text": "The Provider shall deliver a service level report to the Customer within five business days after the end of each calendar month.",
+      "expected": [],
+      "note": "Duty of the other party; the company only receives the report"
+    },
+    {
+      "reference": "Clause 4.2",
+      "heading": "Service review",
+      "text": "The Customer shall review the service level report and hold a service review meeting with the Provider at least once every quarter.",
+      "expected": [{ "frequency": "quarterly", "keyPhrase": "hold a service review meeting" }]
+    },
+    {
+      "reference": "Clause 7",
+      "heading": "Fees",
+      "text": "The Customer must pay each undisputed invoice within thirty days of receipt.",
+      "expected": [{ "frequency": null, "keyPhrase": "must pay each undisputed invoice" }]
+    },
+    {
+      "reference": "Clause 9.3",
+      "heading": "Audit rights",
+      "text": "The Customer, its auditors and the financial services regulator may audit the Provider's facilities on reasonable notice. The Customer shall notify the regulator of this outsourcing arrangement before the Services start.",
+      "expected": [
+        {
+          "frequency": "once",
+          "keyPhrase": "shall notify the regulator of this outsourcing arrangement"
+        }
+      ],
+      "note": "First sentence is a right, not a duty"
+    },
+    {
+      "reference": "Clause 12",
+      "heading": "Governing law",
+      "text": "This Agreement is governed by the laws of the Republic of Indonesia.",
+      "expected": []
+    }
+  ]
+}
