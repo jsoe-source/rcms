@@ -575,6 +575,14 @@ export default async function DocumentPage({
                 <span className="ml-2 text-slate-500">{t('read.linkHint')}</span>
               </p>
             ) : null}
+            {canWrite && can(session.role, 'ai.review') && doc.clauses.length > 0 ? (
+              <p className="mt-1 text-sm">
+                <Link href={`/documents/${doc.id}/highlight`} className="text-slate-700 underline">
+                  {t('highlight.link')}
+                </Link>
+                <span className="ml-2 text-slate-500">{t('highlight.linkHint')}</span>
+              </p>
+            ) : null}
             {doc.clauses.length > 0 ? (
               <form
                 key={q || 'none'}

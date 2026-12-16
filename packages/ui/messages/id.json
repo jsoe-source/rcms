@@ -529,6 +529,57 @@
         "decided": "{accepted, plural, other {# klausul ditambahkan}}, {rejected} ditolak."
       },
       "back": "Kembali ke dokumen"
+    },
+    "highlight": {
+      "link": "Sorot kewajiban dengan AI",
+      "linkHint": "AI menandai klausul yang menimbulkan kewajiban; Anda memutuskan masing-masing.",
+      "heading": "Sorot kewajiban",
+      "intro": "AI membaca klausul dokumen ini dan menyorot kata-kata yang menimbulkan kewajiban bagi perusahaan Anda, lengkap dengan apa, siapa, seberapa sering dan rumusan tenggat waktunya. Tidak ada yang menjadi kewajiban sampai Anda meninjau dan menyimpannya.",
+      "noClauses": "Dokumen ini belum memiliki klausul. Baca klausul dari berkas atau tambahkan terlebih dahulu.",
+      "off": "Penyorotan kewajiban dengan AI dinonaktifkan untuk perusahaan ini. Admin dapat mengaktifkannya di Pengaturan → Fitur AI.",
+      "noPermission": "Hanya pengguna yang dapat meninjau saran AI yang dapat menggunakan ini.",
+      "run": "Sorot kewajiban",
+      "rerun": "Baca ulang",
+      "rerunHint": "Membaca ulang menggantikan usulan di bawah yang belum diputuskan.",
+      "clausesRead": "{count, plural, other {# klausul}} dalam dokumen ini.",
+      "decidedCounts": "Sudah diputuskan: {accepted} diterima, {rejected} ditolak.",
+      "pendingCount": "{count, plural, other {# usulan}} menunggu tinjauan di {clauses, plural, other {# klausul}}.",
+      "nothingPending": "Tidak ada usulan yang menunggu tinjauan.",
+      "quoteNotFound": "Kutipan tidak ditemukan persis di klausul; periksa teks klausul.",
+      "hasObligations": "{count, plural, other {Sudah memiliki # kewajiban}}",
+      "appliesTo": "Berlaku bagi",
+      "frequency": "Frekuensi",
+      "deadline": "Tenggat dalam teks",
+      "evidence": "Bukti",
+      "eventDriven": "Saat dipicu",
+      "review": "Tinjau dan buat kewajiban",
+      "reject": "Tolak",
+      "rejectReason": "Alasan (opsional)",
+      "outcome": {
+        "ok": "AI mengusulkan {proposed, plural, other {# kewajiban}} di {clauses, plural, other {# klausul}}.",
+        "failedBatches": "{count, plural, other {# bagian}} dokumen tidak dapat dibaca; baca ulang untuk mencoba lagi.",
+        "none_found": "AI tidak menemukan klausul yang menimbulkan kewajiban bagi perusahaan.",
+        "refused": "Model menolak dokumen ini.",
+        "invalid_output": "Jawaban model tidak dapat digunakan. Coba lagi nanti.",
+        "error": "Layanan AI tidak dapat dihubungi. Coba lagi nanti.",
+        "over_cap": "Batas biaya AI bulan ini sudah tercapai.",
+        "ai_off": "AI dinonaktifkan untuk perusahaan ini.",
+        "feature_off": "Penyorotan kewajiban dengan AI dinonaktifkan untuk perusahaan ini.",
+        "not_configured": "Penyedia AI belum disiapkan di server.",
+        "no_clauses": "Dokumen ini belum memiliki klausul."
+      },
+      "rejected": "Usulan ditolak.",
+      "problems": {
+        "decided": "Usulan ini sudah diputuskan orang lain.",
+        "not_found": "Usulan tidak ditemukan.",
+        "stale": "Usulan tidak lagi sesuai; buka kembali."
+      },
+      "fromAi": {
+        "heading": "Kewajiban baru dari usulan AI",
+        "intro": "AI mengusulkan kewajiban ini dari klausul di bawah. Periksa dan lengkapi, lalu simpan. Kewajiban disimpan sebagai draf; Anda tetap memilih PIC, tanggal jatuh tempo pertama dan risiko sebelum mengaktifkannya.",
+        "clause": "Klausul sumber",
+        "gone": "Usulan ini sudah diputuskan atau digantikan."
+      }
     }
   },
   "obligations": {
@@ -645,7 +696,8 @@
       "invalid": "Ada isian yang kosong atau terlalu panjang.",
       "conflict": "Departemen, dokumen, atau klausul tidak valid untuk perusahaan ini.",
       "collective_leave_policy": "Perusahaan belum menentukan apakah cuti bersama dihitung sebagai hari kerja. Admin dapat mengaturnya di Pengaturan.",
-      "reminder_days": "Isi hari pengingat berupa bilangan bulat 0 sampai 365, dipisahkan koma (maksimal 10)."
+      "reminder_days": "Isi hari pengingat berupa bilangan bulat 0 sampai 365, dipisahkan koma (maksimal 10).",
+      "suggestion_decided": "Usulan AI ini sudah diputuskan atau digantikan. Buka kembali sorotan dokumen."
     },
     "detail": {
       "back": "Semua kewajiban",
