@@ -902,6 +902,7 @@
       "certificationTypes": "Jenis sertifikasi",
       "licensedRoles": "Jabatan berizin",
       "eventResponses": "Waktu tanggapan",
+      "letterTemplates": "Templat surat",
       "ai": "Fitur AI"
     },
     "save": "Simpan",
@@ -974,7 +975,8 @@
       "user_archived": "Akun ini sudah dinonaktifkan. Hubungi dukungan.",
       "last_admin": "Perusahaan memerlukan setidaknya satu administrator.",
       "is_pic": "Orang ini menjadi PIC atau cadangan pada kewajiban terbuka. Alihkan dulu.",
-      "last_entity": "Perusahaan memerlukan setidaknya satu badan hukum."
+      "last_entity": "Perusahaan memerlukan setidaknya satu badan hukum.",
+      "number_format": "Format nomor surat wajib memuat token urutan dan hanya memakai token yang tercantum."
     },
     "issuers": {
       "title": "Penerbit dokumen",
@@ -1162,6 +1164,29 @@
         "failed": "Tidak terhubung: {reason}.",
         "hint": "Mengirim satu kalimat tetap tanpa data perusahaan. Dihitung terhadap batas."
       }
+    },
+    "letterTemplates": {
+      "title": "Templat surat",
+      "intro": "Setiap entitas hukum memiliki satu templat surat berbahasa Indonesia dan satu berbahasa Inggris. RCMS mengisi kop surat, nomor surat, tanggal, dan penanda tangan dari sini; AI hanya menyusun draf isi surat, dan orang yang mengedit serta mengirim surat.",
+      "language": "Bahasa surat",
+      "languages": {
+        "id": "Indonesia",
+        "en": "Inggris"
+      },
+      "notSet": "Belum diatur. Surat untuk entitas ini dalam bahasa ini belum dapat disusun sampai templat disimpan.",
+      "letterheadName": "Nama kop surat",
+      "letterheadLines": "Baris kop surat",
+      "letterheadLinesHint": "Alamat, telepon, dan situs web, satu per baris.",
+      "place": "Tempat penandatanganan",
+      "numberFormat": "Format nomor surat",
+      "numberFormatHint": "Token: {tokens}. {seq} wajib; {seqPadded} menjadi 3 digit.",
+      "signatoryName": "Nama penanda tangan default",
+      "signatoryTitle": "Jabatan penanda tangan default",
+      "closing": "Salam penutup",
+      "closingHint": "Kosongkan untuk salam penutup yang biasa",
+      "save": "Simpan templat",
+      "preview": "Pratinjau",
+      "previewAfterSave": "Simpan templat untuk melihat pratinjau."
     }
   },
   "deadlines": {
