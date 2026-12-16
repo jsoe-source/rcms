@@ -1186,7 +1186,16 @@
       "closingHint": "Kosongkan untuk salam penutup yang biasa",
       "save": "Simpan templat",
       "preview": "Pratinjau",
-      "previewAfterSave": "Simpan templat untuk melihat pratinjau."
+      "previewAfterSave": "Simpan templat untuk melihat pratinjau.",
+      "logo": {
+        "label": "Logo kop surat",
+        "hint": "PNG atau JPEG, maksimal 300 KB. Ditampilkan di atas nama kop surat.",
+        "upload": "Unggah logo",
+        "remove": "Hapus logo",
+        "saved": "Logo disimpan.",
+        "removed": "Logo dihapus.",
+        "invalid": "Logo harus berkas PNG atau JPEG berukuran maksimal 300 KB."
+      }
     }
   },
   "deadlines": {
@@ -1678,5 +1687,107 @@
     "previous": "Sebelumnya",
     "next": "Berikutnya",
     "perPage": "Per halaman"
+  },
+  "letters": {
+    "back": "← {code} {title}",
+    "languages": {
+      "id": "Indonesia",
+      "en": "Inggris"
+    },
+    "status": {
+      "draft": "Draf surat dalam bahasa {language}. Edit, lalu tandai final untuk memberi nomor.",
+      "final": "Surat final {number}, tanggal {date}, ditandai final oleh {name}. Surat ini tidak dapat diedit lagi."
+    },
+    "neverSent": "RCMS tidak pernah mengirim surat. Unduh, mintakan tanda tangan, dan kirim sendiri, lalu catat surat terkirim pada peristiwa.",
+    "openTemplates": "Buka templat surat",
+    "draftMark": "DRAF — BELUM FINAL",
+    "preview": "Pratinjau",
+    "download": {
+      "docx": "Unduh Word",
+      "pdf": "Unduh PDF"
+    },
+    "archive": "Arsipkan draf ini",
+    "card": {
+      "title": "Surat tanggapan",
+      "hint": "Susun balasan perusahaan dari peristiwa ini dengan templat surat. Orang yang mengedit dan menandatangani; RCMS tidak pernah mengirimnya.",
+      "language": "Bahasa surat",
+      "start": "Susun surat tanggapan",
+      "draft": "Draf · {language}",
+      "final": "Final {number} · {date}"
+    },
+    "edit": {
+      "title": "Surat",
+      "subject": "Perihal",
+      "addressee": "Kepada (satu baris per baris)",
+      "attachment": "Lampiran",
+      "attachmentHint": "Misalnya: 2 (dua) dokumen",
+      "body": "Isi surat",
+      "bodyHint": "Beri satu baris kosong di antara paragraf. Teks dalam [kurung siku] adalah isian yang wajib dilengkapi sebelum surat dapat difinalkan.",
+      "cc": "Tembusan (satu per baris)",
+      "signatoryName": "Nama penanda tangan",
+      "signatoryTitle": "Jabatan penanda tangan",
+      "signatoryHint": "Kosongkan untuk memakai penanda tangan default dari templat.",
+      "save": "Simpan surat"
+    },
+    "ai": {
+      "title": "Susun isi surat dengan AI",
+      "off": "Penyusunan surat dengan AI tidak aktif untuk perusahaan ini. Admin dapat mengaktifkannya di Pengaturan → Fitur AI. Anda tetap dapat menulis surat sendiri.",
+      "hint": "AI hanya menyusun isi surat, dari surat regulator, permintaan yang sudah Anda tinjau, poin Anda, dan bukti pada peristiwa ini. Setiap pernyataan menyebut sumbernya; yang tidak diketahui menjadi [isian]. Tidak ada yang berubah sampai Anda memasukkannya.",
+      "file": "Surat regulator yang dibaca",
+      "noFile": "Jangan baca berkas",
+      "points": "Apa yang perlu disampaikan surat ini?",
+      "pointsHint": "Fakta, angka, dan sikap yang perlu dimuat, misalnya: laporan telah disampaikan pada 10 Desember 2026 melalui portal OJK.",
+      "privacy": "Nama, NIK, NPWP, nomor telepon, email, dan nomor rekening disamarkan sebelum dikirim ke model.",
+      "draft": "Susun isi surat",
+      "pending": "Draf AI dari {date}. Tinjau setiap paragraf dan sumbernya.",
+      "noSource": "Tanpa sumber: periksa paragraf ini",
+      "sources": "Sumber",
+      "pointsSource": "poin Anda",
+      "attachments": "Lampiran yang disarankan: {ids}",
+      "openQuestions": "Yang masih perlu dicari tahu atau diputuskan",
+      "insertHint": "Memasukkan draf akan mengganti isi surat. Anda tetap dapat mengedit semuanya setelahnya.",
+      "insert": "Masukkan ke surat",
+      "discard": "Buang",
+      "discardNote": "Alasan (opsional)"
+    },
+    "finalize": {
+      "title": "Tandai final",
+      "hint": "Final memberi surat nomor berikutnya untuk entitas hukum dan tahun ini serta tanggal hari ini, lalu menguncinya. Lakukan saat surat siap ditandatangani.",
+      "placeholders": "Lengkapi isian berikut terlebih dahulu:",
+      "button": "Tandai final dan beri nomor"
+    },
+    "sent": {
+      "title": "Sudah dikirim?",
+      "hint": "Setelah surat bertanda tangan dikirim, catat sebagai tindak lanjut peristiwa ini dan lampirkan salinan bertanda tangan.",
+      "action": "Catat surat terkirim"
+    },
+    "notices": {
+      "saved": "Surat disimpan.",
+      "inserted": "Draf AI kini menjadi isi surat. Tinjau dan edit sebelum menandai final.",
+      "discarded": "Draf AI dibuang.",
+      "finalized": "Surat sudah final dan bernomor."
+    },
+    "outcomes": {
+      "ok": "Draf siap.",
+      "refused": "Model menolak menyusun surat ini. Tulis isi surat sendiri.",
+      "invalid_output": "Jawaban model tidak dapat digunakan. Coba lagi atau tulis isi surat sendiri.",
+      "error": "Layanan AI tidak dapat dihubungi. Coba lagi nanti.",
+      "over_cap": "Batas biaya AI bulan ini sudah tercapai.",
+      "ai_off": "AI tidak aktif untuk perusahaan ini.",
+      "feature_off": "Penyusunan surat dengan AI tidak aktif untuk perusahaan ini.",
+      "not_configured": "Penyedia AI belum dikonfigurasi di server."
+    },
+    "problems": {
+      "not_found": "Surat atau peristiwa ini sudah tidak ada.",
+      "invalid": "Ada kolom yang kosong atau terlalu panjang.",
+      "no_template": "Entitas hukum ini belum memiliki templat surat dalam bahasa ini.",
+      "not_draft": "Surat ini sudah final dan tidak dapat diubah lagi.",
+      "empty_body": "Surat belum memiliki isi.",
+      "placeholders": "Surat masih memiliki [isian] yang perlu dilengkapi.",
+      "number_taken": "Nomor surat itu sudah dipakai. Tambahkan token tahun pada format nomor di Pengaturan → Templat surat.",
+      "too_long": "Surat dan poin Anda terlalu panjang untuk disusun sekaligus. Persingkat poin atau pilih tanpa berkas.",
+      "decided": "Draf AI ini sudah dipakai atau dibuang.",
+      "wrong_kind": "Surat tanggapan untuk permintaan, pemeriksaan, dan surat masuk."
+    }
   }
 }

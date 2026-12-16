@@ -141,6 +141,7 @@ export {
 export {
   canLinkParent,
   EVENT_KINDS,
+  EXPECTS_REPLY,
   EVENT_STATUSES,
   eventCode,
   followUpPrompts,

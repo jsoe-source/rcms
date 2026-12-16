@@ -52,7 +52,12 @@ export function aiFeatureOn(settings: AiSwitches, feature: AiFeature): boolean {
 export const AI_CALL_STATUSES = ['ok', 'refused', 'invalid_output', 'error', 'over_cap'] as const;
 export type AiCallStatus = (typeof AI_CALL_STATUSES)[number];
 
-export const AI_SUGGESTION_KINDS = ['clause_boundary', 'obligation', 'letter_summary'] as const;
+export const AI_SUGGESTION_KINDS = [
+  'clause_boundary',
+  'obligation',
+  'letter_summary',
+  'letter_body',
+] as const;
 export type AiSuggestionKind = (typeof AI_SUGGESTION_KINDS)[number];
 
 export const AI_SUGGESTION_STATUSES = ['pending', 'accepted', 'rejected'] as const;

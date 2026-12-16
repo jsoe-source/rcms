@@ -227,3 +227,75 @@ export function buildLetter(template: LetterTemplateFields, content: LetterConte
     cc: content.cc.length ? { label: w.cc, lines: content.cc } : null,
   };
 }
+
+// ------------------------------------------------ outgoing letters (S8.2)
+
+/** A draft letter (`draft`) can be edited; a final one is numbered and locked. */
+export const LETTER_STATUSES = ['draft', 'final'] as const;
+export type LetterStatus = (typeof LETTER_STATUSES)[number];
+
+/** Splits a typed body into paragraphs at blank lines; line breaks inside a paragraph stay. */
+export function bodyParagraphs(body: string): string[] {
+  return body
+    .replace(/\r\n?/g, '\n')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/** Joins paragraphs back into the stored body text. */
+export const joinParagraphs = (paragraphs: readonly string[]) =>
+  paragraphs
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join('\n\n');
+
+const PLACEHOLDER = /\[[^[\]\n]{1,200}\]/g;
+
+/** Every `[placeholder]` still in the text, in order, without repeats. */
+export function findPlaceholders(text: string): string[] {
+  return [...new Set(text.match(PLACEHOLDER) ?? [])];
+}
+
+/** Splits text into plain parts and placeholders, for highlighting. */
+export function placeholderParts(text: string): { text: string; placeholder: boolean }[] {
+  const parts: { text: string; placeholder: boolean }[] = [];
+  let last = 0;
+  for (const m of text.matchAll(PLACEHOLDER)) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index), placeholder: false });
+    parts.push({ text: m[0], placeholder: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), placeholder: false });
+  return parts;
+}
+
+export type FinalizeProblem = 'empty_body' | 'placeholders';
+
+/**
+ * Whether a laid-out letter may be marked final: it needs a body and no
+ * `[placeholder]` anywhere a reader would see it (the number excepted, since
+ * finalizing fills it).
+ */
+export function finalizeProblems(layout: LetterLayout): {
+  problem: FinalizeProblem | null;
+  placeholders: string[];
+} {
+  if (!layout.body.length) return { problem: 'empty_body', placeholders: [] };
+  const texts = [
+    layout.letterhead.name,
+    ...layout.letterhead.lines,
+    ...layout.fields.slice(1).map((f) => f.value),
+    ...layout.addressee,
+    ...layout.body,
+    layout.closing,
+    layout.signatory.name,
+    layout.signatory.title,
+    ...(layout.cc?.lines ?? []),
+  ];
+  const placeholders = [...new Set(texts.flatMap(findPlaceholders))];
+  return { problem: placeholders.length ? 'placeholders' : null, placeholders };
+}
+
+/** Lines of a multi-line field, trimmed, without empty ones. */
+export const textLines = (s: string | null | undefined) => lines(s);
