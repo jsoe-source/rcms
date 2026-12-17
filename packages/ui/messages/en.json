@@ -1122,8 +1122,8 @@
           "clause_splitting": "Proposes clause boundaries for documents that the built-in splitter cannot divide. A person confirms them.",
           "obligation_extraction": "Highlights clauses that create obligations, with what, who and when filled in for review.",
           "letter_summary": "Drafts a summary of an incoming regulator letter: what is asked, the reference and any deadline wording.",
-          "letter_drafting": "Drafts replies to regulators from your company's letter templates. Coming with the drafter.",
-          "submission_pack": "Drafts the cover note and a checklist of required items for a submission. Coming with the drafter."
+          "letter_drafting": "Drafts replies to regulators from your company's letter templates.",
+          "submission_pack": "Drafts the cover note and a checklist of required items for a submission."
         }
       },
       "engine": {
