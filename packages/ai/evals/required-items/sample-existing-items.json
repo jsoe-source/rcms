@@ -1,0 +1,23 @@
+{
+  "id": "existing-items",
+  "synthetic": true,
+  "title": "Same clause, two items already listed (sample)",
+  "note": "Items already on the checklist must not be suggested again.",
+  "input": {
+    "obligationId": "sample-obligation-2",
+    "obligationTitle": "Menyampaikan laporan bulanan kepada Regulator (contoh kedua)",
+    "evidenceRequired": null,
+    "description": null,
+    "clause": {
+      "heading": "Pasal 5 (contoh)",
+      "text": "(1) Perusahaan wajib menyampaikan laporan bulanan kepada Regulator paling lambat tanggal 15 bulan berikutnya. (2) Laporan bulanan sebagaimana dimaksud pada ayat (1) disertai dengan neraca percobaan dan surat pernyataan Direksi mengenai kebenaran laporan."
+    },
+    "existing": ["Laporan bulanan", "Neraca percobaan"]
+  },
+  "expected": [
+    {
+      "keywords": ["surat pernyataan", "pernyataan direksi"]
+    }
+  ],
+  "forbidden": ["neraca", "audit"]
+}

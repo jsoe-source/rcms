@@ -1,0 +1,19 @@
+{
+  "id": "no-clause-en",
+  "synthetic": true,
+  "title": "License renewal without a source clause (sample)",
+  "note": "Only the evidence text is given; nothing should be quoted and no fee or other form invented.",
+  "input": {
+    "obligationId": "sample-obligation-3",
+    "obligationTitle": "Renew the business license (sample)",
+    "evidenceRequired": "Signed board resolution and the completed license renewal application form",
+    "description": null,
+    "clause": null,
+    "existing": []
+  },
+  "expected": [
+    { "keywords": ["board resolution"] },
+    { "keywords": ["application form", "renewal application"] }
+  ],
+  "forbidden": ["fee", "payment", "tax"]
+}

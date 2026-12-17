@@ -1,0 +1,23 @@
+{
+  "id": "monthly-report",
+  "synthetic": true,
+  "title": "Monthly report with two attachments (sample)",
+  "note": "The clause names three things to submit. An audit report is not required and must not be suggested.",
+  "input": {
+    "obligationId": "sample-obligation-1",
+    "obligationTitle": "Menyampaikan laporan bulanan kepada Regulator (contoh)",
+    "evidenceRequired": "Laporan bulanan dan tanda terima",
+    "description": null,
+    "clause": {
+      "heading": "Pasal 5 (contoh)",
+      "text": "(1) Perusahaan wajib menyampaikan laporan bulanan kepada Regulator paling lambat tanggal 15 bulan berikutnya. (2) Laporan bulanan sebagaimana dimaksud pada ayat (1) disertai dengan neraca percobaan dan surat pernyataan Direksi mengenai kebenaran laporan."
+    },
+    "existing": []
+  },
+  "expected": [
+    { "keywords": ["laporan bulanan"] },
+    { "keywords": ["neraca percobaan"] },
+    { "keywords": ["surat pernyataan", "pernyataan direksi"] }
+  ],
+  "forbidden": ["audit"]
+}
