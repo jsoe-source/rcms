@@ -14,6 +14,7 @@ import {
 import { archivedAt, createdAt, id } from './columns';
 import { clause, sourceDocument } from './documents';
 import { regulatoryEvent } from './events';
+import { obligation } from './obligations';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { aiProviderEnum, appUser, tenant } from './tenancy';
@@ -36,6 +37,7 @@ export const aiSuggestionKindEnum = rcms.enum('ai_suggestion_kind', [
   'obligation',
   'letter_summary',
   'letter_body',
+  'required_items',
 ]);
 
 export const aiSuggestionStatusEnum = rcms.enum('ai_suggestion_status', [
@@ -108,6 +110,8 @@ export const aiSuggestion = rcms
       sourceDocumentId: uuid('source_document_id'),
       clauseId: uuid('clause_id'),
       regulatoryEventId: uuid('regulatory_event_id'),
+      /** An obligation, for its required items or a cover note (S8.3). */
+      obligationId: uuid('obligation_id'),
       /** The model's answer after Zod validation; the shape depends on `kind`. */
       payload: jsonb('payload').notNull(),
       status: aiSuggestionStatusEnum('status').notNull().default('pending'),
@@ -146,10 +150,16 @@ export const aiSuggestion = rcms
       }),
       index('ai_suggestion_tenant_status_idx').on(t.tenantId, t.status),
       index('ai_suggestion_document_idx').on(t.sourceDocumentId),
+      foreignKey({
+        name: 'ai_suggestion_obligation_same_tenant_fk',
+        columns: [t.tenantId, t.obligationId],
+        foreignColumns: [obligation.tenantId, obligation.id],
+      }),
       index('ai_suggestion_event_idx').on(t.regulatoryEventId),
+      index('ai_suggestion_obligation_idx').on(t.obligationId),
       check(
         'ai_suggestion_has_subject',
-        sql`${t.sourceDocumentId} is not null or ${t.regulatoryEventId} is not null`,
+        sql`${t.sourceDocumentId} is not null or ${t.regulatoryEventId} is not null or ${t.obligationId} is not null`,
       ),
       check(
         'ai_suggestion_decision_check',

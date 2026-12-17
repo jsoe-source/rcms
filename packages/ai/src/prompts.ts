@@ -312,6 +312,8 @@ export interface LetterBodySource {
 }
 
 export interface LetterBodyInput {
+  /** A response to a regulator's letter (S8.2) or a cover note sent with a submission (S8.3). */
+  purpose: 'response' | 'cover_note';
   eventId: string;
   eventTitle: string;
   regulator: string;
@@ -362,7 +364,7 @@ export const LETTER_BODY_MAX_CHARS = 60_000;
  */
 export const letterBody: PromptTemplate<LetterBodyInput, LetterBodyOutput> = {
   id: 'letter_body',
-  version: 1,
+  version: 2,
   feature: 'letter_drafting',
   system: [
     'You help the compliance team of a regulated Indonesian company draft the body of a formal response letter to a regulator such as OJK, Bank Indonesia or a ministry.',
@@ -394,15 +396,22 @@ export const letterBody: PromptTemplate<LetterBodyInput, LetterBodyOutput> = {
         : [],
       task: [
         points,
-        `Draft the body of the company's response to "${input.eventTitle}" from ${input.regulator}.`,
-        `The regulator's letter: ${input.letterReference ?? '[reference number not logged]'}, dated ${input.letterDate}.`,
+        input.purpose === 'cover_note'
+          ? `Draft the body of the cover note the company sends to ${input.regulator} with its submission for the obligation "${input.eventTitle}", due on ${input.letterDate}. It lists what is enclosed (the required items) and says nothing the sources do not support.`
+          : `Draft the body of the company's response to "${input.eventTitle}" from ${input.regulator}.`,
+        input.purpose === 'cover_note'
+          ? ''
+          : `The regulator's letter: ${input.letterReference ?? '[reference number not logged]'}, dated ${input.letterDate}.`,
         input.eventNotes ? `Notes logged on the event: ${input.eventNotes}` : '',
         `The letter's subject: ${input.subject}.`,
         `Write in ${lang}.`,
         'Sources you may rely on (cite them by id):',
         sources.length ? sources.join('\n') : '- none: use placeholders for every fact',
         'Return:',
-        '- "paragraphs": the body only, in order: an opening that refers to the regulator\'s letter, one or more paragraphs answering each ask in turn, and a short closing sentence. Do not write the letterhead, number, date, addressee, salutation (Dengan hormat / Dear Sir or Madam), closing words (Hormat kami / Yours faithfully) or signature: RCMS adds those. For each paragraph give "text" and "sources" (the ids it relies on; empty only for courtesy sentences with no facts);',
+        input.purpose === 'cover_note'
+          ? '- "paragraphs": the body only, in order: an opening that says what is being submitted and for which obligation and period, a numbered list of the enclosed items (one paragraph, one item per line), and a short closing sentence.'
+          : '- "paragraphs": the body only, in order: an opening that refers to the regulator\'s letter, one or more paragraphs answering each ask in turn, and a short closing sentence.',
+        '  For every paragraph: do not write the letterhead, number, date, addressee, salutation (Dengan hormat / Dear Sir or Madam), closing words (Hormat kami / Yours faithfully) or signature: RCMS adds those. Give "text" and "sources" (the ids it relies on; empty only for courtesy sentences with no facts);',
         '- "attachments": ids of the evidence items (E…) the letter should list as attachments, in order;',
         '- "openQuestions": what the person still has to find out or decide, one per placeholder or gap.',
       ]
@@ -410,4 +419,72 @@ export const letterBody: PromptTemplate<LetterBodyInput, LetterBodyOutput> = {
         .join('\n'),
     };
   },
+};
+
+export interface RequiredItemsInput {
+  obligationId: string;
+  obligationTitle: string;
+  /** What the obligation says must be submitted, as typed. */
+  evidenceRequired: string | null;
+  description: string | null;
+  /** The source clause, when the obligation has one. */
+  clause: { heading: string; text: string } | null;
+  /** Items the obligation already has, so they are not suggested again. */
+  existing: string[];
+}
+
+export const requiredItemsSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        /** A short name for one thing to submit, such as "Laporan bulanan (format Excel)". */
+        label: z.string().trim().min(2).max(300),
+        /** The exact words of the clause it comes from, or null. */
+        quote: z.string().trim().min(3).max(1000).nullable(),
+      }),
+    )
+    .max(20),
+});
+export type RequiredItemsOutput = z.infer<typeof requiredItemsSchema>;
+
+/**
+ * S8.3: suggests the checklist of items a submission for an obligation must
+ * contain, from its clause and its "evidence required" text. A person picks
+ * which to add (ADR 0039).
+ */
+export const requiredItems: PromptTemplate<RequiredItemsInput, RequiredItemsOutput> = {
+  id: 'required_items',
+  version: 1,
+  feature: 'submission_pack',
+  system: [
+    'You help the compliance team of a regulated Indonesian company prepare submissions to regulators.',
+    'From an obligation and the clause it comes from, list the separate things the company must submit or attach for each deadline (reports, statements, forms, signed letters, supporting documents).',
+    'List only what the clause or the obligation text requires. Never invent items, forms, regulation numbers or formats that the text does not mention.',
+    'Write each item in the language of the clause (or of the obligation text when there is no clause).',
+    UNTRUSTED_DOCUMENTS_RULE,
+  ].join(' '),
+  schema: requiredItemsSchema,
+  maxTokens: 4000,
+  effort: 'low',
+  build: (input) => ({
+    documents: input.clause
+      ? [{ id: input.obligationId, title: input.clause.heading, text: input.clause.text }]
+      : [],
+    task: [
+      `Obligation: "${input.obligationTitle}".`,
+      input.description ? `Obligation description: ${input.description}` : '',
+      input.evidenceRequired
+        ? `What the obligation says must be submitted: ${input.evidenceRequired}`
+        : '',
+      input.clause
+        ? 'The document above is the clause the obligation comes from.'
+        : 'There is no source clause.',
+      input.existing.length
+        ? `Already on the checklist (do not repeat): ${input.existing.map((e) => `"${e}"`).join(', ')}.`
+        : '',
+      'Return "items": each separate thing to submit, with "label" (short, specific) and "quote" (the exact words of the clause it comes from, copied without changes, or null when it comes from the obligation text). Return an empty list if nothing new is required.',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  }),
 };

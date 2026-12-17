@@ -8,7 +8,7 @@ import { LetterPreview, logoDataUrl } from '@/components/letter-preview';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { letterFiles } from '@/lib/events/letter-reader';
-import { getLetter, getPendingBody } from '@/lib/letters/outgoing';
+import { getLetter, getPendingBody, subjectHref } from '@/lib/letters/outgoing';
 import {
   archiveLetterAction,
   discardBodyAction,
@@ -84,7 +84,7 @@ export default async function LetterPage({
   const db = getDb();
   const found = await getLetter(db, session.tenantId, letterId);
   if (!found) notFound();
-  const { letter, event, layout, check, template } = found;
+  const { letter, event, cover, layout, check, template } = found;
   const canWrite = can(session.role, 'obligation.write');
   const draft = letter.status === 'draft';
   const canAi = draft && canWrite && can(session.role, 'ai.review');
@@ -92,7 +92,7 @@ export default async function LetterPage({
     getTranslations('letters'),
     getFormatter(),
     canAi ? isAiFeatureOn(db, session.tenantId, 'letter_drafting') : false,
-    canAi ? letterFiles(db, session.tenantId, event.id) : [],
+    canAi && event ? letterFiles(db, session.tenantId, event.id) : [],
     canAi ? getPendingBody(db, session.tenantId, letter.id) : null,
   ]);
   const outcome = OUTCOMES.find((o) => o === sp.outcome);
@@ -104,8 +104,10 @@ export default async function LetterPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={`/events/${event.id}#letters`} className="text-sm text-slate-600 underline">
-        {t('back', { code: eventCode(event.number), title: event.title })}
+      <Link href={subjectHref(letter)} className="text-sm text-slate-600 underline">
+        {event
+          ? t('back', { code: eventCode(event.number), title: event.title })
+          : t('backPack', { title: cover?.obligationTitle ?? '' })}
       </Link>
       <PageHeading>{letter.subject}</PageHeading>
       <p className="mt-1 text-sm text-slate-600">
@@ -117,7 +119,7 @@ export default async function LetterPage({
               name: found.finalizedByName ?? '—',
             })}
       </p>
-      <p className="mt-1 text-xs text-slate-500">{t('neverSent')}</p>
+      <p className="mt-1 text-xs text-slate-500">{t(event ? 'neverSent' : 'neverSentCover')}</p>
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
@@ -338,18 +340,20 @@ export default async function LetterPage({
               ) : (
                 <form action={draftBodyAction} className="mt-2 space-y-3">
                   <input type="hidden" name="letterId" value={letter.id} />
-                  <p className="text-slate-700">{t('ai.hint')}</p>
-                  <label className="block">
-                    <span className="font-medium">{t('ai.file')}</span>
-                    <select name="fileId" defaultValue={files[0]?.id ?? ''} className={input}>
-                      <option value="">{t('ai.noFile')}</option>
-                      {files.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.fileName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <p className="text-slate-700">{t(event ? 'ai.hint' : 'ai.hintCover')}</p>
+                  {event ? (
+                    <label className="block">
+                      <span className="font-medium">{t('ai.file')}</span>
+                      <select name="fileId" defaultValue={files[0]?.id ?? ''} className={input}>
+                        <option value="">{t('ai.noFile')}</option>
+                        {files.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.fileName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="block">
                     <span className="font-medium">{t('ai.points')}</span>
                     <textarea
@@ -441,7 +445,7 @@ export default async function LetterPage({
             </section>
           ) : null}
 
-          {!draft && canWrite ? (
+          {!draft && canWrite && event ? (
             <section className="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm">
               <h2 className="font-semibold">{t('sent.title')}</h2>
               <p className="mt-1">{t('sent.hint')}</p>
@@ -450,6 +454,18 @@ export default async function LetterPage({
                 className="mt-2 inline-block text-sky-800 underline"
               >
                 {t('sent.action')}
+              </Link>
+            </section>
+          ) : null}
+          {!draft && canWrite && cover ? (
+            <section className="rounded-lg border border-sky-200 bg-sky-50 p-5 text-sm">
+              <h2 className="font-semibold">{t('sent.title')}</h2>
+              <p className="mt-1">{t('sent.coverHint')}</p>
+              <Link
+                href={`/deadlines/${cover.id}/pack`}
+                className="mt-2 inline-block text-sky-800 underline"
+              >
+                {t('sent.coverAction')}
               </Link>
             </section>
           ) : null}

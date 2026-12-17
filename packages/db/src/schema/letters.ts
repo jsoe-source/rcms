@@ -14,6 +14,7 @@ import {
 import { aiSuggestion } from './ai';
 import { archivedAt, createdAt, id } from './columns';
 import { regulatoryEvent } from './events';
+import { occurrence } from './obligations';
 import { tenantIsolation } from './policy';
 import { rcms } from './rcms';
 import { appUser, legalEntity, tenant } from './tenancy';
@@ -99,8 +100,10 @@ export const outgoingLetter = rcms
       tenantId: uuid('tenant_id')
         .notNull()
         .references(() => tenant.id),
-      /** The event this letter answers. */
-      regulatoryEventId: uuid('regulatory_event_id').notNull(),
+      /** The event this letter answers (S8.2), or… */
+      regulatoryEventId: uuid('regulatory_event_id'),
+      /** …the deadline this cover note goes with (S8.3). Exactly one is set. */
+      occurrenceId: uuid('occurrence_id'),
       legalEntityId: uuid('legal_entity_id').notNull(),
       language: letterLanguageEnum('language').notNull(),
       status: letterStatusEnum('status').notNull().default('draft'),
@@ -136,6 +139,16 @@ export const outgoingLetter = rcms
         columns: [t.tenantId, t.regulatoryEventId],
         foreignColumns: [regulatoryEvent.tenantId, regulatoryEvent.id],
       }),
+      foreignKey({
+        name: 'outgoing_letter_occurrence_same_tenant_fk',
+        columns: [t.tenantId, t.occurrenceId],
+        foreignColumns: [occurrence.tenantId, occurrence.id],
+      }),
+      check(
+        'outgoing_letter_subject_check',
+        sql`(${t.regulatoryEventId} is null) <> (${t.occurrenceId} is null)`,
+      ),
+      index('outgoing_letter_occurrence_idx').on(t.tenantId, t.occurrenceId),
       foreignKey({
         name: 'outgoing_letter_entity_same_tenant_fk',
         columns: [t.tenantId, t.legalEntityId],

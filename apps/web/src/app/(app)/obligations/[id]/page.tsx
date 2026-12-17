@@ -25,9 +25,11 @@ import { getObligation, obligationHistory } from '@/lib/obligations/service';
 import { listEvidence } from '@/lib/occurrences/evidence';
 import { getCompanySettings, listOccurrences } from '@/lib/occurrences/service';
 import { archiveEvidenceAction } from '../evidence-actions';
+import { packProgress } from '@/lib/submissions/service';
 import { RiskBadge, StatusBadge } from '../badges';
 import { EvidenceForm } from './evidence-form';
 import { OccurrenceActions } from './occurrence-actions';
+import { RequiredItems } from './required-items';
 import { StatusButtons } from './status-buttons';
 
 export const dynamic = 'force-dynamic';
@@ -51,15 +53,22 @@ const FIELD_LABELS: Record<string, string> = {
   reminderDays: 'reminders',
 };
 
-export default async function ObligationPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ObligationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const session = await requirePermission('obligation.read');
-  const { id } = await params;
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const db = getDb();
   const o = await getObligation(db, session.tenantId, id);
   if (!o) notFound();
   const showHistory = can(session.role, 'audit.read');
-  const [t, format, history, occurrences, company, reminderDefaults] = await Promise.all([
+  const [t, tp, format, history, occurrences, company, reminderDefaults] = await Promise.all([
     getTranslations('obligations'),
+    getTranslations('pack'),
     getFormatter(),
     showHistory ? obligationHistory(db, session.tenantId, id) : Promise.resolve([]),
     listOccurrences(db, session.tenantId, id),
@@ -83,11 +92,18 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
             ),
         )
       : [];
-  const evidenceByOccurrence = await listEvidence(
-    db,
-    session.tenantId,
-    occurrences.map((occ) => occ.id),
-  );
+  const [evidenceByOccurrence, progress] = await Promise.all([
+    listEvidence(
+      db,
+      session.tenantId,
+      occurrences.map((occ) => occ.id),
+    ),
+    packProgress(
+      db,
+      session.tenantId,
+      occurrences.map((occ) => occ.id),
+    ),
+  ]);
   const canAddEvidence = assigned && can(session.role, 'obligation.submit');
   const date = (d: string | null) =>
     d ? format.dateTime(new Date(`${d}T12:00:00Z`), { dateStyle: 'long' }) : '—';
@@ -236,6 +252,16 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
         )}
       </section>
 
+      <RequiredItems
+        tenantId={session.tenantId}
+        role={session.role}
+        obligationId={o.id}
+        hasClause={Boolean(o.clauseReference)}
+        editable={isEditable(o.status)}
+        problem={sp.itemProblem}
+        outcome={sp.itemOutcome}
+      />
+
       <section className="mt-6">
         <h2 className="text-lg font-semibold">{t('occurrences.title')}</h2>
         {occurrences.length === 0 ? (
@@ -302,6 +328,14 @@ export default async function ObligationPage({ params }: { params: Promise<{ id:
                           {actions.length ? (
                             <OccurrenceActions id={occ.id} obligationId={o.id} actions={actions} />
                           ) : null}
+                          <Link
+                            href={`/deadlines/${occ.id}/pack`}
+                            className="mt-1 block text-xs text-sky-800 underline"
+                          >
+                            {progress.get(occ.id)
+                              ? tp('link', progress.get(occ.id)!)
+                              : tp('linkEmpty')}
+                          </Link>
                           {occ.status === 'submitted' &&
                           occ.statusChangedBy === session.user.id &&
                           can(session.role, 'obligation.approve') ? (

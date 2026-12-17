@@ -725,7 +725,10 @@
       "created": "Dibuat",
       "updated": "Diubah",
       "activated": "Diaktifkan",
-      "retired": "Dihentikan"
+      "retired": "Dihentikan",
+      "ai_items_suggested": "AI menyarankan item wajib",
+      "ai_items_accepted": "Menambahkan item wajib dari AI",
+      "ai_items_rejected": "Membuang saran item dari AI"
     },
     "occurrences": {
       "title": "Jatuh tempo",
@@ -1748,7 +1751,8 @@
       "insertHint": "Memasukkan draf akan mengganti isi surat. Anda tetap dapat mengedit semuanya setelahnya.",
       "insert": "Masukkan ke surat",
       "discard": "Buang",
-      "discardNote": "Alasan (opsional)"
+      "discardNote": "Alasan (opsional)",
+      "hintCover": "AI hanya menyusun isi surat, dari item wajib, berkas bukti pada batas waktu ini, dan poin Anda. Setiap pernyataan menyebut sumbernya; yang tidak diketahui menjadi [placeholder]. Tidak ada yang berubah sampai Anda menyisipkannya."
     },
     "finalize": {
       "title": "Tandai final",
@@ -1759,7 +1763,9 @@
     "sent": {
       "title": "Sudah dikirim?",
       "hint": "Setelah surat bertanda tangan dikirim, catat sebagai tindak lanjut peristiwa ini dan lampirkan salinan bertanda tangan.",
-      "action": "Catat surat terkirim"
+      "action": "Catat surat terkirim",
+      "coverHint": "Setelah surat pengantar yang ditandatangani dikirim bersama penyampaian, unggah salinannya sebagai bukti pada batas waktu, lalu sampaikan batas waktu tersebut.",
+      "coverAction": "Kembali ke paket penyampaian"
     },
     "notices": {
       "saved": "Surat disimpan.",
@@ -1788,6 +1794,92 @@
       "too_long": "Surat dan poin Anda terlalu panjang untuk disusun sekaligus. Persingkat poin atau pilih tanpa berkas.",
       "decided": "Draf AI ini sudah dipakai atau dibuang.",
       "wrong_kind": "Surat tanggapan untuk permintaan, pemeriksaan, dan surat masuk."
+    },
+    "backPack": "← Paket penyampaian: {title}",
+    "neverSentCover": "RCMS tidak pernah mengirim surat. Unduh, mintakan tanda tangan, dan kirim sendiri bersama penyampaian, lalu unggah salinan bertanda tangan sebagai bukti pada batas waktu."
+  },
+  "pack": {
+    "back": "← {code} {title}",
+    "title": "Paket penyampaian: {title}",
+    "due": "Batas waktu {date}",
+    "to": "Kepada {name}",
+    "saved": "Tersimpan.",
+    "link": "Paket penyampaian · {ready} dari {total} siap",
+    "linkEmpty": "Paket penyampaian",
+    "problems": {
+      "invalid": "Tidak dapat disimpan. Periksa berkas dan catatan, lalu coba lagi.",
+      "not_found": "Item atau batas waktu ini sudah tidak ada.",
+      "locked": "Batas waktu ini sudah disampaikan atau ditutup, sehingga daftar periksanya terkunci.",
+      "not_assigned": "Hanya PIC atau PIC cadangan kewajiban ini yang dapat mencentang item."
+    },
+    "items": {
+      "title": "Item wajib",
+      "progress": "{ready} dari {total} siap",
+      "hint": "Centang setiap item yang sudah siap, dan tunjuk berkas bukti yang mencakupnya. Ini daftar periksa untuk tim Anda; tidak menghalangi penyampaian.",
+      "locked": "Batas waktu ini sudah disampaikan atau ditutup, sehingga daftar periksa tidak dapat diubah lagi.",
+      "empty": "Kewajiban ini belum memiliki item wajib.",
+      "define": "Tambahkan di halaman kewajiban",
+      "readyBy": "Siap · {name}, {at}",
+      "file": "berkas: {name}",
+      "notReady": "Belum siap",
+      "fileLabel": "Berkas bukti",
+      "noFile": "Tanpa berkas",
+      "note": "Catatan (opsional)",
+      "update": "Perbarui",
+      "markReady": "Tandai siap",
+      "unmark": "Belum siap"
+    },
+    "cover": {
+      "title": "Surat pengantar",
+      "hint": "Surat yang menyertai penyampaian. RCMS mengisinya dari templat surat dan item wajib. Tidak ada yang dikirim: Anda mencetak atau mengekspornya, menandatangani, dan mengirimkannya sendiri.",
+      "start": "Buat surat pengantar"
+    },
+    "evidence": {
+      "title": "Berkas bukti",
+      "none": "Belum ada berkas bukti.",
+      "manage": "Tambah atau hapus berkas di halaman kewajiban"
+    },
+    "required": {
+      "title": "Item wajib setiap penyampaian",
+      "hint": "Apa yang harus disertakan dalam setiap penyampaian kewajiban ini. Setiap batas waktu mendapat daftar periksa sendiri dari daftar ini.",
+      "problems": {
+        "invalid": "Ketik item hingga 300 karakter.",
+        "not_found": "Item atau saran tersebut sudah tidak ada.",
+        "decided": "Seseorang sudah memutuskan saran ini.",
+        "too_many": "Satu kewajiban dapat memiliki paling banyak 30 item wajib."
+      },
+      "outcomes": {
+        "ok": "AI menyarankan item di bawah. Pilih yang akan ditambahkan.",
+        "accepted": "Item yang dicentang telah ditambahkan.",
+        "rejected": "Saran telah dibuang.",
+        "refused": "Model menolak permintaan ini. Tambahkan item secara manual.",
+        "invalid_output": "Jawaban model tidak dapat dibaca. Coba lagi atau tambahkan item secara manual.",
+        "error": "Layanan AI tidak dapat dihubungi. Coba lagi nanti.",
+        "over_cap": "Batas biaya AI bulan ini sudah tercapai.",
+        "ai_off": "Fitur AI dimatikan untuk perusahaan Anda.",
+        "feature_off": "Paket penyampaian AI dimatikan di Pengaturan → Fitur AI.",
+        "not_configured": "Penyedia AI belum diatur."
+      },
+      "fromAi": "Saran AI",
+      "remove": "Hapus",
+      "empty": "Belum ada item wajib.",
+      "placeholder": "Contoh: Laporan bulanan dalam format regulator",
+      "label": "Item wajib",
+      "add": "Tambah item",
+      "ai": {
+        "title": "Sarankan item dengan AI",
+        "off": "Paket penyampaian AI dimatikan. Admin dapat menyalakannya di Pengaturan → Fitur AI.",
+        "review": "Periksa setiap saran terhadap kutipannya, ubah kata-katanya bila perlu, dan hapus centang yang tidak diinginkan.",
+        "none": "AI tidak menemukan item tambahan.",
+        "pick": "Tambahkan saran {n}",
+        "quoteMissing": "(kutipan tidak ditemukan di pasal; periksa)",
+        "noQuote": "Tanpa kutipan: berdasarkan uraian bukti.",
+        "accept": "Tambahkan item yang dicentang",
+        "reject": "Buang saran",
+        "hint": "AI membaca pasal sumber dan uraian bukti lalu menyarankan item. Tidak ada yang ditambahkan sebelum Anda memilih.",
+        "hintNoClause": "Kewajiban ini tidak memiliki pasal sumber, sehingga AI hanya memakai uraian bukti.",
+        "suggest": "Sarankan item"
+      }
     }
   }
 }

@@ -57,6 +57,7 @@ export const AI_SUGGESTION_KINDS = [
   'obligation',
   'letter_summary',
   'letter_body',
+  'required_items',
 ] as const;
 export type AiSuggestionKind = (typeof AI_SUGGESTION_KINDS)[number];
 

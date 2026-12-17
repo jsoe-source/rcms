@@ -144,15 +144,14 @@ export async function finalizeLetterAction(formData: FormData) {
   redirect(page(id, query));
 }
 
-/** Archives a draft that will not be sent, and goes back to the event. */
+/** Archives a draft that will not be sent, and goes back to its event or submission pack. */
 export async function archiveLetterAction(formData: FormData) {
   const actor = await writer();
   const id = field(formData, 'letterId');
   let target: string;
   try {
-    const eventId = await archiveLetter(getDb(), actor, id);
-    revalidatePath(`/events/${eventId}`);
-    target = `/events/${eventId}#letters`;
+    target = await archiveLetter(getDb(), actor, id);
+    revalidatePath(target.split('#')[0]!);
   } catch (error) {
     if (!(error instanceof OutgoingLetterError)) throw error;
     target = page(id, `problem=${error.problem}`);

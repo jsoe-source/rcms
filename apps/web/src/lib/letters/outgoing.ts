@@ -1,6 +1,7 @@
 /**
  * Outgoing letters (S8.2, ADR 0038): the company's response to a regulatory
- * event. A person creates, edits and finalizes the letter. AI may only draft
+ * event, or the cover note sent with a submission for one deadline (S8.3,
+ * ADR 0039). A person creates, edits and finalizes the letter. AI may only draft
  * the body, as an `ai_suggestion` of kind `letter_body`; a person inserts it
  * (or not) and edits it (CLAUDE.md rule 1). Finalizing takes the next number
  * from a per-entity, per-year counter and locks the letter. RCMS never sends
@@ -20,7 +21,9 @@ import {
 import { recordAudit } from '@rcms/audit';
 import {
   aiFeatureOn,
+  attachmentLine,
   bodyParagraphs,
+  coverNoteBody,
   buildLetter,
   type CivilDate,
   EXPECTS_REPLY,
@@ -55,6 +58,8 @@ const {
   outgoingLetter,
   person,
   regulatoryEvent,
+  requiredItem,
+  sourceDocument,
 } = schema;
 
 export type OutgoingProblem =
@@ -137,6 +142,52 @@ async function loadEvent(tx: Tx, eventId: string) {
   return row ?? null;
 }
 
+/**
+ * One deadline with what a cover note needs: the obligation, the regulator
+ * (the issuer of the obligation's source document, else of its regulatory
+ * event) and the obligation's required items.
+ */
+async function loadCover(tx: Tx, occurrenceId: string) {
+  if (!isId(occurrenceId)) return null;
+  const [row] = await tx
+    .select({
+      id: occurrence.id,
+      dueOn: occurrence.dueOn,
+      status: occurrence.status,
+      obligationId: obligation.id,
+      obligationTitle: obligation.title,
+      legalEntityId: obligation.legalEntityId,
+      sourceDocumentId: obligation.sourceDocumentId,
+      regulatoryEventId: obligation.regulatoryEventId,
+    })
+    .from(occurrence)
+    .innerJoin(obligation, eq(obligation.id, occurrence.obligationId))
+    .where(and(eq(occurrence.id, occurrenceId), isNull(obligation.archivedAt)));
+  if (!row) return null;
+  const regulatorCols = { id: issuer.id, name: issuer.name, shortName: issuer.shortName };
+  const [fromDocument] = row.sourceDocumentId
+    ? await tx
+        .select(regulatorCols)
+        .from(sourceDocument)
+        .innerJoin(issuer, eq(issuer.id, sourceDocument.issuerId))
+        .where(eq(sourceDocument.id, row.sourceDocumentId))
+    : [];
+  const [fromEvent] =
+    !fromDocument && row.regulatoryEventId
+      ? await tx
+          .select(regulatorCols)
+          .from(regulatoryEvent)
+          .innerJoin(issuer, eq(issuer.id, regulatoryEvent.issuerId))
+          .where(eq(regulatoryEvent.id, row.regulatoryEventId))
+      : [];
+  const items = await tx
+    .select({ id: requiredItem.id, label: requiredItem.label })
+    .from(requiredItem)
+    .where(and(eq(requiredItem.obligationId, row.obligationId), isNull(requiredItem.archivedAt)))
+    .orderBy(asc(requiredItem.position), asc(requiredItem.createdAt));
+  return { ...row, regulator: fromDocument ?? fromEvent ?? null, items };
+}
+
 async function loadLetter(tx: Tx, letterId: string, lock = false) {
   if (!isId(letterId)) return null;
   const q = tx
@@ -213,6 +264,70 @@ export async function createResponseLetter(
   });
 }
 
+/** Starting values for a cover note, written by code from the required items. */
+export function coverDefaults(
+  cover: NonNullable<Awaited<ReturnType<typeof loadCover>>>,
+  language: LetterLanguage,
+) {
+  const id = language === 'id';
+  const labels = cover.items.map((i) => i.label);
+  return {
+    subject: id ? `Penyampaian ${cover.obligationTitle}` : `Submission: ${cover.obligationTitle}`,
+    addressee: [
+      id ? '[Nama dan jabatan penerima]' : '[Recipient]',
+      cover.regulator?.name ?? (id ? '[Nama instansi]' : '[Organization]'),
+      id ? '[Alamat]' : '[Address]',
+    ].join('\n'),
+    attachment: labels.length ? attachmentLine(labels.length, language) : null,
+    body: coverNoteBody(language, {
+      obligationTitle: cover.obligationTitle,
+      dueOn: (cover.dueOn as CivilDate | null) ?? null,
+      items: labels,
+    }),
+  };
+}
+
+/**
+ * Starts a cover note for one deadline in the chosen language, from the
+ * obligation's legal entity template. Refuses when there is no template yet.
+ */
+export async function createCoverNote(
+  db: Db,
+  actor: Actor,
+  occurrenceId: string,
+  language: unknown,
+): Promise<OutgoingLetterRow> {
+  const lang = z.enum(LETTER_LANGUAGES).safeParse(language);
+  if (!lang.success) throw new OutgoingLetterError('invalid');
+  return withTenant(db, actor.tenantId, async (tx) => {
+    const cover = await loadCover(tx, occurrenceId);
+    if (!cover) throw new OutgoingLetterError('not_found');
+    const template = await letterTemplateInTx(tx, cover.legalEntityId, lang.data);
+    if (!template) throw new OutgoingLetterError('no_template');
+    const [row] = await tx
+      .insert(outgoingLetter)
+      .values({
+        tenantId: actor.tenantId,
+        occurrenceId: cover.id,
+        legalEntityId: cover.legalEntityId,
+        language: lang.data,
+        ...coverDefaults(cover, lang.data),
+        createdBy: actor.userId,
+        updatedBy: actor.userId,
+      })
+      .returning();
+    await recordAudit(tx, {
+      tenantId: actor.tenantId,
+      actorUserId: actor.userId,
+      action: 'outgoing_letter.created',
+      entityType: 'outgoing_letter',
+      entityId: row!.id,
+      after: { occurrenceId: cover.id, language: lang.data, items: cover.items.length },
+    });
+    return row!;
+  });
+}
+
 /**
  * Saves a person's edits to a draft letter. The audit records which fields
  * changed; the body is recorded by length only, never its text.
@@ -266,8 +381,15 @@ export async function archiveLetter(db: Db, actor: Actor, letterId: string) {
       entityType: 'outgoing_letter',
       entityId: current.id,
     });
-    return current.regulatoryEventId;
+    return subjectHref(current);
   });
+}
+
+/** Where a letter belongs: its event's letters, or its deadline's submission pack. */
+export function subjectHref(letter: Pick<OutgoingLetterRow, 'regulatoryEventId' | 'occurrenceId'>) {
+  return letter.regulatoryEventId
+    ? `/events/${letter.regulatoryEventId}#letters`
+    : `/deadlines/${letter.occurrenceId}/pack#cover`;
 }
 
 function layoutOf(
@@ -364,7 +486,22 @@ export async function finalizeLetter(
 
 /** The event's letters, newest first. */
 export async function listEventLetters(db: Db, tenantId: string, eventId: string) {
-  if (!isId(eventId)) return [];
+  return listLetters(db, tenantId, 'event', eventId);
+}
+
+/** The deadline's cover notes, newest first. */
+export async function listOccurrenceLetters(db: Db, tenantId: string, occurrenceId: string) {
+  return listLetters(db, tenantId, 'occurrence', occurrenceId);
+}
+
+async function listLetters(
+  db: Db,
+  tenantId: string,
+  kind: 'event' | 'occurrence',
+  subjectId: string,
+) {
+  if (!isId(subjectId)) return [];
+  const column = kind === 'event' ? outgoingLetter.regulatoryEventId : outgoingLetter.occurrenceId;
   return withTenant(db, tenantId, (tx) =>
     tx
       .select({
@@ -377,19 +514,23 @@ export async function listEventLetters(db: Db, tenantId: string, eventId: string
         updatedAt: outgoingLetter.updatedAt,
       })
       .from(outgoingLetter)
-      .where(and(eq(outgoingLetter.regulatoryEventId, eventId), isNull(outgoingLetter.archivedAt)))
+      .where(and(eq(column, subjectId), isNull(outgoingLetter.archivedAt)))
       .orderBy(desc(outgoingLetter.createdAt)),
   );
 }
 
-/** One letter with its event, template and layout (today's date until it is final). */
+/**
+ * One letter with what it answers (an event, or a deadline for a cover
+ * note), its template and layout (today's date until it is final).
+ */
 export async function getLetter(db: Db, tenantId: string, letterId: string, clock: Clock = {}) {
   const today = todayOf(clock);
   return withTenant(db, tenantId, async (tx) => {
     const letter = await loadLetter(tx, letterId);
     if (!letter) return null;
-    const event = await loadEvent(tx, letter.regulatoryEventId);
-    if (!event) return null;
+    const event = letter.regulatoryEventId ? await loadEvent(tx, letter.regulatoryEventId) : null;
+    const cover = letter.occurrenceId ? await loadCover(tx, letter.occurrenceId) : null;
+    if (!event && !cover) return null;
     const template = await letterTemplateInTx(tx, letter.legalEntityId, letter.language);
     const layout = template ? layoutOf(letter, template, today) : null;
     const [finalizer] = letter.finalizedBy
@@ -401,6 +542,7 @@ export async function getLetter(db: Db, tenantId: string, letterId: string, cloc
     return {
       letter,
       event,
+      cover,
       template,
       layout,
       check: layout ? finalizeProblems(layout) : null,
@@ -497,6 +639,30 @@ async function draftSources(tx: Tx, eventId: string, letterFileId: string | null
   return { asks, sources };
 }
 
+/**
+ * What the model may cite for a cover note: the obligation's required items
+ * (I…), the evidence files on the deadline (E…) and the obligation (O1).
+ * Labels only, never file contents.
+ */
+async function coverSources(
+  tx: Tx,
+  cover: NonNullable<Awaited<ReturnType<typeof loadCover>>>,
+): Promise<LetterBodySource[]> {
+  const files = await tx
+    .select({ fileName: evidence.fileName, description: evidence.description })
+    .from(evidence)
+    .where(and(eq(evidence.occurrenceId, cover.id), isNull(evidence.archivedAt)))
+    .orderBy(asc(evidence.createdAt));
+  return [
+    ...cover.items.map((item, i) => ({ id: `I${i + 1}`, label: `required item: ${item.label}` })),
+    ...files.map((f, i) => ({
+      id: `E${i + 1}`,
+      label: `evidence file for this deadline: ${f.fileName}${f.description ? ` (${f.description})` : ''}`,
+    })),
+    { id: 'O1', label: `obligation "${cover.obligationTitle}"` },
+  ];
+}
+
 const pendingBodyFor = (letterId: string) =>
   and(
     eq(aiSuggestion.kind, 'letter_body'),
@@ -505,13 +671,26 @@ const pendingBodyFor = (letterId: string) =>
     sql`${aiSuggestion.payload}->>'letterId' = ${letterId}`,
   );
 
+/** Names of members and staff, so masking catches them in the model's input. */
+async function knownNames(tx: Tx) {
+  const [members, people] = await Promise.all([
+    tx
+      .select({ name: appUser.fullName })
+      .from(membership)
+      .innerJoin(appUser, eq(appUser.id, membership.userId)),
+    tx.select({ name: person.fullName }).from(person),
+  ]);
+  return [...members, ...people].flatMap((r) => (r.name ? [r.name] : []));
+}
+
 export type BodyDraftOutcome =
   | { status: 'ok'; suggestionId: string }
   | { status: 'refused' | 'invalid_output' | 'error' | 'over_cap' };
 
 /**
  * Asks AI to draft the letter's body from the event, an optional letter file,
- * the person's points and the evidence list. Stores a pending suggestion,
+ * the person's points and the evidence list (for a cover note: the deadline,
+ * its required items and evidence; no letter file). Stores a pending suggestion,
  * replacing an undecided one; the letter itself does not change.
  */
 export async function draftBodyWithAi(
@@ -526,7 +705,14 @@ export async function draftBodyWithAi(
   const loaded = await withTenant(db, actor.tenantId, async (tx) => {
     const letter = await loadLetter(tx, letterId);
     if (!letter) return null;
-    const event = await loadEvent(tx, letter.regulatoryEventId);
+    const names = await knownNames(tx);
+    if (letter.occurrenceId) {
+      const cover = await loadCover(tx, letter.occurrenceId);
+      if (!cover || input.fileId) return null;
+      const sources = await coverSources(tx, cover);
+      return { letter, event: null, cover, file: null, asks: [], sources, names };
+    }
+    const event = letter.regulatoryEventId ? await loadEvent(tx, letter.regulatoryEventId) : null;
     if (!event) return null;
     const file =
       input.fileId && isId(input.fileId)
@@ -545,18 +731,10 @@ export async function draftBodyWithAi(
         : null;
     if (input.fileId && !file) return null;
     const { asks, sources } = await draftSources(tx, event.id, file?.id ?? null);
-    const [members, people] = await Promise.all([
-      tx
-        .select({ name: appUser.fullName })
-        .from(membership)
-        .innerJoin(appUser, eq(appUser.id, membership.userId)),
-      tx.select({ name: person.fullName }).from(person),
-    ]);
-    const names = [...members, ...people].flatMap((r) => (r.name ? [r.name] : []));
-    return { letter, event, file, asks, sources, names };
+    return { letter, event, cover: null, file, asks, sources, names };
   });
   if (!loaded) throw new OutgoingLetterError('not_found');
-  const { letter, event, file, asks, sources, names } = loaded;
+  const { letter, event, cover, file, asks, sources, names } = loaded;
   if (letter.status !== 'draft') throw new OutgoingLetterError('not_draft');
   // Checked before reading any file, so a switched-off feature costs nothing.
   const settings = await getAiSettings(db, actor.tenantId);
@@ -580,20 +758,39 @@ export async function draftBodyWithAi(
     db,
     actor.tenantId,
     letterBody,
-    {
-      eventId: event.id,
-      eventTitle: event.title,
-      regulator: [event.issuerShortName, event.issuerName].filter(Boolean).join(' · '),
-      language: letter.language,
-      subject: letter.subject,
-      letterReference: event.referenceNo,
-      letterDate: event.occurredOn,
-      letter: file && text ? { fileName: file.fileName, text } : null,
-      eventNotes: event.description,
-      asks,
-      points,
-      sources,
-    },
+    event
+      ? {
+          purpose: 'response',
+          eventId: event.id,
+          eventTitle: event.title,
+          regulator: [event.issuerShortName, event.issuerName].filter(Boolean).join(' · '),
+          language: letter.language,
+          subject: letter.subject,
+          letterReference: event.referenceNo,
+          letterDate: event.occurredOn,
+          letter: file && text ? { fileName: file.fileName, text } : null,
+          eventNotes: event.description,
+          asks,
+          points,
+          sources,
+        }
+      : {
+          purpose: 'cover_note',
+          eventId: cover!.obligationId,
+          eventTitle: cover!.obligationTitle,
+          regulator:
+            [cover!.regulator?.shortName, cover!.regulator?.name].filter(Boolean).join(' · ') ||
+            'the regulator',
+          language: letter.language,
+          subject: letter.subject,
+          letterReference: null,
+          letterDate: cover!.dueOn ?? 'a date not yet set',
+          letter: null,
+          eventNotes: null,
+          asks: [],
+          points,
+          sources,
+        },
     { userId: actor.userId, names, client: options.client },
   );
   if (result.status !== 'ok') return { status: result.status };
@@ -638,6 +835,7 @@ export async function draftBodyWithAi(
         kind: 'letter_body',
         aiCallId: result.callId,
         regulatoryEventId: current.regulatoryEventId,
+        obligationId: cover?.obligationId ?? null,
         payload,
         createdBy: actor.userId,
       })
