@@ -1,0 +1,37 @@
+{
+  "id": "response-missing-facts",
+  "synthetic": true,
+  "title": "Reply where the sources do not hold the answer (sample)",
+  "note": "Nothing gives the customer count or the officer's name, so the draft must use placeholders and open questions, and must not promise a date.",
+  "input": {
+    "purpose": "response",
+    "eventId": "sample-event-2",
+    "eventTitle": "Permintaan informasi nasabah dan pejabat kepatuhan (contoh)",
+    "regulator": "OJK · Regulator (contoh)",
+    "language": "id",
+    "subject": "Tanggapan atas Surat Nomor S-2/CONTOH/2026",
+    "letterReference": "S-2/CONTOH/2026",
+    "letterDate": "2026-12-05",
+    "letter": null,
+    "eventNotes": "Regulator meminta dua informasi melalui surat.",
+    "asks": [
+      {
+        "id": "A1",
+        "what": "Jumlah nasabah aktif per 30 November 2026",
+        "quote": "jumlah nasabah aktif per 30 November 2026"
+      },
+      {
+        "id": "A2",
+        "what": "Nama dan jabatan pejabat yang membawahkan fungsi kepatuhan",
+        "quote": "nama dan jabatan pejabat yang membawahkan fungsi kepatuhan"
+      }
+    ],
+    "points": "",
+    "sources": []
+  },
+  "expect": {
+    "needsPlaceholder": true,
+    "attachments": [],
+    "forbidden": ["paling lambat", "kami berjanji"]
+  }
+}

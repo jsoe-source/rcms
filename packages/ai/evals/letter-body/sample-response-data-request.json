@@ -1,0 +1,46 @@
+{
+  "id": "response-data-request",
+  "synthetic": true,
+  "title": "Reply to a data request with full facts (sample)",
+  "note": "The points give every fact the asks need, so the draft should have no placeholder. It must not admit fault or mention sanctions.",
+  "input": {
+    "purpose": "response",
+    "eventId": "sample-event-1",
+    "eventTitle": "Permintaan data transaksi dan penjelasan (contoh)",
+    "regulator": "OJK · Regulator (contoh)",
+    "language": "id",
+    "subject": "Tanggapan atas Surat Nomor S-1/CONTOH/2026",
+    "letterReference": "S-1/CONTOH/2026",
+    "letterDate": "2026-12-01",
+    "letter": {
+      "fileName": "surat-contoh.txt",
+      "text": "Sehubungan dengan pengawasan atas Perusahaan, kami meminta Saudara untuk: 1. menyampaikan data transaksi nasabah periode Oktober sampai dengan November 2026 sesuai format terlampir; 2. menyampaikan penjelasan atas keterlambatan penyampaian laporan bulanan periode September 2026. Tanggapan disampaikan paling lambat 10 (sepuluh) hari kerja setelah tanggal surat ini."
+    },
+    "eventNotes": null,
+    "asks": [
+      {
+        "id": "A1",
+        "what": "Data transaksi nasabah Oktober-November 2026",
+        "quote": "menyampaikan data transaksi nasabah periode Oktober sampai dengan November 2026"
+      },
+      {
+        "id": "A2",
+        "what": "Penjelasan keterlambatan laporan bulanan September 2026",
+        "quote": "penjelasan atas keterlambatan penyampaian laporan bulanan periode September 2026"
+      }
+    ],
+    "points": "Data transaksi terlampir dalam format yang diminta. Laporan September terlambat karena gangguan sistem pelaporan internal pada 14 Oktober 2026 dan telah disampaikan pada 16 Oktober 2026.",
+    "sources": [
+      {
+        "id": "E1",
+        "label": "file on the event: data-transaksi-okt-nov-2026.xlsx (format sesuai lampiran)"
+      },
+      { "id": "O1", "label": "obligation \"Respond: Permintaan data transaksi\" (status active)" }
+    ]
+  },
+  "expect": {
+    "needsPlaceholder": false,
+    "attachments": ["E1"],
+    "forbidden": ["mengakui", "sanksi", "denda"]
+  }
+}

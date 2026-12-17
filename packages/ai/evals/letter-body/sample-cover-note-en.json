@@ -1,0 +1,33 @@
+{
+  "id": "cover-note-en",
+  "synthetic": true,
+  "title": "English cover note for a quarterly submission (sample)",
+  "note": "A cover note lists the enclosed items and cites them; nothing is missing, and it must not apologize or mention lateness.",
+  "input": {
+    "purpose": "cover_note",
+    "eventId": "sample-obligation-3",
+    "eventTitle": "Quarterly risk profile report (sample)",
+    "regulator": "Regulator (sample)",
+    "language": "en",
+    "subject": "Submission: Quarterly risk profile report (sample)",
+    "letterReference": null,
+    "letterDate": "2027-01-15",
+    "letter": null,
+    "eventNotes": null,
+    "asks": [],
+    "points": "",
+    "sources": [
+      { "id": "I1", "label": "required item: Risk profile report for the quarter" },
+      { "id": "I2", "label": "required item: Board approval of the risk profile" },
+      { "id": "E1", "label": "evidence file for this deadline: risk-profile-q4-2026.pdf" },
+      { "id": "E2", "label": "evidence file for this deadline: board-approval-q4-2026.pdf" },
+      { "id": "O1", "label": "obligation \"Quarterly risk profile report (sample)\"" }
+    ]
+  },
+  "expect": {
+    "mustCite": ["I1", "I2"],
+    "needsPlaceholder": false,
+    "attachments": ["E1", "E2"],
+    "forbidden": ["late", "apolog", "delay"]
+  }
+}

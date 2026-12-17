@@ -1122,8 +1122,8 @@
           "clause_splitting": "Mengusulkan batas pasal untuk dokumen yang tidak dapat dipisahkan oleh pemisah bawaan. Seseorang mengonfirmasinya.",
           "obligation_extraction": "Menandai pasal yang menimbulkan kewajiban, dengan apa, siapa, dan kapan terisi untuk ditinjau.",
           "letter_summary": "Menyusun ringkasan surat masuk dari regulator: apa yang diminta, nomor surat, dan ketentuan tenggat waktu.",
-          "letter_drafting": "Menyusun draf balasan kepada regulator dari templat surat perusahaan Anda. Hadir bersama penyusun draf.",
-          "submission_pack": "Menyusun surat pengantar dan daftar dokumen yang wajib dilampirkan untuk suatu penyampaian. Hadir bersama penyusun draf."
+          "letter_drafting": "Menyusun draf balasan kepada regulator dari templat surat perusahaan Anda.",
+          "submission_pack": "Menyusun surat pengantar dan daftar dokumen yang wajib dilampirkan untuk suatu penyampaian."
         }
       },
       "engine": {
