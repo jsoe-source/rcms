@@ -1882,5 +1882,71 @@
         "suggest": "Sarankan item"
       }
     }
+  },
+  "audit": {
+    "title": "Jejak audit",
+    "intro": "Setiap perubahan yang tercatat di perusahaan ini: siapa melakukan apa, kapan, dan apa yang berubah. Hanya-baca. Tidak ada yang dapat diubah atau dihapus di sini.",
+    "system": "Sistem",
+    "unknownUser": "Pengguna tidak dikenal",
+    "open": "Buka",
+    "history": "Riwayat",
+    "showChange": "Lihat perubahan",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "empty": "Belum ada yang tercatat.",
+    "noMatch": "Tidak ada peristiwa yang cocok dengan filter ini.",
+    "columns": {
+      "when": "Waktu (WIB)",
+      "who": "Siapa",
+      "action": "Tindakan",
+      "record": "Catatan",
+      "change": "Perubahan"
+    },
+    "filters": {
+      "actor": "Siapa",
+      "anyone": "Siapa saja",
+      "type": "Jenis catatan",
+      "action": "Tindakan",
+      "any": "Semua",
+      "from": "Dari",
+      "to": "Sampai",
+      "apply": "Terapkan",
+      "clear": "Hapus",
+      "entityOnly": "Menampilkan riwayat satu catatan ({id}).",
+      "allRecords": "Tampilkan semua catatan",
+      "aiOnly": "Hanya peristiwa terkait AI"
+    },
+    "chain": {
+      "ok": "Rantai audit utuh",
+      "okDetail": "{count, plural, other {# peristiwa}} baru saja diperiksa ulang dalam {ms} md. Tidak ada peristiwa yang diubah, dihapus, atau ditambahkan di luar urutan.",
+      "broken": "Rantai audit rusak",
+      "brokenDetail": "Rantai terputus pada peristiwa #{seq} ({reason}). {checked, plural, other {# peristiwa}} sebelumnya utuh. Laporkan ke administrator Anda.",
+      "head": "Hash terakhir",
+      "how": "Setiap peristiwa membawa hash SHA-256 dari isinya dan dari peristiwa sebelumnya, sehingga setiap perubahan riwayat akan terlihat di sini.",
+      "reasons": {
+        "seq_gap": "ada peristiwa yang hilang",
+        "prev_hash_mismatch": "tautan ke peristiwa sebelumnya tidak cocok",
+        "hash_mismatch": "isinya telah diubah"
+      }
+    },
+    "ai": {
+      "badge": "AI",
+      "actions": {
+        "tenant__ai_settings_updated": "Pengaturan AI diubah",
+        "source_document__ai_clauses_proposed": "AI mengusulkan pasal (draf)",
+        "source_document__ai_obligations_proposed": "AI menandai kewajiban (draf)",
+        "regulatory_event__ai_letter_read": "AI membaca surat regulator (draf)",
+        "regulatory_event__ai_letter_applied": "Seseorang menerapkan ringkasan surat dari AI",
+        "regulatory_event__ai_letter_rejected": "Seseorang menolak ringkasan surat dari AI",
+        "outgoing_letter__ai_body_drafted": "AI menyusun draf isi surat (draf)",
+        "outgoing_letter__ai_body_inserted": "Seseorang memasukkan isi surat dari AI",
+        "outgoing_letter__ai_body_discarded": "Seseorang membuang isi surat dari AI",
+        "obligation__ai_items_suggested": "AI mengusulkan item wajib (draf)",
+        "obligation__ai_items_accepted": "Seseorang menerima item wajib dari AI",
+        "obligation__ai_items_rejected": "Seseorang menolak item wajib dari AI",
+        "ai_suggestion__accepted": "Seseorang menerima usulan AI",
+        "ai_suggestion__rejected": "Seseorang menolak usulan AI"
+      }
+    }
   }
 }

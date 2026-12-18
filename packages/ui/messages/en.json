@@ -1882,5 +1882,71 @@
         "suggest": "Suggest items"
       }
     }
+  },
+  "audit": {
+    "title": "Audit trail",
+    "intro": "Every recorded change in this company: who did what, when, and what changed. Read-only. Nothing here can be edited or deleted.",
+    "system": "System",
+    "unknownUser": "Unknown user",
+    "open": "Open",
+    "history": "History",
+    "showChange": "Show change",
+    "before": "Before",
+    "after": "After",
+    "empty": "Nothing has been recorded yet.",
+    "noMatch": "No events match these filters.",
+    "columns": {
+      "when": "When (WIB)",
+      "who": "Who",
+      "action": "Action",
+      "record": "Record",
+      "change": "Change"
+    },
+    "filters": {
+      "actor": "Who",
+      "anyone": "Anyone",
+      "type": "Record type",
+      "action": "Action",
+      "any": "Any",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "clear": "Clear",
+      "entityOnly": "Showing the history of one record ({id}).",
+      "allRecords": "Show all records",
+      "aiOnly": "Only AI-related events"
+    },
+    "chain": {
+      "ok": "Audit chain intact",
+      "okDetail": "{count, plural, one {# event} other {# events}} re-checked just now in {ms} ms. No event has been changed, removed or added out of order.",
+      "broken": "Audit chain broken",
+      "brokenDetail": "The chain breaks at event #{seq} ({reason}). The {checked, plural, one {# event} other {# events}} before it are intact. Report this to your administrator.",
+      "head": "Latest hash",
+      "how": "Each event carries a SHA-256 hash of its content and of the event before it, so any later change to history shows here.",
+      "reasons": {
+        "seq_gap": "an event is missing",
+        "prev_hash_mismatch": "the link to the event before does not match",
+        "hash_mismatch": "its content was changed"
+      }
+    },
+    "ai": {
+      "badge": "AI",
+      "actions": {
+        "tenant__ai_settings_updated": "AI settings changed",
+        "source_document__ai_clauses_proposed": "AI proposed clauses (draft)",
+        "source_document__ai_obligations_proposed": "AI highlighted obligations (draft)",
+        "regulatory_event__ai_letter_read": "AI read the regulator letter (draft)",
+        "regulatory_event__ai_letter_applied": "A person applied the AI letter summary",
+        "regulatory_event__ai_letter_rejected": "A person rejected the AI letter summary",
+        "outgoing_letter__ai_body_drafted": "AI drafted a letter body (draft)",
+        "outgoing_letter__ai_body_inserted": "A person inserted the AI letter body",
+        "outgoing_letter__ai_body_discarded": "A person discarded the AI letter body",
+        "obligation__ai_items_suggested": "AI suggested required items (draft)",
+        "obligation__ai_items_accepted": "A person accepted AI required items",
+        "obligation__ai_items_rejected": "A person rejected AI required items",
+        "ai_suggestion__accepted": "A person accepted an AI suggestion",
+        "ai_suggestion__rejected": "A person rejected an AI suggestion"
+      }
+    }
   }
 }
