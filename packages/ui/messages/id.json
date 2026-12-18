@@ -483,14 +483,15 @@
       "confidence": {
         "high": "Struktur dokumen dikenali.",
         "low": "Sebagian struktur dikenali. Periksa usulan dengan teliti.",
-        "none": "Tidak ditemukan pasal bernomor, jadi aturan tidak dapat memecah dokumen ini."
+        "none": "Tidak ditemukan pasal atau butir bernomor, jadi aturan tidak dapat memecah dokumen ini."
       },
       "issues": {
-        "no_articles": "Tidak ditemukan judul Pasal atau Article.",
-        "out_of_sequence": "Beberapa judul pasal tidak berurutan dan dibiarkan sebagai teks.",
-        "long_article_cut": "Pasal yang sangat panjang dipotong menjadi bagian bernomor.",
-        "text_outside_articles": "Banyak teks berada di luar pasal.",
-        "amending_regulation": "Ini peraturan perubahan, jadi dipecah menurut angka perubahannya (Pasal I angka 1, 2, …)."
+        "no_articles": "Tidak ditemukan judul Pasal atau Article maupun butir bernomor.",
+        "out_of_sequence": "Beberapa judul atau nomor tidak berurutan dan dibiarkan sebagai teks.",
+        "long_article_cut": "Pasal atau butir yang sangat panjang dipotong menjadi bagian bernomor.",
+        "text_outside_articles": "Banyak teks berada di luar pasal atau butir bernomor.",
+        "amending_regulation": "Ini peraturan perubahan, jadi dipecah menurut angka perubahannya (Pasal I angka 1, 2, …).",
+        "numbered_document": "Tidak ditemukan judul Pasal atau Article, jadi dokumen dibaca menurut penomorannya (1., 1.1, Section, Clause, Lampiran)."
       },
       "proposals": "{count, plural, other {# usulan klausul}}",
       "page": "hlm. {page}",

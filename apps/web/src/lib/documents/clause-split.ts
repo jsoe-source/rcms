@@ -258,6 +258,7 @@ export async function getClauseSplit(
     split: result
       ? {
           version: result.version,
+          structure: result.structure,
           confidence: result.confidence,
           issues: result.issues,
           fingerprint: proposalFingerprint(result.clauses),
@@ -351,6 +352,7 @@ export async function addSplitClauses(
     await insertClauses(tx, actor, c.documentId, chosen, {
       source: 'rule_split',
       splitterVersion: result.version,
+      structure: result.structure,
     });
     return chosen.length;
   });
