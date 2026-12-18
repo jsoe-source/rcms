@@ -9,13 +9,13 @@
  * It only proposes. Nothing is saved until a person picks which clauses to add.
  */
 
-/** Bumped whenever the rules change, so a proposal list can be tied to the rules that made it. */
-export const CLAUSE_SPLITTER_VERSION = 1;
+import { splitNumbered } from './clause-split-numbered';
+import { cutLong, joinText, normalizeLine, toLines, type Line } from './clause-text';
 
-/** The clause table accepts up to this many characters per clause. */
-export const MAX_CLAUSE_CHARS = 20_000;
-/** Longer articles are cut into parts of at most this size, at line breaks. */
-const PART_CHARS = 18_000;
+export { MAX_CLAUSE_CHARS } from './clause-text';
+
+/** Bumped whenever the rules change, so a proposal list can be tied to the rules that made it. */
+export const CLAUSE_SPLITTER_VERSION = 2;
 
 export interface ProposedClause {
   /** For example "Pasal 5 ayat (2)", "Pasal I angka 3" or "Article 4(1)". */
@@ -39,28 +39,22 @@ export type SplitIssue =
   /** Most of the body text sits outside any article. */
   | 'text_outside_articles'
   /** An amending regulation (Pasal I, Pasal II): split by its numbered changes. */
-  | 'amending_regulation';
+  | 'amending_regulation'
+  /** No Pasal or Article structure, so it was read by its numbering (1., 1.1, Section, Schedule). */
+  | 'numbered_document';
+
+/** Which rules made the proposals: Pasal/Article headings, or decimal numbering (S7.2c). */
+export type SplitStructure = 'articles' | 'numbered';
 
 export interface SplitResult {
   version: number;
+  structure: SplitStructure;
   clauses: ProposedClause[];
   confidence: SplitConfidence;
   issues: SplitIssue[];
 }
 
-interface Line {
-  text: string;
-  page: number;
-}
-
 const ROMAN = /^[IVXLCDM]+$/;
-const NOISE_LINES = [
-  /^-\s*\d+\s*-$/, // "- 5 -" page numbers
-  /^\d+\s*\/\s*\d+$/, // "5 / 30"
-  /^(halaman|page)\s+\d+(\s+(dari|of)\s+\d+)?$/i,
-  /^\d{1,3}$/, // a bare page number
-];
-
 const ARTICLE = /^(pasal|article)\s+(\d+[A-Z]?|[IVXLCDM]+)\s*$/i;
 const ARTICLE_WITH_TITLE = /^(pasal|article)\s+(\d+[A-Z]?)\s*[.:\-–—]\s*(\S.{0,118})$/i;
 const CHAPTER = /^(BAB|CHAPTER)\s+([IVXLCDM]+|\d+)\s*[.:\-–—]?\s*(.*)$/;
@@ -71,27 +65,6 @@ const AMENDMENT_POINT =
 const BODY_END = /^(Ditetapkan\s+di|Diundangkan\s+di|Agar\s+setiap\s+orang\s+mengetahuinya)/i;
 const ELUCIDATION_START = /^PENJELASAN(\s+ATAS\b.*)?$/;
 const NOTHING_TO_ADD = /^cukup\s+jelas\.?$/i;
-
-function normalizeLine(s: string): string {
-  return s
-    .normalize('NFC')
-    .replace(/[\u00A0\u2007\u202F]/g, ' ')
-    .replace(/[\u200B-\u200D\uFEFF]/g, '')
-    .replace(/[ \t]+/g, ' ')
-    .trim();
-}
-
-function toLines(pages: readonly string[]): Line[] {
-  const lines: Line[] = [];
-  pages.forEach((pageText, i) => {
-    for (const raw of pageText.replace(/\r\n?/g, '\n').split('\n')) {
-      const text = normalizeLine(raw);
-      if (!text || NOISE_LINES.some((re) => re.test(text))) continue;
-      lines.push({ text, page: i + 1 });
-    }
-  });
-  return lines;
-}
 
 /** "5" -> {n: 5, suffix: ""}, "5A" -> {n: 5, suffix: "A"}. */
 function parseNumber(label: string): { n: number; suffix: string } {
@@ -130,39 +103,6 @@ function romanValue(s: string): number {
 /** A short line written in capitals, such as a chapter or article title. */
 function isTitleLine(s: string): boolean {
   return s.length <= 120 && /[A-Z]/.test(s) && s === s.toUpperCase() && !/^\(?\d/.test(s);
-}
-
-/** Joins wrapped lines into running text, keeping list items on their own lines. */
-function joinText(lines: readonly string[]): string {
-  let out = '';
-  for (const line of lines) {
-    if (!out) {
-      out = line;
-    } else if (/^([a-z]|\d{1,3})[.)]\s/.test(line) || /^\([a-z0-9]{1,3}\)\s/.test(line)) {
-      out += `\n${line}`;
-    } else if (/[A-Za-z]-$/.test(out) && /^[a-z]/.test(line)) {
-      out += line; // "masing-\nmasing" -> "masing-masing"
-    } else {
-      out += ` ${line}`;
-    }
-  }
-  return out.trim();
-}
-
-/** Cuts text longer than a clause may be into parts, at line breaks or spaces. */
-function cutLong(text: string): string[] {
-  if (text.length <= MAX_CLAUSE_CHARS) return [text];
-  const parts: string[] = [];
-  let rest = text;
-  while (rest.length > PART_CHARS) {
-    let at = rest.lastIndexOf('\n', PART_CHARS);
-    if (at < PART_CHARS / 2) at = rest.lastIndexOf(' ', PART_CHARS);
-    if (at < PART_CHARS / 2) at = PART_CHARS;
-    parts.push(rest.slice(0, at).trim());
-    rest = rest.slice(at).trim();
-  }
-  if (rest) parts.push(rest);
-  return parts;
 }
 
 interface Article {
@@ -383,7 +323,22 @@ export function splitIntoClauses(pages: readonly string[]): SplitResult {
     confidence = 'low';
   else confidence = 'high';
 
-  return { version: CLAUSE_SPLITTER_VERSION, clauses, confidence, issues: [...issues] };
+  const byArticles: SplitResult = {
+    version: CLAUSE_SPLITTER_VERSION,
+    structure: 'articles',
+    clauses,
+    confidence,
+    issues: [...issues],
+  };
+  if (confidence === 'high') return byArticles;
+
+  // Contracts, deeds and English regulations numbered 1. / 1.1 (S7.2c): keep the better reading.
+  const numbered = splitNumbered(lines);
+  const rank = { none: 0, low: 1, high: 2 } as const;
+  if (rank[numbered.confidence] > rank[confidence]) {
+    return { version: CLAUSE_SPLITTER_VERSION, structure: 'numbered', ...numbered };
+  }
+  return byArticles;
 }
 
 /** Compares clause references the way people read them: case and spacing ignored. */

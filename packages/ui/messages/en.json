@@ -483,14 +483,15 @@
       "confidence": {
         "high": "The document's structure was recognized.",
         "low": "Part of the structure was recognized. Check the proposals carefully.",
-        "none": "No numbered articles were found, so the rules cannot split this document."
+        "none": "No numbered articles or clauses were found, so the rules cannot split this document."
       },
       "issues": {
-        "no_articles": "No Pasal or Article headings were found.",
-        "out_of_sequence": "Some article headings were out of order and were kept as text.",
-        "long_article_cut": "Very long articles were cut into numbered parts.",
-        "text_outside_articles": "Much of the text sits outside any article.",
-        "amending_regulation": "This is an amending regulation, so it is split by its numbered changes (Pasal I angka 1, 2, …)."
+        "no_articles": "No Pasal or Article headings or numbered clauses were found.",
+        "out_of_sequence": "Some headings or numbers were out of order and were kept as text.",
+        "long_article_cut": "Very long articles or clauses were cut into numbered parts.",
+        "text_outside_articles": "Much of the text sits outside any article or numbered clause.",
+        "amending_regulation": "This is an amending regulation, so it is split by its numbered changes (Pasal I angka 1, 2, …).",
+        "numbered_document": "No Pasal or Article headings were found, so the document was read by its numbering (1., 1.1, Section, Clause, Schedule)."
       },
       "proposals": "{count, plural, one {# proposed clause} other {# proposed clauses}}",
       "page": "p. {page}",
