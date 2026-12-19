@@ -1948,5 +1948,65 @@
         "ai_suggestion__rejected": "Seseorang menolak usulan AI"
       }
     }
+  },
+  "reports": {
+    "title": "Laporan",
+    "intro": "Batas waktu yang terlambat dan yang akan datang untuk manajemen dan auditor, dengan ekspor CSV dan PDF. Tanggal dalam waktu Jakarta.",
+    "kinds": {
+      "overdue": "Terlambat",
+      "upcoming": "Akan datang"
+    },
+    "kindHints": {
+      "overdue": "Batas waktu terbuka atau sedang dikerjakan yang tanggal jatuh temponya sudah lewat, per hari ini.",
+      "upcoming": "Batas waktu yang belum selesai, jatuh tempo dari hari ini sampai akhir rentang yang dipilih, termasuk yang menunggu persetujuan."
+    },
+    "filters": {
+      "report": "Laporan",
+      "window": "Rentang",
+      "windowDays": "{days} hari ke depan",
+      "department": "Departemen",
+      "pic": "PIC",
+      "risk": "Risiko",
+      "any": "Semua",
+      "noDepartment": "Tanpa departemen",
+      "apply": "Tampilkan",
+      "clear": "Hapus filter"
+    },
+    "asOf": "Per {date}",
+    "range": "Jatuh tempo {from} sampai {to}",
+    "rangeOverdue": "Jatuh tempo sebelum {date}",
+    "summary": "Per departemen",
+    "total": "{count, plural, other {# batas waktu}}",
+    "columns": {
+      "department": "Departemen",
+      "count": "Batas waktu",
+      "highRisk": "Tinggi atau kritis",
+      "number": "No.",
+      "obligation": "Kewajiban",
+      "pic": "PIC",
+      "risk": "Risiko",
+      "due": "Jatuh tempo",
+      "days": "Hari",
+      "status": "Status"
+    },
+    "daysOverdue": "{days, plural, other {Terlambat # hari}}",
+    "daysLeft": "{days, plural, =0 {Hari ini} other {# hari lagi}}",
+    "noDepartment": "Tanpa departemen",
+    "noPic": "Tanpa PIC",
+    "empty": "Tidak ada yang dilaporkan: tidak ada batas waktu yang cocok.",
+    "truncated": "Menampilkan {limit} pertama. Persempit filter atau ekspor untuk mendapatkan hingga {exportLimit}.",
+    "export": {
+      "title": "Ekspor",
+      "csv": "Unduh CSV",
+      "pdf": "Unduh PDF",
+      "hint": "Ekspor memakai filter di atas dan memuat hingga {limit} batas waktu. Setiap ekspor dicatat di jejak audit."
+    },
+    "pdf": {
+      "generated": "Dibuat {date} oleh {name}",
+      "filters": "Filter: {filters}",
+      "none": "tidak ada",
+      "page": "Halaman {page} dari {pages}",
+      "truncated": "Hanya {limit} batas waktu pertama yang dimuat."
+    }
   }
 }

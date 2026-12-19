@@ -145,7 +145,7 @@ function filterConditions(f: DeadlineFilters, statuses: readonly OccurrenceStatu
 
 /**
  * The deadline list. Outstanding views run earliest first; closed deadlines
- * newest first. Returns at most DEADLINE_LIST_LIMIT rows and says if there were
+ * newest first. Returns at most `limit` rows (DEADLINE_LIST_LIMIT by default) and says if there were
  * more.
  */
 export async function listDeadlines(
@@ -153,6 +153,8 @@ export async function listDeadlines(
   tenantId: string,
   filters: DeadlineFilters,
   today: CivilDate,
+  /** Most rows to return; reports export more than the list shows (S6.2). */
+  limit: number = DEADLINE_LIST_LIMIT,
 ) {
   // Picking a closed status without a view means "show closed ones", not "nothing".
   const closedStatus = filters.status === 'completed' || filters.status === 'not_applicable';
@@ -178,16 +180,11 @@ export async function listDeadlines(
       );
     }
     if (view === 'undated') conditions.push(isNull(occurrence.dueOn));
-    const fetched = await selectDeadlines(
-      tx,
-      conditions,
-      view === 'closed',
-      DEADLINE_LIST_LIMIT + 1,
-    );
+    const fetched = await selectDeadlines(tx, conditions, view === 'closed', limit + 1);
     const rows = fetched.filter((r) => inDeadlineView(r, view, today));
     return {
-      rows: rows.slice(0, DEADLINE_LIST_LIMIT),
-      truncated: rows.length > DEADLINE_LIST_LIMIT,
+      rows: rows.slice(0, limit),
+      truncated: rows.length > limit,
     };
   });
 }

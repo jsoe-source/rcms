@@ -1948,5 +1948,65 @@
         "ai_suggestion__rejected": "A person rejected an AI suggestion"
       }
     }
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "Overdue and upcoming deadlines for management and auditors, with CSV and PDF export. Dates are in Jakarta time.",
+    "kinds": {
+      "overdue": "Overdue",
+      "upcoming": "Upcoming"
+    },
+    "kindHints": {
+      "overdue": "Open or in-progress deadlines whose due date has passed, as of today.",
+      "upcoming": "Outstanding deadlines due from today to the end of the chosen window, including ones awaiting approval."
+    },
+    "filters": {
+      "report": "Report",
+      "window": "Window",
+      "windowDays": "Next {days} days",
+      "department": "Department",
+      "pic": "PIC",
+      "risk": "Risk",
+      "any": "Any",
+      "noDepartment": "No department",
+      "apply": "Show",
+      "clear": "Clear filters"
+    },
+    "asOf": "As of {date}",
+    "range": "Due from {from} to {to}",
+    "rangeOverdue": "Due before {date}",
+    "summary": "By department",
+    "total": "{count, plural, one {# deadline} other {# deadlines}}",
+    "columns": {
+      "department": "Department",
+      "count": "Deadlines",
+      "highRisk": "High or critical",
+      "number": "No.",
+      "obligation": "Obligation",
+      "pic": "PIC",
+      "risk": "Risk",
+      "due": "Due date",
+      "days": "Days",
+      "status": "Status"
+    },
+    "daysOverdue": "{days, plural, one {# day late} other {# days late}}",
+    "daysLeft": "{days, plural, =0 {Due today} one {In # day} other {In # days}}",
+    "noDepartment": "No department",
+    "noPic": "No PIC",
+    "empty": "Nothing to report: no deadlines match.",
+    "truncated": "Showing the first {limit}. Narrow the filters or export to get up to {exportLimit}.",
+    "export": {
+      "title": "Export",
+      "csv": "Download CSV",
+      "pdf": "Download PDF",
+      "hint": "Exports use the filters above and hold up to {limit} deadlines. Each export is recorded in the audit trail."
+    },
+    "pdf": {
+      "generated": "Generated {date} by {name}",
+      "filters": "Filters: {filters}",
+      "none": "none",
+      "page": "Page {page} of {pages}",
+      "truncated": "Only the first {limit} deadlines are included."
+    }
   }
 }
