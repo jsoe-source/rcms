@@ -2008,5 +2008,102 @@
       "page": "Page {page} of {pages}",
       "truncated": "Only the first {limit} deadlines are included."
     }
+  },
+  "evidencePack": {
+    "title": "Evidence pack",
+    "intro": "One ZIP for an auditor or examiner: every deadline due in a period with its status and approval history, the evidence files, the source clause of each obligation, the AI suggestions a person accepted or rejected, and final letters. Drafts are never included.",
+    "link": "Evidence pack",
+    "backToReports": "Back to reports",
+    "filters": {
+      "from": "Due from",
+      "to": "Due to",
+      "department": "Department",
+      "any": "Any",
+      "noDepartment": "No department",
+      "apply": "Preview",
+      "clear": "Reset"
+    },
+    "periodProblems": {
+      "invalid": "Enter both dates as valid dates.",
+      "order": "The start date must be on or before the end date.",
+      "too_long": "A pack covers at most {days} days. Choose a shorter period."
+    },
+    "sizeProblems": {
+      "too_many_deadlines": "More than {limit} deadlines are due in this period. Choose a shorter period or one department.",
+      "too_large": "The evidence files add up to more than {limit}. Choose a shorter period or one department."
+    },
+    "preview": {
+      "title": "What the pack holds",
+      "range": "Deadlines due from {from} to {to}",
+      "deadlines": "{count, plural, one {# deadline} other {# deadlines}}",
+      "files": "{count, plural, one {# evidence file} other {# evidence files}} ({size})",
+      "letters": "{count, plural, one {# final letter} other {# final letters}}",
+      "ai": "{count, plural, one {# AI decision} other {# AI decisions}}",
+      "empty": "No deadlines are due in this period.",
+      "sample": "First deadlines in the pack",
+      "more": "and {count} more"
+    },
+    "download": "Download ZIP",
+    "downloadHint": "The ZIP holds index.pdf, manifest.csv with the SHA-256 of every file, the evidence files and final letters. Each download is recorded in the audit trail. Building a large pack can take a minute.",
+    "columns": {
+      "obligation": "Obligation",
+      "due": "Due date",
+      "status": "Status",
+      "pic": "PIC",
+      "history": "Approval history",
+      "files": "Files",
+      "source": "Source document",
+      "clause": "Source clause",
+      "origin": "Origin",
+      "kind": "Suggestion",
+      "decision": "Decision",
+      "decidedBy": "Decided by",
+      "number": "Letter number",
+      "date": "Date",
+      "subject": "Subject",
+      "finalizedBy": "Marked final by",
+      "path": "File in ZIP",
+      "size": "Size",
+      "sha256": "SHA-256",
+      "addedBy": "Added by",
+      "note": "Note"
+    },
+    "pdf": {
+      "title": "Evidence pack",
+      "period": "Deadlines due from {from} to {to}",
+      "department": "Department: {name}",
+      "allDepartments": "All departments",
+      "generated": "Generated {date} by {name}",
+      "page": "Page {page} of {pages}",
+      "empty": "None.",
+      "missing": "File missing or changed",
+      "undated": "Undated"
+    },
+    "headings": {
+      "deadlines": "1. Deadlines and approval history",
+      "sources": "2. Source clauses",
+      "ai": "3. AI suggestions decided by a person",
+      "letters": "4. Final letters",
+      "files": "5. Evidence files"
+    },
+    "flow": {
+      "occurrence__started": "Started",
+      "occurrence__submitted": "Submitted",
+      "occurrence__returned": "Returned",
+      "occurrence__approved": "Approved",
+      "occurrence__waived": "Marked not applicable"
+    },
+    "aiKinds": {
+      "clause_boundary": "Clause split",
+      "obligation": "Obligation",
+      "letter_summary": "Letter summary",
+      "letter_body": "Letter body",
+      "required_items": "Required items"
+    },
+    "aiStatuses": {
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "pending": "Pending"
+    }
   }
 }
