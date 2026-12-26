@@ -2008,5 +2008,102 @@
       "page": "Halaman {page} dari {pages}",
       "truncated": "Hanya {limit} batas waktu pertama yang dimuat."
     }
+  },
+  "evidencePack": {
+    "title": "Paket bukti",
+    "intro": "Satu ZIP untuk auditor atau pemeriksa: setiap tenggat dalam suatu periode beserta status dan riwayat persetujuannya, berkas bukti, klausul sumber tiap kewajiban, saran AI yang diterima atau ditolak oleh seseorang, dan surat final. Draf tidak pernah disertakan.",
+    "link": "Paket bukti",
+    "backToReports": "Kembali ke laporan",
+    "filters": {
+      "from": "Jatuh tempo dari",
+      "to": "Jatuh tempo sampai",
+      "department": "Departemen",
+      "any": "Semua",
+      "noDepartment": "Tanpa departemen",
+      "apply": "Pratinjau",
+      "clear": "Atur ulang"
+    },
+    "periodProblems": {
+      "invalid": "Isi kedua tanggal dengan tanggal yang valid.",
+      "order": "Tanggal awal harus sama dengan atau sebelum tanggal akhir.",
+      "too_long": "Satu paket mencakup paling lama {days} hari. Pilih periode yang lebih pendek."
+    },
+    "sizeProblems": {
+      "too_many_deadlines": "Lebih dari {limit} tenggat jatuh tempo dalam periode ini. Pilih periode yang lebih pendek atau satu departemen.",
+      "too_large": "Total berkas bukti melebihi {limit}. Pilih periode yang lebih pendek atau satu departemen."
+    },
+    "preview": {
+      "title": "Isi paket",
+      "range": "Tenggat jatuh tempo dari {from} sampai {to}",
+      "deadlines": "{count} tenggat",
+      "files": "{count} berkas bukti ({size})",
+      "letters": "{count} surat final",
+      "ai": "{count} keputusan atas saran AI",
+      "empty": "Tidak ada tenggat yang jatuh tempo dalam periode ini.",
+      "sample": "Tenggat pertama dalam paket",
+      "more": "dan {count} lainnya"
+    },
+    "download": "Unduh ZIP",
+    "downloadHint": "ZIP berisi index.pdf, manifest.csv dengan SHA-256 setiap berkas, berkas bukti, dan surat final. Setiap unduhan dicatat di jejak audit. Paket besar bisa memerlukan waktu sekitar satu menit.",
+    "columns": {
+      "obligation": "Kewajiban",
+      "due": "Jatuh tempo",
+      "status": "Status",
+      "pic": "PIC",
+      "history": "Riwayat persetujuan",
+      "files": "Berkas",
+      "source": "Dokumen sumber",
+      "clause": "Klausul sumber",
+      "origin": "Asal",
+      "kind": "Saran",
+      "decision": "Keputusan",
+      "decidedBy": "Diputuskan oleh",
+      "number": "Nomor surat",
+      "date": "Tanggal",
+      "subject": "Perihal",
+      "finalizedBy": "Ditandai final oleh",
+      "path": "Berkas dalam ZIP",
+      "size": "Ukuran",
+      "sha256": "SHA-256",
+      "addedBy": "Ditambahkan oleh",
+      "note": "Catatan"
+    },
+    "pdf": {
+      "title": "Paket bukti",
+      "period": "Tenggat jatuh tempo dari {from} sampai {to}",
+      "department": "Departemen: {name}",
+      "allDepartments": "Semua departemen",
+      "generated": "Dibuat {date} oleh {name}",
+      "page": "Halaman {page} dari {pages}",
+      "empty": "Tidak ada.",
+      "missing": "Berkas hilang atau berubah",
+      "undated": "Tanpa tanggal"
+    },
+    "headings": {
+      "deadlines": "1. Tenggat dan riwayat persetujuan",
+      "sources": "2. Klausul sumber",
+      "ai": "3. Saran AI yang diputuskan oleh seseorang",
+      "letters": "4. Surat final",
+      "files": "5. Berkas bukti"
+    },
+    "flow": {
+      "occurrence__started": "Dimulai",
+      "occurrence__submitted": "Diajukan",
+      "occurrence__returned": "Dikembalikan",
+      "occurrence__approved": "Disetujui",
+      "occurrence__waived": "Ditandai tidak berlaku"
+    },
+    "aiKinds": {
+      "clause_boundary": "Pemisahan klausul",
+      "obligation": "Kewajiban",
+      "letter_summary": "Ringkasan surat",
+      "letter_body": "Isi surat",
+      "required_items": "Kelengkapan wajib"
+    },
+    "aiStatuses": {
+      "accepted": "Diterima",
+      "rejected": "Ditolak",
+      "pending": "Menunggu"
+    }
   }
 }

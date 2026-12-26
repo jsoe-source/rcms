@@ -40,8 +40,9 @@ export default async function ReportsPage({
   const p = parseReportParams(params);
   const today = jakartaToday(new Date());
   const db = getDb();
-  const [t, tObl, format, report, options] = await Promise.all([
+  const [t, tPack, tObl, format, report, options] = await Promise.all([
     getTranslations('reports'),
+    getTranslations('evidencePack'),
     getTranslations('obligations'),
     getFormatter(),
     getReport(db, session.tenantId, p, today),
@@ -63,7 +64,15 @@ export default async function ReportsPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeading>{t('title')}</PageHeading>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageHeading>{t('title')}</PageHeading>
+        <Link
+          href="/reports/evidence-pack"
+          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
+        >
+          {tPack('link')}
+        </Link>
+      </div>
       <p className="mt-2 text-slate-600">{t('intro')}</p>
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
