@@ -31,7 +31,7 @@ export function CollectiveLeaveForm({ current }: { current: CollectiveLeavePolic
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
       >
         {t('save')}
       </button>

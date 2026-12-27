@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -12,6 +11,7 @@ import {
   updateLicensedRoleAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,7 +73,7 @@ export default async function LicensedRolesPage() {
   );
   return (
     <>
-      <PageHeading>{t('title')}</PageHeading>
+      <SettingsHeading icon="licensedRoles">{t('title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('intro')}</p>
 
       {activeTypes.length === 0 ? (

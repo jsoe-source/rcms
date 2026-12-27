@@ -1,5 +1,4 @@
 import { INDONESIA_HOLIDAYS } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getCompanyProfile } from '@/lib/company/service';
@@ -12,7 +11,7 @@ import { renameCompanyAction } from './company-actions';
 export const dynamic = 'force-dynamic';
 
 const input = 'rounded-md border border-slate-300 px-3 py-2 text-sm';
-const button = 'rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white';
+const button = 'rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white';
 
 export default async function SettingsPage() {
   const session = await requirePermission('tenant.manage');
@@ -26,8 +25,7 @@ export default async function SettingsPage() {
   const years = INDONESIA_HOLIDAYS.years.map((y) => y.year).join(', ');
   return (
     <>
-      <PageHeading>{t('title')}</PageHeading>
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-semibold">{tc('profile.title')}</h2>
         <ActionForm action={renameCompanyAction} className="mt-3 flex flex-wrap items-end gap-3">
           <label className="flex flex-col text-sm">

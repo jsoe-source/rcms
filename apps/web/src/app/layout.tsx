@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { currentTheme } from '@/lib/theme/current';
 import { themeClass } from '@/lib/theme/theme';
+import '@fontsource-variable/inter';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {

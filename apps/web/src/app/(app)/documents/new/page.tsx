@@ -1,5 +1,4 @@
 import { can } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -9,6 +8,8 @@ import { listAttachmentTypes } from '@/lib/documents/attachments';
 import { getRenewal, renewalFormOptions } from '@/lib/documents/renewal';
 import { listLicenseTypes } from '@/lib/company/service';
 import { UploadForm } from './upload-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +55,7 @@ export default async function NewDocumentPage({
     : undefined;
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeading>{t('form.heading')}</PageHeading>
+      <PageHeader icon={NAV_ICONS.documents} title={t('form.heading')} />
       <UploadForm
         kinds={[...DOCUMENT_KINDS]}
         legalEntities={entities}

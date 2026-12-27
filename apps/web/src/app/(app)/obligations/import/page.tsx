@@ -1,9 +1,10 @@
 import { IMPORT_COLUMNS, IMPORT_MAX_ROWS, REQUIRED_COLUMNS } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { ImportForm } from './import-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,11 +13,12 @@ export default async function ImportObligationsPage() {
   const t = await getTranslations('obligations.import');
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/obligations" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <PageHeading>{t('title')}</PageHeading>
-      <p className="mt-2 max-w-3xl text-slate-600">{t('intro', { max: IMPORT_MAX_ROWS })}</p>
+      <PageHeader
+        icon={NAV_ICONS.obligations}
+        back={{ href: '/obligations', label: t('back') }}
+        title={t('title')}
+        intro={t('intro', { max: IMPORT_MAX_ROWS })}
+      />
 
       <details className="mt-4 max-w-3xl rounded-lg border border-slate-200 bg-white p-4 text-sm">
         <summary className="cursor-pointer font-medium">{t('columnsHeading')}</summary>

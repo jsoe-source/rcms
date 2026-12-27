@@ -7,7 +7,7 @@ import {
   RISK_RATINGS,
   UPCOMING_WINDOWS,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
+import { FolderArchive } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Pager } from '@/components/pager';
@@ -23,6 +23,8 @@ import {
 } from '@/lib/reports/service';
 import { searchKey } from '@/lib/search-key';
 import { RiskBadge } from '../obligations/badges';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,16 +66,20 @@ export default async function ReportsPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading>{t('title')}</PageHeading>
-        <Link
-          href="/reports/evidence-pack"
-          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
-        >
-          {tPack('link')}
-        </Link>
-      </div>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.reports}
+        title={t('title')}
+        intro={t('intro')}
+        actions={
+          <Link
+            href="/reports/evidence-pack"
+            className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm"
+          >
+            <FolderArchive aria-hidden="true" className="size-4" />
+            {tPack('link')}
+          </Link>
+        }
+      />
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         {params.size ? <input type="hidden" name="size" value={params.size} /> : null}
@@ -157,7 +163,7 @@ export default async function ReportsPage({
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <a
             href={`/reports/export?${exportQuery}&format=csv`}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white"
+            className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm text-white"
           >
             {t('export.csv')}
           </a>

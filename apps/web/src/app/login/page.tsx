@@ -50,7 +50,7 @@ export default async function LoginPage({
           </label>
           <button
             type="submit"
-            className="w-full rounded-md bg-slate-900 px-4 py-2 font-medium text-white"
+            className="w-full rounded-md bg-brand hover:bg-brand-hover px-4 py-2 font-medium text-white"
           >
             {t('submit')}
           </button>

@@ -1,5 +1,4 @@
 import { EVIDENCE_PACK_MAX_DAYS, obligationCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -8,6 +7,8 @@ import { getDb } from '@/lib/db';
 import { getPackContents, packLimitLabel, parsePackParams } from '@/lib/evidence-pack/service';
 import { obligationFormOptions } from '@/lib/obligations/service';
 import { searchKey } from '@/lib/search-key';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,11 +55,12 @@ export default async function EvidencePackPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/reports" className="text-sm text-slate-600 underline">
-        {t('backToReports')}
-      </Link>
-      <PageHeading>{t('title')}</PageHeading>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.reports}
+        back={{ href: '/reports', label: t('backToReports') }}
+        title={t('title')}
+        intro={t('intro')}
+      />
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-slate-500">
@@ -127,7 +129,7 @@ export default async function EvidencePackPage({
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <a
                     href={`/reports/evidence-pack/download?${query}`}
-                    className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white"
+                    className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm text-white"
                   >
                     {t('download')}
                   </a>

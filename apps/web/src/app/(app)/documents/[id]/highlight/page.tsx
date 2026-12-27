@@ -1,5 +1,4 @@
 import { highlightParts } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -7,6 +6,8 @@ import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { getObligationReview } from '@/lib/obligations/ai-suggestions';
 import { highlightObligationsAction, rejectSuggestionAction } from './actions';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 // Reading a long document with AI takes a while.
@@ -53,13 +54,12 @@ export default async function HighlightObligationsPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href={`/documents/${doc.id}#clauses`} className="text-sm text-slate-600 underline">
-        ← {doc.title}
-      </Link>
-      <div className="mt-4">
-        <PageHeading>{t('heading')}</PageHeading>
-      </div>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.documents}
+        back={{ href: `/documents/${doc.id}#clauses`, label: <>← {doc.title}</> }}
+        title={t('heading')}
+        intro={t('intro')}
+      />
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
@@ -108,7 +108,7 @@ export default async function HighlightObligationsPage({
             <input type="hidden" name="documentId" value={doc.id} />
             <button
               type="submit"
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
             >
               {pending > 0 ? t('rerun') : t('run')}
             </button>
@@ -182,7 +182,7 @@ export default async function HighlightObligationsPage({
                   <div className="mt-3 flex flex-wrap items-end gap-3">
                     <Link
                       href={`/obligations/new?suggestion=${s.id}`}
-                      className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                      className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
                     >
                       {t('review')}
                     </Link>

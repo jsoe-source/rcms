@@ -7,7 +7,7 @@ import {
   pageOf,
   paginate,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
+import { Plus } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -17,6 +17,8 @@ import { searchKey } from '@/lib/search-key';
 import { Pager } from '@/components/pager';
 import { ResponseCountdown } from './countdown';
 import { EventStatusBadge } from './status-badge';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,23 +64,27 @@ export default async function EventsPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <PageHeading>{t('title')}</PageHeading>
-        <div className="flex items-center gap-3">
-          <Link href="/events/calendar" className="text-sm text-sky-800 underline">
-            {t('calendar.title')}
-          </Link>
-          {can(session.role, 'obligation.write') ? (
-            <Link
-              href="/events/new"
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-            >
-              {t('new')}
+      <PageHeader
+        icon={NAV_ICONS.events}
+        title={t('title')}
+        intro={t('intro')}
+        actions={
+          <div className="flex items-center gap-3">
+            <Link href="/events/calendar" className="text-sm text-sky-800 underline">
+              {t('calendar.title')}
             </Link>
-          ) : null}
-        </div>
-      </div>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+            {can(session.role, 'obligation.write') ? (
+              <Link
+                href="/events/new"
+                className="flex items-center gap-2 rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                {t('new')}
+              </Link>
+            ) : null}
+          </div>
+        }
+      />
 
       <form
         key={searchKey(params)}
@@ -168,7 +174,10 @@ export default async function EventsPage({
           t('filters.to'),
           <input name="to" type="date" defaultValue={filters.to ?? ''} className={field} />,
         )}
-        <button type="submit" className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white">
+        <button
+          type="submit"
+          className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm text-white"
+        >
           {t('filters.apply')}
         </button>
         {filtered ? (

@@ -1,6 +1,5 @@
 import { isAiFeatureOn } from '@rcms/ai';
 import { can, eventCode, RISK_RATINGS } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -10,6 +9,8 @@ import { createSupabaseStorage } from '@/lib/documents/supabase-storage';
 import { getLetterReview, letterFiles, letterParts } from '@/lib/events/letter-reader';
 import { getEvent } from '@/lib/events/service';
 import { applyLetterAction, readLetterAction, rejectLetterAction } from './actions';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 // Reading a letter with AI can take a minute.
@@ -145,7 +146,7 @@ export default async function LetterReaderPage({
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
         >
           {draft ? t('card.again') : t('run')}
         </button>
@@ -155,14 +156,13 @@ export default async function LetterReaderPage({
   );
 
   const header = (
-    <>
-      <Link href={`/events/${id}`} className="text-sm text-slate-600 underline">
-        ← {t('back')}
-      </Link>
-      <p className="mt-4 font-mono text-xs text-slate-500">{eventCode(event.number)}</p>
-      <PageHeading>{t('heading')}</PageHeading>
-      <p className="mt-1 text-sm text-slate-600">{event.title}</p>
-    </>
+    <PageHeader
+      icon={NAV_ICONS.events}
+      back={{ href: `/events/${id}`, label: <>← {t('back')}</> }}
+      meta={<span className="font-mono">{eventCode(event.number)}</span>}
+      title={t('heading')}
+      intro={event.title}
+    />
   );
 
   if (!draft) {
@@ -425,7 +425,7 @@ export default async function LetterReaderPage({
                 <div>
                   <button
                     type="submit"
-                    className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                    className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
                   >
                     {t('apply')}
                   </button>

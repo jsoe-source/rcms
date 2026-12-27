@@ -1,5 +1,4 @@
 import { can, eventCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -9,6 +8,8 @@ import { describeProposal, getSuggestionForForm } from '@/lib/obligations/ai-sug
 import { obligationFormOptions } from '@/lib/obligations/service';
 import { createObligationAction } from '../actions';
 import { ObligationForm } from '../obligation-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,7 @@ export default async function NewObligationPage({
     if (!proposal) {
       return (
         <div className="mx-auto max-w-3xl">
-          <PageHeading>{th('fromAi.heading')}</PageHeading>
+          <PageHeader icon={NAV_ICONS.obligations} title={th('fromAi.heading')} />
           <p className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
             {th('fromAi.gone')}
           </p>
@@ -46,8 +47,11 @@ export default async function NewObligationPage({
     const p = proposal.payload;
     return (
       <div className="mx-auto max-w-3xl">
-        <PageHeading>{th('fromAi.heading')}</PageHeading>
-        <p className="mt-2 text-slate-600">{th('fromAi.intro')}</p>
+        <PageHeader
+          icon={NAV_ICONS.obligations}
+          title={th('fromAi.heading')}
+          intro={th('fromAi.intro')}
+        />
         {proposal.clauseText ? (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
             <p className="font-medium">
@@ -86,7 +90,7 @@ export default async function NewObligationPage({
     if (!found) {
       return (
         <div className="mx-auto max-w-3xl">
-          <PageHeading>{tl('heading')}</PageHeading>
+          <PageHeader icon={NAV_ICONS.obligations} title={tl('heading')} />
           <p className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">{tl('gone')}</p>
           <Link href="/events" className="mt-4 inline-block text-sm underline">
             {t('form.cancel')}
@@ -97,8 +101,11 @@ export default async function NewObligationPage({
     const code = eventCode(found.event.number);
     return (
       <div className="mx-auto max-w-3xl">
-        <PageHeading>{tl('heading')}</PageHeading>
-        <p className="mt-2 text-slate-600">{tl('intro', { code })}</p>
+        <PageHeader
+          icon={NAV_ICONS.obligations}
+          title={tl('heading')}
+          intro={tl('intro', { code })}
+        />
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm">
           <p className="font-medium">
             {code} · {found.event.title}
@@ -133,7 +140,7 @@ export default async function NewObligationPage({
   const fromClause = options.clauses.find((c) => c.id === clause);
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeading>{t('form.newHeading')}</PageHeading>
+      <PageHeader icon={NAV_ICONS.obligations} title={t('form.newHeading')} />
       <ObligationForm
         action={createObligationAction}
         options={options}

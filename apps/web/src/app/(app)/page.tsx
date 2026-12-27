@@ -1,5 +1,12 @@
 import { jakartaToday, obligationCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
+import {
+  Building2,
+  CalendarClock,
+  Paperclip,
+  TriangleAlert,
+  UserRoundX,
+  Users,
+} from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,7 +15,16 @@ import { getDb } from '@/lib/db';
 import { listMissingAttachments } from '@/lib/documents/attachments';
 import { listRenewalGaps } from '@/lib/documents/renewal';
 import { getAppSession } from '@/lib/session';
-import { CountCards, DeadlineTable, deadlinesHref, GroupTable, StatCard } from './deadlines/parts';
+import {
+  CountCards,
+  DeadlineTable,
+  deadlinesHref,
+  GroupTable,
+  PanelHeading,
+  StatCard,
+} from './deadlines/parts';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,22 +51,30 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <PageHeading>{t('home.title')}</PageHeading>
-          <p className="mt-2 text-slate-600">
+      <PageHeader
+        icon={NAV_ICONS.dashboard}
+        title={t('home.title')}
+        intro={
+          <>
             {t('home.welcome', { name: session.user.fullName })} ·{' '}
             {t('home.context', {
               company: session.tenantName,
               role: t(`roles.${session.role}`),
             })}
-          </p>
-          <p className="text-sm text-slate-500">{t('home.today', { date: longDate })}</p>
-        </div>
-        <Link href="/deadlines" className="text-sm font-medium text-slate-700 underline">
-          {t('home.viewAll')}
-        </Link>
-      </div>
+          </>
+        }
+        actions={
+          <Link
+            href="/deadlines"
+            className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+          >
+            <CalendarClock aria-hidden="true" className="size-4" />
+            {t('home.viewAll')}
+          </Link>
+        }
+      >
+        <p className="mt-0.5 text-sm text-slate-500">{t('home.today', { date: longDate })}</p>
+      </PageHeader>
 
       {company ? (
         <>
@@ -61,15 +85,17 @@ export default async function DashboardPage() {
               hint={t('home.cardHints.incomplete')}
               value={company.incomplete.count}
               tone="warn"
+              icon={UserRoundX}
               href="/obligations?status=draft"
             />
           </div>
 
           <section className={panel}>
-            <div className="border-b border-slate-200 px-4 py-3">
-              <h2 className="font-semibold">{t('home.attention')}</h2>
-              <p className="text-sm text-slate-500">{t('home.attentionHint')}</p>
-            </div>
+            <PanelHeading
+              icon={TriangleAlert}
+              title={t('home.attention')}
+              hint={t('home.attentionHint')}
+            />
             {company.attention.length === 0 ? (
               <p className="px-4 py-6 text-sm text-slate-500">{t('home.attentionEmpty')}</p>
             ) : (
@@ -80,6 +106,7 @@ export default async function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <GroupTable
               title={t('home.byDepartment')}
+              icon={Building2}
               groups={company.byDepartment}
               param="department"
               noneLabel={t('home.noDepartment')}
@@ -87,6 +114,7 @@ export default async function DashboardPage() {
             />
             <GroupTable
               title={t('home.byPic')}
+              icon={Users}
               groups={company.byPic}
               param="pic"
               noneLabel={t('home.noPic')}
@@ -96,9 +124,7 @@ export default async function DashboardPage() {
 
           {company.incomplete.count > 0 ? (
             <section className={panel}>
-              <h2 className="border-b border-slate-200 px-4 py-3 font-semibold">
-                {t('home.incomplete')}
-              </h2>
+              <PanelHeading icon={UserRoundX} title={t('home.incomplete')} />
               <ul className="divide-y divide-slate-100 text-sm">
                 {company.incomplete.rows.map((o) => (
                   <li key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
@@ -129,10 +155,11 @@ export default async function DashboardPage() {
 
           {attachmentGaps.length > 0 ? (
             <section className={panel}>
-              <div className="border-b border-slate-200 px-4 py-3">
-                <h2 className="font-semibold">{t('home.attachmentGaps.title')}</h2>
-                <p className="text-sm text-slate-500">{t('home.attachmentGaps.hint')}</p>
-              </div>
+              <PanelHeading
+                icon={Paperclip}
+                title={t('home.attachmentGaps.title')}
+                hint={t('home.attachmentGaps.hint')}
+              />
               <ul className="divide-y divide-slate-100 text-sm">
                 {attachmentGaps.slice(0, GAPS_SHOWN).map((d) => (
                   <li
@@ -162,10 +189,11 @@ export default async function DashboardPage() {
 
           {renewalGaps.length > 0 ? (
             <section className={panel}>
-              <div className="border-b border-slate-200 px-4 py-3">
-                <h2 className="font-semibold">{t('home.renewalGaps.title')}</h2>
-                <p className="text-sm text-slate-500">{t('home.renewalGaps.hint')}</p>
-              </div>
+              <PanelHeading
+                icon={CalendarClock}
+                title={t('home.renewalGaps.title')}
+                hint={t('home.renewalGaps.hint')}
+              />
               <ul className="divide-y divide-slate-100 text-sm">
                 {renewalGaps.slice(0, GAPS_SHOWN).map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
@@ -239,6 +267,7 @@ export default async function DashboardPage() {
             </div>
             <GroupTable
               title={t('home.byPic')}
+              icon={Users}
               groups={mine.department.byPic}
               param="pic"
               noneLabel={t('home.noPic')}

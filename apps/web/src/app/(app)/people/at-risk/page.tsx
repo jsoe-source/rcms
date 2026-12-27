@@ -1,10 +1,11 @@
 import { jakartaToday } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { peopleAtRisk, RISK_WINDOWS } from '@/lib/people/roles';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,11 +30,12 @@ export default async function AtRiskPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href="/people" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <PageHeading>{t('title')}</PageHeading>
-      <p className="mt-1 text-sm text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.people}
+        back={{ href: '/people', label: t('back') }}
+        title={t('title')}
+        intro={t('intro')}
+      />
 
       <section className={`mt-6 ${card}`}>
         <h2 className="font-semibold text-red-800">

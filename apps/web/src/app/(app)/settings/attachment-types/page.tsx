@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -12,6 +11,7 @@ import {
   updateAttachmentTypeAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +42,7 @@ export default async function AttachmentTypesPage() {
 
   return (
     <>
-      <PageHeading>{t('attachmentTypes.title')}</PageHeading>
+      <SettingsHeading icon="attachmentTypes">{t('attachmentTypes.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('attachmentTypes.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

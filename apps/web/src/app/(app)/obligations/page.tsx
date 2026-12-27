@@ -7,7 +7,7 @@ import {
   obligationCode,
   type ObligationStatus,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
+import { Upload, Plus } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -17,6 +17,8 @@ import { getDocument } from '@/lib/documents/service';
 import { listObligations, obligationFormOptions } from '@/lib/obligations/service';
 import { Pager } from '@/components/pager';
 import { RiskBadge, StatusBadge } from './badges';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,28 +65,31 @@ export default async function ObligationsPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-2 text-slate-600">{t('intro')}</p>
-        </div>
-        {can(session.role, 'obligation.write') ? (
-          <div className="flex gap-2">
-            <Link
-              href="/obligations/import"
-              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium"
-            >
-              {t('import.link')}
-            </Link>
-            <Link
-              href="/obligations/new"
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-            >
-              {t('new')}
-            </Link>
-          </div>
-        ) : null}
-      </div>
+      <PageHeader
+        icon={NAV_ICONS.obligations}
+        title={t('title')}
+        intro={t('intro')}
+        actions={
+          can(session.role, 'obligation.write') ? (
+            <div className="flex gap-2">
+              <Link
+                href="/obligations/import"
+                className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium"
+              >
+                <Upload aria-hidden="true" className="size-4" />
+                {t('import.link')}
+              </Link>
+              <Link
+                href="/obligations/new"
+                className="flex items-center gap-2 rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                {t('new')}
+              </Link>
+            </div>
+          ) : null
+        }
+      />
 
       {doc ? (
         <p className="mt-6 rounded-md bg-sky-50 p-3 text-sm text-sky-900">

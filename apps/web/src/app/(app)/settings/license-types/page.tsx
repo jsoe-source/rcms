@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -11,6 +10,7 @@ import {
   renameLicenseTypeAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +25,7 @@ export default async function LicenseTypesPage() {
   const archived = types.filter((i) => i.archivedAt);
   return (
     <>
-      <PageHeading>{t('licenseTypes.title')}</PageHeading>
+      <SettingsHeading icon="licenseTypes">{t('licenseTypes.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('licenseTypes.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

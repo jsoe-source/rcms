@@ -1,5 +1,4 @@
 import { BUSINESS_DAY_RULES } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -12,6 +11,7 @@ import {
   updateCertificationTypeAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,7 +82,7 @@ export default async function CertificationTypesPage() {
   );
   return (
     <>
-      <PageHeading>{t('certificationTypes.title')}</PageHeading>
+      <SettingsHeading icon="certificationTypes">{t('certificationTypes.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('certificationTypes.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

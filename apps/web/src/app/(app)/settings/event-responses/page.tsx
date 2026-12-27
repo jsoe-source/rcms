@@ -1,5 +1,4 @@
 import { EVENT_KINDS, MAX_RESPONSE_DAYS } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -7,6 +6,7 @@ import { listResponseDefaults } from '@/lib/events/response';
 import { ActionForm } from '../action-form';
 import { setEventResponseDefaultAction } from '../company-actions';
 import { input, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ export default async function EventResponseDefaultsPage() {
   ]);
   return (
     <>
-      <PageHeading>{t('eventResponses.title')}</PageHeading>
+      <SettingsHeading icon="eventResponses">{t('eventResponses.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('eventResponses.intro')}</p>
       <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
         <thead className="bg-slate-50 text-left text-slate-500">

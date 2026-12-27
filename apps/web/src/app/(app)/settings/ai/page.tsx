@@ -5,7 +5,6 @@ import {
   ANTHROPIC_MODELS,
   formatUsd,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getAiOverview } from '@/lib/ai/settings';
@@ -14,6 +13,7 @@ import { ActionForm } from '../action-form';
 import { card, input, secondary } from '../styles';
 import { saveAiSettingsAction } from './actions';
 import { TestConnection } from './test-connection';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ export default async function AiSettingsPage() {
   const cap = settings.monthlyCapMicroUsd;
   return (
     <>
-      <PageHeading>{t('title')}</PageHeading>
+      <SettingsHeading icon="ai">{t('title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('intro')}</p>
       <p className="mt-2 text-sm font-medium">
         {settings.enabled ? t('statusOn') : t('statusOff')}

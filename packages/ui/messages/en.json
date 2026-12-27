@@ -108,6 +108,11 @@
     "audit": "Audit trail",
     "settings": "Settings"
   },
+  "navGroups": {
+    "work": "Compliance work",
+    "licensing": "Licensing",
+    "oversight": "Regulators and audit"
+  },
   "languages": {
     "en": "English",
     "id": "Bahasa Indonesia"
@@ -881,6 +886,7 @@
   },
   "settings": {
     "title": "Company settings",
+    "overview": "Company rules, legal entities, departments, members, reminders and AI features.",
     "collectiveLeave": "Cuti bersama (collective leave)",
     "intro": "Obligations whose due date moves to the previous or next business day skip weekends and national holidays. Choose whether cuti bersama days are skipped too.",
     "non_business_day": "Not a working day: deadlines move off cuti bersama like off a public holiday",

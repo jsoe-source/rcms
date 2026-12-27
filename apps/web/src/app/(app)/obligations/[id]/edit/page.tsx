@@ -1,5 +1,4 @@
 import { formatReminderDays, isEditable, obligationCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import { requirePermission } from '@/lib/authorize';
@@ -7,6 +6,8 @@ import { getDb } from '@/lib/db';
 import { getObligation, obligationFormOptions } from '@/lib/obligations/service';
 import { updateObligationAction } from '../../actions';
 import { ObligationForm } from '../../obligation-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,10 @@ export default async function EditObligationPage({ params }: { params: Promise<{
   if (!isEditable(o.status)) redirect(`/obligations/${id}`);
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeading>{t('form.editHeading', { code: obligationCode(o.number) })}</PageHeading>
+      <PageHeader
+        icon={NAV_ICONS.obligations}
+        title={t('form.editHeading', { code: obligationCode(o.number) })}
+      />
       <ObligationForm
         action={updateObligationAction}
         options={options}

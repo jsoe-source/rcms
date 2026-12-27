@@ -1,5 +1,4 @@
 import { paginate, parsePageSize } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Pager } from '@/components/pager';
@@ -15,6 +14,8 @@ import {
 } from '@/lib/audit/viewer';
 import { getDb } from '@/lib/db';
 import { searchKey } from '@/lib/search-key';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,8 +84,7 @@ export default async function AuditPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeading>{t('title')}</PageHeading>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader icon={NAV_ICONS.audit} title={t('title')} intro={t('intro')} />
 
       <section
         role="status"
@@ -165,7 +165,10 @@ export default async function AuditPage({
           <input type="checkbox" name="ai" value="1" defaultChecked={filters.ai === '1'} />
           {t('filters.aiOnly')}
         </label>
-        <button type="submit" className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white">
+        <button
+          type="submit"
+          className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm text-white"
+        >
           {t('filters.apply')}
         </button>
         {filtered ? (
