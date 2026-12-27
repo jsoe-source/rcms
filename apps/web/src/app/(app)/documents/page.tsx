@@ -1,5 +1,5 @@
 import { can, documentCode, pageOf, paginate } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
+import { Upload } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -15,6 +15,8 @@ import { ISSUER_KINDS } from '@/lib/company/service';
 import { Pager } from '@/components/pager';
 import { formatBytes } from './format';
 import { StatusBadge } from './[id]/linkage-section';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,20 +43,22 @@ export default async function DocumentsPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <PageHeading>{t('title')}</PageHeading>
-          <p className="mt-2 text-slate-600">{t('intro')}</p>
-        </div>
-        {can(session.role, 'obligation.write') ? (
-          <Link
-            href="/documents/new"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            {t('upload')}
-          </Link>
-        ) : null}
-      </div>
+      <PageHeader
+        icon={NAV_ICONS.documents}
+        title={t('title')}
+        intro={t('intro')}
+        actions={
+          can(session.role, 'obligation.write') ? (
+            <Link
+              href="/documents/new"
+              className="flex items-center gap-2 rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
+            >
+              <Upload aria-hidden="true" className="size-4" />
+              {t('upload')}
+            </Link>
+          ) : null
+        }
+      />
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         {params.size ? <input type="hidden" name="size" value={params.size} /> : null}

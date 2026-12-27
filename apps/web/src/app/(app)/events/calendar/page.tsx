@@ -6,7 +6,6 @@ import {
   parseMonth,
   shiftMonth,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { z } from 'zod';
@@ -14,6 +13,8 @@ import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
 import { calendarEntries, type CalendarEntry } from '@/lib/events/calendar';
 import { eventFormOptions } from '@/lib/events/service';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,11 +76,12 @@ export default async function RegulatorCalendarPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/events" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <PageHeading>{t('calendar.title')}</PageHeading>
-      <p className="mt-2 text-slate-600">{t('calendar.intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.events}
+        back={{ href: '/events', label: t('back') }}
+        title={t('calendar.title')}
+        intro={t('calendar.intro')}
+      />
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -112,7 +114,10 @@ export default async function RegulatorCalendarPage({
               ))}
             </select>
           </label>
-          <button type="submit" className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white">
+          <button
+            type="submit"
+            className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm text-white"
+          >
             {t('filters.apply')}
           </button>
         </form>

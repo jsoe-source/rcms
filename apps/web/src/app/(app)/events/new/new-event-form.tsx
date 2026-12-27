@@ -100,7 +100,7 @@ export function NewEventForm({ children }: { children: React.ReactNode }) {
         </div>
         <button
           type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
         >
           {busy ?? t('save')}
         </button>
@@ -129,7 +129,7 @@ export function NewEventForm({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => router.push(`/events/${failed.id}`)}
-            className="mt-2 rounded-md bg-slate-900 px-3 py-1.5 text-white"
+            className="mt-2 rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-white"
           >
             {t('files.openEvent')}
           </button>

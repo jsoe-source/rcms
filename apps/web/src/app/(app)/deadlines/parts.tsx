@@ -6,6 +6,14 @@ import {
   type DeadlineCounts,
   type GroupCounts,
 } from '@rcms/core';
+import {
+  CalendarDays,
+  CalendarOff,
+  ClockAlert,
+  Hourglass,
+  type LucideIcon,
+  TriangleAlert,
+} from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { DeadlineRow } from '@/lib/dashboard/service';
@@ -19,12 +27,34 @@ export function deadlinesHref(params: Record<string, string | null | undefined>)
   return query ? `/deadlines?${query}` : '/deadlines';
 }
 
+/** Color of the number and icon; the card itself stays white. */
 const TONE = {
-  danger: 'border-red-200 bg-red-50 text-red-900',
-  warn: 'border-amber-200 bg-amber-50 text-amber-900',
-  info: 'border-sky-200 bg-sky-50 text-sky-900',
-  plain: 'border-slate-200 bg-white text-slate-900',
+  danger: 'text-red-700',
+  warn: 'text-amber-800',
+  info: 'text-sky-800',
+  plain: 'text-slate-500',
 } as const;
+
+/** Title row of a dashboard panel, with an icon. */
+export function PanelHeading({
+  icon: Icon,
+  title,
+  hint,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+      <Icon aria-hidden="true" className="size-5 shrink-0 text-brand" strokeWidth={1.75} />
+      <div>
+        <h2 className="font-semibold">{title}</h2>
+        {hint ? <p className="text-sm text-slate-500">{hint}</p> : null}
+      </div>
+    </div>
+  );
+}
 
 export function StatCard({
   label,
@@ -32,21 +62,27 @@ export function StatCard({
   value,
   href,
   tone,
+  icon: Icon,
 }: {
   label: string;
   hint: string;
   value: number;
   href: string;
   tone: keyof typeof TONE;
+  icon: LucideIcon;
 }) {
+  const color = value > 0 ? TONE[tone] : TONE.plain;
   return (
     <Link
       href={href}
-      className={`block rounded-lg border p-4 transition hover:shadow-sm ${value > 0 ? TONE[tone] : TONE.plain}`}
+      className="block rounded-lg border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
     >
-      <p className="text-sm font-medium">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
-      <p className="mt-1 text-xs opacity-75">{hint}</p>
+      <span className={`flex items-center justify-between ${color}`}>
+        <span className="text-3xl font-bold tabular-nums">{value}</span>
+        <Icon aria-hidden="true" className="size-6.5" strokeWidth={1.6} />
+      </span>
+      <span className="mt-2 block text-sm font-semibold">{label}</span>
+      <span className="mt-1 block text-xs text-slate-500">{hint}</span>
     </Link>
   );
 }
@@ -61,20 +97,21 @@ export async function CountCards({
 }) {
   const t = await getTranslations('home');
   const cards = [
-    ['overdue', 'overdue', counts.overdue, 'danger'],
-    ['within7', 'within7', counts.within7, 'warn'],
-    ['within30', 'within30', counts.within30, 'info'],
-    ['awaitingApproval', 'awaiting_approval', counts.awaitingApproval, 'info'],
+    ['overdue', 'overdue', counts.overdue, 'danger', TriangleAlert],
+    ['within7', 'within7', counts.within7, 'warn', ClockAlert],
+    ['within30', 'within30', counts.within30, 'info', CalendarDays],
+    ['awaitingApproval', 'awaiting_approval', counts.awaitingApproval, 'info', Hourglass],
   ] as const;
   return (
     <>
-      {cards.map(([key, view, value, tone]) => (
+      {cards.map(([key, view, value, tone, icon]) => (
         <StatCard
           key={key}
           label={t(`cards.${key}`)}
           hint={t(`cardHints.${key}`)}
           value={value}
           tone={tone}
+          icon={icon}
           href={deadlinesHref({ ...link, view })}
         />
       ))}
@@ -84,6 +121,7 @@ export async function CountCards({
           hint={t('cardHints.undated')}
           value={counts.undated}
           tone="warn"
+          icon={CalendarOff}
           href={deadlinesHref({ ...link, view: 'undated' })}
         />
       ) : null}
@@ -94,6 +132,7 @@ export async function CountCards({
 /** Counts per department or PIC; each number links to that slice of the list. */
 export async function GroupTable({
   title,
+  icon,
   groups,
   param,
   noneLabel,
@@ -101,6 +140,7 @@ export async function GroupTable({
   link = {},
 }: {
   title: string;
+  icon: LucideIcon;
   groups: GroupCounts[];
   /** The /deadlines filter a row narrows by. */
   param: 'department' | 'pic';
@@ -119,7 +159,7 @@ export async function GroupTable({
   ] as const;
   return (
     <section className="rounded-lg border border-slate-200 bg-white">
-      <h2 className="border-b border-slate-200 px-4 py-3 font-semibold">{title}</h2>
+      <PanelHeading icon={icon} title={title} />
       {groups.length === 0 ? (
         <p className="px-4 py-6 text-sm text-slate-500">{t('groupsEmpty')}</p>
       ) : (

@@ -108,6 +108,11 @@
     "audit": "Jejak audit",
     "settings": "Pengaturan"
   },
+  "navGroups": {
+    "work": "Pekerjaan kepatuhan",
+    "licensing": "Perizinan",
+    "oversight": "Regulator dan audit"
+  },
   "languages": {
     "en": "English",
     "id": "Bahasa Indonesia"
@@ -881,6 +886,7 @@
   },
   "settings": {
     "title": "Pengaturan perusahaan",
+    "overview": "Aturan perusahaan, badan hukum, departemen, anggota, pengingat, dan fitur AI.",
     "collectiveLeave": "Cuti bersama",
     "intro": "Kewajiban yang jatuh temponya digeser ke hari kerja sebelum atau sesudahnya akan melewati akhir pekan dan hari libur nasional. Tentukan apakah hari cuti bersama juga dilewati.",
     "non_business_day": "Bukan hari kerja: jatuh tempo pada cuti bersama digeser seperti pada hari libur nasional",

@@ -1,6 +1,27 @@
 @import 'tailwindcss';
 
 /*
+ * Navy look (ADR 0044). nav-* colors the side menu, which stays navy in both
+ * themes, so they are never remapped below. brand is for primary buttons and
+ * accents; it turns light blue in the dark theme because white text turns dark.
+ * tile is the square behind the page icon, lighter in the dark theme.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-nav: #14213d;
+  --color-nav-hover: #1e3055;
+  --color-nav-active: #2b457c;
+  --color-nav-line: #2a3a5c;
+  --color-nav-strong: #ffffff;
+  --color-nav-text: #d5deee;
+  --color-nav-muted: #a3b2cd;
+  --color-nav-accent: #86c5ff;
+  --color-tile: #14213d;
+  --color-brand: #1f4f9e;
+  --color-brand-hover: #193f80;
+}
+
+/*
  * Dark theme (ADR 0012). Instead of a dark: variant on every element, the
  * colors the app uses are remapped: the slate scale is reversed (white cards
  * become dark slate, dark text becomes light) and the red, amber, emerald and
@@ -14,6 +35,9 @@
  */
 :root.dark {
   color-scheme: dark;
+  --color-tile: #2b457c;
+  --color-brand: #86c5ff;
+  --color-brand-hover: #a8d6ff;
   --color-white: oklch(20.8% 0.042 265.755);
   --color-black: #fff;
   --color-slate-50: oklch(12.9% 0.042 264.695);
@@ -80,6 +104,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
+    --color-tile: #2b457c;
+    --color-brand: #86c5ff;
+    --color-brand-hover: #a8d6ff;
     --color-white: oklch(20.8% 0.042 265.755);
     --color-black: #fff;
     --color-slate-50: oklch(12.9% 0.042 264.695);

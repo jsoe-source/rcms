@@ -1,5 +1,6 @@
 export const input = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm';
-export const primary = 'rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white';
+export const primary =
+  'rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white';
 export const secondary =
   'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50';
 export const danger =

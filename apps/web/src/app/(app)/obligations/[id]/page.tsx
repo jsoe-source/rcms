@@ -13,7 +13,6 @@ import {
   obligationCode,
   eventCode,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Fragment } from 'react';
@@ -31,6 +30,8 @@ import { EvidenceForm } from './evidence-form';
 import { OccurrenceActions } from './occurrence-actions';
 import { RequiredItems } from './required-items';
 import { StatusButtons } from './status-buttons';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,30 +167,30 @@ export default async function ObligationPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href="/obligations" className="text-sm text-slate-600 underline">
-        ← {t('detail.back')}
-      </Link>
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs text-slate-500">{obligationCode(o.number)}</p>
-          <PageHeading>{o.title}</PageHeading>
-          <div className="mt-2 flex gap-2">
-            <StatusBadge status={o.status} label={t(`statuses.${o.status}`)} />
-            <RiskBadge
-              risk={o.riskRating}
-              label={`${t('form.risk')}: ${t(`risks.${o.riskRating}`)}`}
-            />
-          </div>
+      <PageHeader
+        icon={NAV_ICONS.obligations}
+        back={{ href: '/obligations', label: <>← {t('detail.back')}</> }}
+        meta={<span className="font-mono">{obligationCode(o.number)}</span>}
+        title={o.title}
+        actions={
+          canWrite ? (
+            <Link
+              href={`/obligations/${o.id}/edit`}
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
+            >
+              {t('detail.edit')}
+            </Link>
+          ) : null
+        }
+      >
+        <div className="mt-2 flex gap-2">
+          <StatusBadge status={o.status} label={t(`statuses.${o.status}`)} />
+          <RiskBadge
+            risk={o.riskRating}
+            label={`${t('form.risk')}: ${t(`risks.${o.riskRating}`)}`}
+          />
         </div>
-        {canWrite ? (
-          <Link
-            href={`/obligations/${o.id}/edit`}
-            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50"
-          >
-            {t('detail.edit')}
-          </Link>
-        ) : null}
-      </div>
+      </PageHeader>
 
       {o.description ? (
         <p className="mt-4 whitespace-pre-line text-slate-700">{o.description}</p>

@@ -6,7 +6,6 @@ import {
   LETTER_NUMBER_TOKENS,
   type LetterLanguage,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -15,6 +14,7 @@ import { ActionForm } from '../action-form';
 import { card, input, primary, secondary } from '../styles';
 import { saveLetterTemplateAction, setLogoAction } from './actions';
 import { LetterPreview, logoDataUrl } from '@/components/letter-preview';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +61,7 @@ export default async function LetterTemplatesPage({
 
   return (
     <>
-      <PageHeading>{t('title')}</PageHeading>
+      <SettingsHeading icon="letterTemplates">{t('title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('intro')}</p>
       <nav aria-label={t('language')} className="mt-4 flex gap-2 text-sm">
         {LETTER_LANGUAGES.map((l) => (

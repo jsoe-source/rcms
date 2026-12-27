@@ -10,7 +10,6 @@ import {
   type EventStatus,
   jakartaToday,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -28,6 +27,8 @@ import { EventFields } from '../event-fields';
 import { EventForm } from '../event-form';
 import { ResponseCountdown } from '../countdown';
 import { EventStatusBadge } from '../status-badge';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,19 +103,21 @@ export default async function EventPage({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/events" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <p className="mt-4 font-mono text-xs text-slate-500">{eventCode(e.number)}</p>
-      <PageHeading>{e.title}</PageHeading>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <EventStatusBadge status={e.status} label={t(`statuses.${e.status}`)} />
-        {e.closedOn ? (
-          <span className="text-xs text-slate-500">
-            {t('detail.closedOn', { date: date(e.closedOn) })}
-          </span>
-        ) : null}
-      </div>
+      <PageHeader
+        icon={NAV_ICONS.events}
+        back={{ href: '/events', label: t('back') }}
+        meta={<span className="font-mono">{eventCode(e.number)}</span>}
+        title={e.title}
+      >
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <EventStatusBadge status={e.status} label={t(`statuses.${e.status}`)} />
+          {e.closedOn ? (
+            <span className="text-xs text-slate-500">
+              {t('detail.closedOn', { date: date(e.closedOn) })}
+            </span>
+          ) : null}
+        </div>
+      </PageHeader>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
@@ -211,7 +214,7 @@ export default async function EventPage({
                   />
                   <button
                     type="submit"
-                    className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                    className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
                   >
                     {t('save')}
                   </button>
@@ -299,7 +302,7 @@ export default async function EventPage({
                   </select>
                   <button
                     type="submit"
-                    className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                    className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white"
                   >
                     {tl('card.start')}
                   </button>
@@ -373,7 +376,7 @@ export default async function EventPage({
                 </label>
                 <button
                   type="submit"
-                  className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                  className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white"
                 >
                   {t('detail.updateStatus')}
                 </button>

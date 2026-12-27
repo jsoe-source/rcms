@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -7,6 +6,8 @@ import { getDb } from '@/lib/db';
 import { getCarryOptions } from '@/lib/documents/linkage';
 import { carryClausesAction } from '../../actions';
 import { StatusBadge } from '../linkage-section';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,14 +38,13 @@ export default async function CarryClausesPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href={`/documents/${target.id}`} className="text-sm text-slate-600 underline">
-        ← {target.title}
-      </Link>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <PageHeading>{t('carry.heading', { n: target.versionNo ?? 1 })}</PageHeading>
-        <StatusBadge status={target.status} />
-      </div>
-      <p className="mt-2 text-slate-600">{t('carry.intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.documents}
+        back={{ href: `/documents/${target.id}`, label: <>← {target.title}</> }}
+        meta={<StatusBadge status={target.status} />}
+        title={t('carry.heading', { n: target.versionNo ?? 1 })}
+        intro={t('carry.intro')}
+      />
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
           {t(`linkProblems.${problem}`)}
@@ -161,7 +161,7 @@ export default async function CarryClausesPage({
                 <button
                   type="submit"
                   disabled={offered.length === 0}
-                  className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                  className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
                 >
                   {t('carry.submit', { n: target.versionNo ?? 1 })}
                 </button>

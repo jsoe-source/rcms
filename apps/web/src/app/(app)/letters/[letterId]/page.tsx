@@ -1,6 +1,5 @@
 import { isAiFeatureOn } from '@rcms/ai';
 import { can, eventCode, placeholderParts } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,6 +16,8 @@ import {
   insertBodyAction,
   saveLetterAction,
 } from '../actions';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 // Drafting a body with AI can take a minute.
@@ -47,7 +48,8 @@ const PROBLEMS = [
 const NOTICES = ['saved', 'inserted', 'discarded', 'finalized'] as const;
 const card = 'rounded-lg border border-slate-200 bg-white p-5';
 const input = 'mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm';
-const primary = 'rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white';
+const primary =
+  'rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white';
 const secondary =
   'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50';
 
@@ -104,22 +106,27 @@ export default async function LetterPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href={subjectHref(letter)} className="text-sm text-slate-600 underline">
-        {event
-          ? t('back', { code: eventCode(event.number), title: event.title })
-          : t('backPack', { title: cover?.obligationTitle ?? '' })}
-      </Link>
-      <PageHeading>{letter.subject}</PageHeading>
-      <p className="mt-1 text-sm text-slate-600">
-        {draft
-          ? t('status.draft', { language: t(`languages.${letter.language}`) })
-          : t('status.final', {
-              number: letter.letterNumber ?? '',
-              date: date(letter.letterDate ?? ''),
-              name: found.finalizedByName ?? '—',
-            })}
-      </p>
-      <p className="mt-1 text-xs text-slate-500">{t(event ? 'neverSent' : 'neverSentCover')}</p>
+      <PageHeader
+        icon={event ? NAV_ICONS.events : NAV_ICONS.deadlines}
+        back={{
+          href: subjectHref(letter),
+          label: event
+            ? t('back', { code: eventCode(event.number), title: event.title })
+            : t('backPack', { title: cover?.obligationTitle ?? '' }),
+        }}
+        title={letter.subject}
+        intro={
+          draft
+            ? t('status.draft', { language: t(`languages.${letter.language}`) })
+            : t('status.final', {
+                number: letter.letterNumber ?? '',
+                date: date(letter.letterDate ?? ''),
+                name: found.finalizedByName ?? '—',
+              })
+        }
+      >
+        <p className="mt-1 text-xs text-slate-500">{t(event ? 'neverSent' : 'neverSentCover')}</p>
+      </PageHeader>
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">

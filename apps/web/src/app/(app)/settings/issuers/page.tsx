@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -7,6 +6,7 @@ import { getDb } from '@/lib/db';
 import { ActionForm } from '../action-form';
 import { archiveIssuerAction, createIssuerAction, updateIssuerAction } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +40,7 @@ export default async function IssuersPage() {
 
   return (
     <>
-      <PageHeading>{t('issuers.title')}</PageHeading>
+      <SettingsHeading icon="issuers">{t('issuers.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('issuers.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

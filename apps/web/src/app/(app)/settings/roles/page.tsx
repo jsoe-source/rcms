@@ -1,8 +1,8 @@
 import { can, PERMISSIONS, ROLES } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { permissionMessageKey } from '@/lib/navigation';
+import { SettingsHeading } from '../settings-heading';
 
 /** Read-only view of the fixed role matrix in @rcms/core (ADR 0003). */
 export default async function RolesPage() {
@@ -14,7 +14,7 @@ export default async function RolesPage() {
   ]);
   return (
     <>
-      <PageHeading>{t('roles.title')}</PageHeading>
+      <SettingsHeading icon="roles">{t('roles.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('roles.intro')}</p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full rounded-lg border border-slate-200 bg-white text-sm">

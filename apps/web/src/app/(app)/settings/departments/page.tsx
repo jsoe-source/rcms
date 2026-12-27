@@ -1,4 +1,3 @@
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { listDepartments, listLegalEntities, listMembers } from '@/lib/company/service';
@@ -11,6 +10,7 @@ import {
   setDepartmentHeadAction,
 } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +27,7 @@ export default async function DepartmentsPage() {
   const archived = departments.filter((d) => d.archivedAt);
   return (
     <>
-      <PageHeading>{t('departments.title')}</PageHeading>
+      <SettingsHeading icon="departments">{t('departments.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('departments.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

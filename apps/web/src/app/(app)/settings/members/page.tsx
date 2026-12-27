@@ -1,5 +1,4 @@
 import { ROLES } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { listDepartments, listMembers } from '@/lib/company/service';
@@ -7,6 +6,7 @@ import { getDb } from '@/lib/db';
 import { ActionForm } from '../action-form';
 import { inviteMemberAction, removeMemberAction, updateMemberAction } from '../company-actions';
 import { card, danger, input, primary, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +55,7 @@ export default async function MembersPage() {
   );
   return (
     <>
-      <PageHeading>{t('members.title')}</PageHeading>
+      <SettingsHeading icon="members">{t('members.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('members.intro')}</p>
 
       <section className={`mt-6 ${card}`}>

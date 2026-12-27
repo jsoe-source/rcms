@@ -1,5 +1,4 @@
 import { EVENT_KINDS, jakartaToday } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -8,6 +7,8 @@ import { eventFormOptions } from '@/lib/events/service';
 import { getLetter } from '@/lib/letters/outgoing';
 import { EventFields } from '../event-fields';
 import { NewEventForm } from './new-event-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +30,11 @@ export default async function NewEventPage({
   const parentRow = options.events.find((e) => e.id === parent);
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/events" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <PageHeading>{parentRow ? t('newFollowUp') : t('new')}</PageHeading>
+      <PageHeader
+        icon={NAV_ICONS.events}
+        back={{ href: '/events', label: t('back') }}
+        title={parentRow ? t('newFollowUp') : t('new')}
+      />
       {options.issuers.length === 0 ? (
         <p className="mt-4 text-sm text-slate-600">
           {t('noIssuers')}{' '}

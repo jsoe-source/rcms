@@ -88,7 +88,7 @@ export function RoleAssignForm({
         <div className="sm:col-span-2">
           <button
             type="submit"
-            className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
           >
             {warned ? t('assignAnyway') : t('assign')}
           </button>

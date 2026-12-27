@@ -1,5 +1,4 @@
 import { formatReminderDays, RISK_RATINGS } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import { requirePermission } from '@/lib/authorize';
 import { getDb } from '@/lib/db';
@@ -15,6 +14,7 @@ import {
   setReminderPolicyAction,
 } from '../company-actions';
 import { card, input, secondary } from '../styles';
+import { SettingsHeading } from '../settings-heading';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +31,7 @@ export default async function ReminderSettingsPage() {
   const smtpReady = Boolean(process.env.SMTP_URL && process.env.EMAIL_FROM);
   return (
     <>
-      <PageHeading>{t('reminders.title')}</PageHeading>
+      <SettingsHeading icon="reminders">{t('reminders.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('reminders.intro')}</p>
       <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
         <thead className="bg-slate-50 text-left text-slate-500">

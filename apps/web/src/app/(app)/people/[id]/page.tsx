@@ -1,5 +1,4 @@
 import { can, jakartaToday, obligationCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { Fragment } from 'react';
@@ -19,6 +18,8 @@ import { PersonFields } from '../person-fields';
 import { RoleAssignForm } from './role-assign-form';
 import { StaffLicenseForm } from './staff-license-form';
 import { StaffRenewalForm } from './staff-renewal-form';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,27 +55,25 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href="/people" className="text-sm text-slate-600 underline">
-        {t('back')}
-      </Link>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <PageHeading>{p.fullName}</PageHeading>
-          <p className="mt-1 text-sm text-slate-600">
-            {[p.position, p.employeeNo, p.departmentName, p.legalEntityName]
-              .filter(Boolean)
-              .join(' · ') || '—'}
+      <PageHeader
+        icon={NAV_ICONS.people}
+        back={{ href: '/people', label: t('back') }}
+        title={p.fullName}
+        intro={
+          [p.position, p.employeeNo, p.departmentName, p.legalEntityName]
+            .filter(Boolean)
+            .join(' · ') || '—'
+        }
+      >
+        <p className="mt-1 text-xs text-slate-500">
+          {p.userName ? t('linkedUser', { name: p.userName }) : t('noLogin')}
+        </p>
+        {p.archivedAt ? (
+          <p className="mt-2 inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">
+            {t('archived')}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {p.userName ? t('linkedUser', { name: p.userName }) : t('noLogin')}
-          </p>
-          {p.archivedAt ? (
-            <p className="mt-2 inline-block rounded bg-slate-100 px-2 py-0.5 text-xs">
-              {t('archived')}
-            </p>
-          ) : null}
-        </div>
-      </div>
+        ) : null}
+      </PageHeader>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
@@ -322,7 +321,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   <PersonFields options={options} values={p} />
                   <button
                     type="submit"
-                    className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                    className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white"
                   >
                     {t('save')}
                   </button>

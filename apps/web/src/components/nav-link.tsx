@@ -12,7 +12,7 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className="flex items-center rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 aria-[current=page]:bg-slate-900 aria-[current=page]:text-white"
+      className="flex min-h-10.5 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-nav-text outline-offset-2 outline-nav-accent hover:bg-nav-hover focus-visible:outline-2 aria-[current=page]:bg-nav-active aria-[current=page]:font-semibold aria-[current=page]:text-nav-strong"
     >
       {children}
     </Link>

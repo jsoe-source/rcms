@@ -36,7 +36,7 @@ export function RenewalForm({
         <div className="mt-4 flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
           >
             {t('save')}
           </button>

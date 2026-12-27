@@ -1,5 +1,4 @@
 import { can, jakartaToday, pageOf, paginate } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -15,6 +14,8 @@ import { Pager } from '@/components/pager';
 import { createPersonAction } from './actions';
 import { PeopleForm } from './people-form';
 import { PersonFields } from './person-fields';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,13 +46,16 @@ export default async function PeoplePage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <PageHeading>{t('title')}</PageHeading>
-        <Link href="/people/at-risk" className="text-sm text-sky-800 underline">
-          {t('atRisk.link')}
-        </Link>
-      </div>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.people}
+        title={t('title')}
+        intro={t('intro')}
+        actions={
+          <Link href="/people/at-risk" className="text-sm text-sky-800 underline">
+            {t('atRisk.link')}
+          </Link>
+        }
+      />
 
       {canWrite ? (
         <details className="mt-4 rounded-lg border border-slate-200 bg-white p-4">
@@ -60,7 +64,7 @@ export default async function PeoplePage({
             <PersonFields options={options} />
             <button
               type="submit"
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white"
             >
               {t('save')}
             </button>

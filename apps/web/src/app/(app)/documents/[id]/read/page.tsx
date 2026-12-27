@@ -1,5 +1,4 @@
 import { can } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -12,6 +11,8 @@ import {
   proposeWithAiAction,
   readTextAction,
 } from './actions';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 // Reading a long PDF or asking AI can take a while.
@@ -32,7 +33,7 @@ const AI_OUTCOMES = [
 const FAILURES = ['encrypted', 'unreadable', 'unsupported_type', 'file_missing'] as const;
 
 const button =
-  'rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
+  'rounded-md bg-brand hover:bg-brand-hover px-4 py-2 text-sm font-medium text-white disabled:opacity-60';
 const secondary = 'rounded-md border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50';
 const box = 'mt-6 rounded-lg border border-slate-200 bg-white p-5';
 
@@ -64,13 +65,12 @@ export default async function ReadClausesPage({
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href={`/documents/${doc.id}#clauses`} className="text-sm text-slate-600 underline">
-        ← {doc.title}
-      </Link>
-      <div className="mt-4">
-        <PageHeading>{t('heading')}</PageHeading>
-      </div>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader
+        icon={NAV_ICONS.documents}
+        back={{ href: `/documents/${doc.id}#clauses`, label: <>← {doc.title}</> }}
+        title={t('heading')}
+        intro={t('intro')}
+      />
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">

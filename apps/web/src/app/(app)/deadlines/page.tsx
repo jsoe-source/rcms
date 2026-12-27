@@ -6,7 +6,6 @@ import {
   paginate,
   RISK_RATINGS,
 } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { requirePermission } from '@/lib/authorize';
@@ -21,6 +20,8 @@ import { getDb } from '@/lib/db';
 import { obligationFormOptions } from '@/lib/obligations/service';
 import { Pager } from '@/components/pager';
 import { DeadlineTable } from './parts';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,8 +51,7 @@ export default async function DeadlinesPage({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeading>{t('title')}</PageHeading>
-      <p className="mt-2 text-slate-600">{t('intro')}</p>
+      <PageHeader icon={NAV_ICONS.deadlines} title={t('title')} intro={t('intro')} />
 
       <form key={searchKey(params)} className="mt-6 flex flex-wrap items-end gap-3" role="search">
         {params.size ? <input type="hidden" name="size" value={params.size} /> : null}

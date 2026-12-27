@@ -1,5 +1,4 @@
 import { can, canChangeEvidence, LETTER_LANGUAGES, obligationCode } from '@rcms/core';
-import { PageHeading } from '@rcms/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -8,6 +7,8 @@ import { getDb } from '@/lib/db';
 import { listOccurrenceLetters } from '@/lib/letters/outgoing';
 import { getSubmissionPack } from '@/lib/submissions/service';
 import { createCoverNoteAction, setItemCheckAction } from './actions';
+import { NAV_ICONS } from '@/components/icons';
+import { PageHeader } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,16 +53,22 @@ export default async function SubmissionPackPage({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link href={`/obligations/${o.id}`} className="text-sm text-slate-600 underline">
-        {t('back', { code: obligationCode(o.number), title: o.title })}
-      </Link>
-      <PageHeading>{t('title', { title: o.title })}</PageHeading>
-      <p className="mt-1 text-sm text-slate-600">
-        {t('due', { date: date(occ.dueOn) })}
-        {' · '}
-        {to(`occurrences.statuses.${occ.status}`)}
-        {pack.regulator ? ` · ${t('to', { name: pack.regulator.name })}` : null}
-      </p>
+      <PageHeader
+        icon={NAV_ICONS.deadlines}
+        back={{
+          href: `/obligations/${o.id}`,
+          label: t('back', { code: obligationCode(o.number), title: o.title }),
+        }}
+        title={t('title', { title: o.title })}
+        intro={
+          <>
+            {t('due', { date: date(occ.dueOn) })}
+            {' · '}
+            {to(`occurrences.statuses.${occ.status}`)}
+            {pack.regulator ? ` · ${t('to', { name: pack.regulator.name })}` : null}
+          </>
+        }
+      />
 
       {problem ? (
         <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-900">
@@ -171,7 +178,7 @@ export default async function SubmissionPackPage({
                             type="submit"
                             name="checked"
                             value="1"
-                            className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                            className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white"
                           >
                             {item.check ? t('items.update') : t('items.markReady')}
                           </button>
@@ -256,7 +263,7 @@ export default async function SubmissionPackPage({
                 </select>
                 <button
                   type="submit"
-                  className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+                  className="rounded-md bg-brand hover:bg-brand-hover px-3 py-1.5 text-sm font-medium text-white"
                 >
                   {t('cover.start')}
                 </button>
