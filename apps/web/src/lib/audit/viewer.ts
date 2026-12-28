@@ -6,8 +6,9 @@
  * was already left out when each event was written.
  */
 import { verifyAuditChain } from '@rcms/audit';
+import { EXPORT_ACTIONS } from '@rcms/core';
 import { type Db, schema, withTenant } from '@rcms/db';
-import { and, asc, count, desc, eq, gte, ilike, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 const { appUser, auditEvent } = schema;
@@ -167,6 +168,39 @@ export async function auditChainStatus(db: Db, tenantId: string) {
   const startedAt = Date.now();
   const result = await withTenant(db, tenantId, (tx) => verifyAuditChain(tx, tenantId));
   return { ...result, tookMs: Date.now() - startedAt };
+}
+
+const packPeriod = z.object({ from: z.iso.date(), to: z.iso.date() });
+
+/** One person's latest report and evidence pack downloads, for the auditor's home page (S6.4). */
+export async function listRecentExports(
+  db: Db,
+  actor: { tenantId: string; userId: string },
+  limit = 5,
+) {
+  const rows = await withTenant(db, actor.tenantId, (tx) =>
+    tx
+      .select({
+        id: auditEvent.id,
+        occurredAt: auditEvent.occurredAt,
+        action: auditEvent.action,
+        after: auditEvent.after,
+      })
+      .from(auditEvent)
+      .where(
+        and(
+          eq(auditEvent.actorUserId, actor.userId),
+          inArray(auditEvent.action, [...EXPORT_ACTIONS]),
+        ),
+      )
+      .orderBy(desc(auditEvent.seq))
+      .limit(limit),
+  );
+  return rows.map(({ after, action, ...r }) => ({
+    ...r,
+    /** The period of an evidence pack; null for a report. */
+    pack: action === 'evidence_pack.exported' ? (packPeriod.safeParse(after).data ?? null) : null,
+  }));
 }
 
 /** The page of a record that an audit event is about, when the app has one. */

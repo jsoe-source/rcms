@@ -185,6 +185,9 @@ importers:
 
   packages/audit:
     dependencies:
+      '@rcms/core':
+        specifier: workspace:*
+        version: link:../core
       '@rcms/db':
         specifier: workspace:*
         version: link:../db

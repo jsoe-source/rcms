@@ -2,21 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   assertCan,
   can,
+  isReadOnlyRole,
   isRole,
+  mayCauseAction,
   PERMISSIONS,
   PermissionDeniedError,
   permissionsFor,
   ROLES,
+  WRITE_PERMISSIONS,
 } from './permissions';
-
-const WRITE_PERMISSIONS = [
-  'tenant.manage',
-  'members.manage',
-  'obligation.write',
-  'obligation.submit',
-  'obligation.approve',
-  'ai.review',
-] as const;
 
 describe('permissions', () => {
   it('gives admin every permission', () => {
@@ -30,6 +24,22 @@ describe('permissions', () => {
     }
     expect(can('auditor', 'audit.read')).toBe(true);
     expect(can('viewer', 'audit.read')).toBe(false);
+  });
+
+  it('lets read-only roles cause only exports and changes to their own sign-in and inbox', () => {
+    expect(ROLES.filter(isReadOnlyRole)).toEqual(['viewer', 'auditor']);
+    for (const action of ['report.exported', 'evidence_pack.exported']) {
+      expect(mayCauseAction('auditor', action)).toBe(true);
+      expect(mayCauseAction('viewer', action)).toBe(false);
+    }
+    for (const role of ['viewer', 'auditor'] as const) {
+      expect(mayCauseAction(role, 'notification.read')).toBe(true);
+      expect(mayCauseAction(role, 'app_user.auth_linked')).toBe(true);
+      for (const action of ['obligation.updated', 'evidence.added', 'membership.updated']) {
+        expect(mayCauseAction(role, action)).toBe(false);
+      }
+    }
+    expect(mayCauseAction('pic', 'evidence.added')).toBe(true);
   });
 
   it('lets a PIC submit but not approve their own work', () => {

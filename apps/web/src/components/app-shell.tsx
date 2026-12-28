@@ -1,5 +1,5 @@
-import type { Role } from '@rcms/core';
-import { Building2, LogOut, Menu } from 'lucide-react';
+import { isReadOnlyRole, type Role } from '@rcms/core';
+import { Building2, Eye, LogOut, Menu } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { type ReactNode, Suspense } from 'react';
@@ -111,6 +111,12 @@ export async function AppShell({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {isReadOnlyRole(role) ? (
+              <span className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                <Eye aria-hidden="true" className="size-3.5" />
+                {t('shell.readOnly')}
+              </span>
+            ) : null}
             <Link
               href="/notifications"
               aria-label={t('shell.notifications', { count: unread })}

@@ -25,6 +25,7 @@ import {
 } from './deadlines/parts';
 import { NAV_ICONS } from '@/components/icons';
 import { PageHeader } from '@/components/page-header';
+import { AuditorWorkspace } from './auditor-workspace';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,7 @@ export default async function DashboardPage() {
   const today = jakartaToday(new Date());
   // PICs get their own work first; everyone else sees the whole company.
   const companyWide = session.role !== 'pic';
+  const auditor = session.role === 'auditor';
   const [t, format, company, mine, renewalGaps, attachmentGaps] = await Promise.all([
     getTranslations(),
     getFormatter(),
@@ -53,7 +55,7 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-8">
       <PageHeader
         icon={NAV_ICONS.dashboard}
-        title={t('home.title')}
+        title={auditor ? t('auditorWorkspace.title') : t('home.title')}
         intro={
           <>
             {t('home.welcome', { name: session.user.fullName })} ·{' '}
@@ -75,6 +77,10 @@ export default async function DashboardPage() {
       >
         <p className="mt-0.5 text-sm text-slate-500">{t('home.today', { date: longDate })}</p>
       </PageHeader>
+
+      {auditor ? (
+        <AuditorWorkspace tenantId={session.tenantId} userId={session.user.id} today={today} />
+      ) : null}
 
       {company ? (
         <>

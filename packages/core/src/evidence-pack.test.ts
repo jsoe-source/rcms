@@ -3,6 +3,7 @@ import {
   deadlineFolder,
   EVIDENCE_PACK_MAX_BYTES,
   EVIDENCE_PACK_MAX_DEADLINES,
+  packPresets,
   packSizeProblem,
   parsePackPeriod,
   periodDays,
@@ -39,6 +40,27 @@ describe('parsePackPeriod', () => {
       problem: 'order',
     });
     expect(parsePackPeriod('2026-06-01', '2026-06-01', '2026-12-26').ok).toBe(true);
+  });
+});
+
+describe('packPresets', () => {
+  const range = (today: string, key: string) => {
+    const p = packPresets(today).find((x) => x.key === key)!;
+    return [p.from, p.to];
+  };
+  it('finds the last full quarter, also across a year end', () => {
+    expect(range('2026-12-28', 'lastQuarter')).toEqual(['2026-07-01', '2026-09-30']);
+    expect(range('2027-01-01', 'lastQuarter')).toEqual(['2026-10-01', '2026-12-31']);
+    expect(range('2026-04-01', 'lastQuarter')).toEqual(['2026-01-01', '2026-03-31']);
+  });
+  it('covers calendar years and always fits one pack', () => {
+    expect(range('2026-12-28', 'thisYear')).toEqual(['2026-01-01', '2026-12-28']);
+    expect(range('2026-12-28', 'lastYear')).toEqual(['2025-01-01', '2025-12-31']);
+    for (const today of ['2028-12-31', '2029-01-01', '2026-02-28']) {
+      for (const p of packPresets(today)) {
+        expect(parsePackPeriod(p.from, p.to, today).ok).toBe(true);
+      }
+    }
   });
 });
 
