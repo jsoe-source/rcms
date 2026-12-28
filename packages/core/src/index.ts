@@ -7,11 +7,16 @@ export { APP_TIME_ZONE } from './time-zone';
 export {
   assertCan,
   can,
+  EXPORT_ACTIONS,
+  isReadOnlyRole,
   isRole,
+  mayCauseAction,
   PERMISSIONS,
   PermissionDeniedError,
   permissionsFor,
+  ReadOnlyRoleError,
   ROLES,
+  WRITE_PERMISSIONS,
   type Permission,
   type Role,
 } from './permissions';

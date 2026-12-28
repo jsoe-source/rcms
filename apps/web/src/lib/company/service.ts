@@ -553,7 +553,8 @@ export async function updateMember(db: Db, actor: Actor, id: string, input: unkn
     }
     const changed = (['role', 'departmentId'] as const).filter((k) => current[k] !== data[k]);
     if (changed.length === 0) return current;
-    const [row] = await tx.update(membership).set(data).where(eq(membership.id, id)).returning();
+    // Audited before the change: an admin may give up their own role, and from then
+    // on recordAudit would refuse them as a read-only member (ADR 0045).
     await recordAudit(tx, {
       tenantId: actor.tenantId,
       actorUserId: actor.userId,
@@ -563,6 +564,7 @@ export async function updateMember(db: Db, actor: Actor, id: string, input: unkn
       before: Object.fromEntries(changed.map((k) => [k, current[k]])),
       after: Object.fromEntries(changed.map((k) => [k, data[k]])),
     });
+    const [row] = await tx.update(membership).set(data).where(eq(membership.id, id)).returning();
     return row!;
   });
 }

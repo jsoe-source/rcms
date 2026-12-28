@@ -94,7 +94,8 @@
     "soon": "Soon",
     "signedInAs": "Signed in as {name}",
     "theme": "Theme",
-    "notifications": "Notifications ({count} unread)"
+    "notifications": "Notifications ({count} unread)",
+    "readOnly": "Read-only access"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -2111,5 +2112,34 @@
       "rejected": "Rejected",
       "pending": "Pending"
     }
+  },
+  "auditorWorkspace": {
+    "title": "Audit workspace",
+    "notice": "Your access is read-only. You can open every record, check the audit trail and download reports and evidence packs. You cannot change anything, and each report or evidence pack you download is recorded in the audit trail.",
+    "packs": {
+      "title": "Evidence packs",
+      "hint": "Deadlines due in a period, with approvals, evidence files and sources, in one ZIP.",
+      "presets": {
+        "last90": "Last 90 days",
+        "lastQuarter": "Last quarter",
+        "thisYear": "This year to date",
+        "lastYear": "Last year"
+      },
+      "range": "{from} to {to}",
+      "other": "Choose another period or one department"
+    },
+    "trail": {
+      "title": "Audit trail",
+      "open": "Open the audit trail",
+      "openAi": "AI-related events only"
+    },
+    "exports": {
+      "title": "Your recent downloads",
+      "hint": "As recorded in the audit trail.",
+      "empty": "You have not downloaded a report or evidence pack yet.",
+      "pack": "Evidence pack, {from} to {to}",
+      "report": "Deadline report"
+    },
+    "position": "Compliance position today"
   }
 }

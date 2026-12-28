@@ -19,6 +19,16 @@ export const PERMISSIONS = [
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
+/** Permissions that let someone change company records or take part in the work. */
+export const WRITE_PERMISSIONS = [
+  'tenant.manage',
+  'members.manage',
+  'obligation.write',
+  'obligation.submit',
+  'obligation.approve',
+  'ai.review',
+] as const satisfies readonly Permission[];
+
 const MATRIX: Record<Role, readonly Permission[]> = {
   admin: PERMISSIONS,
   compliance: [
@@ -46,6 +56,40 @@ export function can(role: Role, permission: Permission): boolean {
 
 export function permissionsFor(role: Role): readonly Permission[] {
   return MATRIX[role];
+}
+
+/** True for roles that can look but change nothing (viewer, auditor). */
+export function isReadOnlyRole(role: Role): boolean {
+  return !WRITE_PERMISSIONS.some((p) => can(role, p));
+}
+
+/**
+ * Audit actions a read-only role may cause: linking their own sign-in and
+ * reading their own notifications. Neither touches a company record.
+ */
+const READ_ONLY_ACTIONS: readonly string[] = ['app_user.auth_linked', 'notification.read'];
+/** Downloads change nothing, but each one is recorded (S6.2, S6.3). */
+export const EXPORT_ACTIONS = ['report.exported', 'evidence_pack.exported'] as const;
+
+/**
+ * Whether someone with this role may cause an audited action. Every write is
+ * audited in its own transaction, so refusing the audit event undoes the write
+ * (S6.4, ADR 0045). Roles that can write are limited by `can()` alone.
+ */
+export function mayCauseAction(role: Role, action: string): boolean {
+  if (!isReadOnlyRole(role)) return true;
+  if (READ_ONLY_ACTIONS.includes(action)) return true;
+  return can(role, 'report.export') && (EXPORT_ACTIONS as readonly string[]).includes(action);
+}
+
+export class ReadOnlyRoleError extends Error {
+  constructor(
+    readonly role: Role,
+    readonly action: string,
+  ) {
+    super(`Role "${role}" is read-only and may not cause ${action}`);
+    this.name = 'ReadOnlyRoleError';
+  }
 }
 
 export class PermissionDeniedError extends Error {

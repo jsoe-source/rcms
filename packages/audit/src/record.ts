@@ -1,9 +1,10 @@
+import { mayCauseAction, ReadOnlyRoleError } from '@rcms/core';
 import { schema, type Tx } from '@rcms/db';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { GENESIS_HASH, hashAuditEvent, toJson } from './hash';
 
-const { auditEvent } = schema;
+const { auditEvent, membership } = schema;
 
 const inputSchema = z.object({
   tenantId: z.uuid(),
@@ -24,10 +25,31 @@ export type AuditEvent = typeof auditEvent.$inferSelect;
  * the event commits or rolls back with the change it describes. Call it in the
  * same withTenant()/withSystem() transaction as the write.
  *
+ * Refuses events caused by a read-only role (viewer, auditor), except exports
+ * and their own sign-in and inbox. The throw rolls the caller's write back, so a
+ * missing permission check cannot let an auditor change a record (ADR 0045).
+ *
  * Do not put secrets or raw document text in before/after (CLAUDE.md rule 5).
  */
 export async function recordAudit(tx: Tx, input: AuditInput): Promise<AuditEvent> {
   const event = inputSchema.parse(input);
+
+  if (event.actorUserId) {
+    const [actor] = await tx
+      .select({ role: membership.role })
+      .from(membership)
+      .where(
+        and(
+          eq(membership.tenantId, event.tenantId),
+          eq(membership.userId, event.actorUserId),
+          isNull(membership.archivedAt),
+        ),
+      )
+      .limit(1);
+    if (actor && !mayCauseAction(actor.role, event.action)) {
+      throw new ReadOnlyRoleError(actor.role, event.action);
+    }
+  }
 
   // One writer per tenant chain at a time; the lock ends with the transaction.
   await tx.execute(

@@ -94,7 +94,8 @@
     "soon": "Segera",
     "signedInAs": "Masuk sebagai {name}",
     "theme": "Tema",
-    "notifications": "Notifikasi ({count} belum dibaca)"
+    "notifications": "Notifikasi ({count} belum dibaca)",
+    "readOnly": "Akses hanya baca"
   },
   "nav": {
     "dashboard": "Dasbor",
@@ -2111,5 +2112,34 @@
       "rejected": "Ditolak",
       "pending": "Menunggu"
     }
+  },
+  "auditorWorkspace": {
+    "title": "Ruang kerja audit",
+    "notice": "Akses Anda hanya baca. Anda dapat membuka setiap catatan, memeriksa jejak audit, serta mengunduh laporan dan paket bukti. Anda tidak dapat mengubah apa pun, dan setiap laporan atau paket bukti yang Anda unduh dicatat dalam jejak audit.",
+    "packs": {
+      "title": "Paket bukti",
+      "hint": "Tenggat yang jatuh tempo dalam suatu periode, beserta persetujuan, berkas bukti, dan sumbernya, dalam satu ZIP.",
+      "presets": {
+        "last90": "90 hari terakhir",
+        "lastQuarter": "Kuartal lalu",
+        "thisYear": "Tahun ini sampai hari ini",
+        "lastYear": "Tahun lalu"
+      },
+      "range": "{from} sampai {to}",
+      "other": "Pilih periode lain atau satu departemen"
+    },
+    "trail": {
+      "title": "Jejak audit",
+      "open": "Buka jejak audit",
+      "openAi": "Hanya peristiwa terkait AI"
+    },
+    "exports": {
+      "title": "Unduhan terakhir Anda",
+      "hint": "Sebagaimana tercatat dalam jejak audit.",
+      "empty": "Anda belum mengunduh laporan atau paket bukti.",
+      "pack": "Paket bukti, {from} sampai {to}",
+      "report": "Laporan tenggat"
+    },
+    "position": "Posisi kepatuhan hari ini"
   }
 }

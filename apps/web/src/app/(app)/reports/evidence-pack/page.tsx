@@ -155,7 +155,7 @@ export default async function EvidencePackPage({
                           {d.dueOn ? day(d.dueOn) : `${t('pdf.undated')} (${day(d.nominalOn)})`}
                         </td>
                         <td className="px-4 py-2">
-                          <Link href={`/deadlines/${d.id}`} className="text-sky-800 underline">
+                          <Link href={`/deadlines/${d.id}/pack`} className="text-sky-800 underline">
                             {obligationCode(d.obligationNumber)}
                           </Link>{' '}
                           {d.title}

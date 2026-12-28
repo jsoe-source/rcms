@@ -45,6 +45,26 @@ export function parsePackPeriod(
   return { ok: true, from, to };
 }
 
+export const PACK_PRESETS = ['last90', 'lastQuarter', 'thisYear', 'lastYear'] as const;
+export type PackPreset = (typeof PACK_PRESETS)[number];
+
+/** Ready-made pack periods for the auditor's home page (S6.4); each fits one pack. */
+export function packPresets(
+  today: CivilDate,
+): { key: PackPreset; from: CivilDate; to: CivilDate }[] {
+  const year = Number(today.slice(0, 4));
+  const quarterMonth = Math.floor((Number(today.slice(5, 7)) - 1) / 3) * 3 + 1;
+  const thisQuarter = `${year}-${String(quarterMonth).padStart(2, '0')}-01`;
+  const quarterEnd = addDays(thisQuarter, -1);
+  const quarterStart = `${quarterEnd.slice(0, 4)}-${String(Number(quarterEnd.slice(5, 7)) - 2).padStart(2, '0')}-01`;
+  return [
+    { key: 'last90', from: addDays(today, -89), to: today },
+    { key: 'lastQuarter', from: quarterStart, to: quarterEnd },
+    { key: 'thisYear', from: `${year}-01-01`, to: today },
+    { key: 'lastYear', from: `${year - 1}-01-01`, to: `${year - 1}-12-31` },
+  ];
+}
+
 export type PackSizeProblem = 'too_many_deadlines' | 'too_large';
 
 /** Why a pack is too big to build, or null when it fits. */
