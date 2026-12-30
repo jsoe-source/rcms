@@ -75,63 +75,65 @@ export default async function IssuersPage() {
       {active.length === 0 ? (
         <p className="mt-6 text-sm text-slate-500">{t('issuers.empty')}</p>
       ) : (
-        <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">{t('issuers.name')}</th>
-              <th className="px-4 py-2 font-medium">{t('issuers.documents')}</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {active.map((i) => (
-              <tr key={i.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-2">
-                  <ActionForm action={updateIssuerAction} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="id" value={i.id} />
-                    <input
-                      name="name"
-                      defaultValue={i.name}
-                      required
-                      maxLength={200}
-                      aria-label={t('issuers.name')}
-                      className={`${input} w-64`}
-                    />
-                    <input
-                      name="shortName"
-                      defaultValue={i.shortName ?? ''}
-                      maxLength={40}
-                      placeholder={t('issuers.shortName')}
-                      aria-label={t('issuers.shortName')}
-                      className={`${input} w-28`}
-                    />
-                    {kindSelect(i.kind)}
-                    <button type="submit" className={secondary}>
-                      {t('save')}
-                    </button>
-                  </ActionForm>
-                </td>
-                <td className="px-4 py-2 text-slate-600">
-                  {i.documentCount > 0 ? (
-                    <Link href={`/documents?issuer=${i.id}`} className="underline">
-                      {i.documentCount}
-                    </Link>
-                  ) : (
-                    0
-                  )}
-                </td>
-                <td className="px-4 py-2 text-right">
-                  <ActionForm action={archiveIssuerAction}>
-                    <input type="hidden" name="id" value={i.id} />
-                    <button type="submit" className={danger}>
-                      {t('archive')}
-                    </button>
-                  </ActionForm>
-                </td>
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-500">
+              <tr>
+                <th className="px-4 py-2 font-medium">{t('issuers.name')}</th>
+                <th className="px-4 py-2 font-medium">{t('issuers.documents')}</th>
+                <th className="px-4 py-2" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {active.map((i) => (
+                <tr key={i.id} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-2">
+                    <ActionForm action={updateIssuerAction} className="flex flex-wrap gap-2">
+                      <input type="hidden" name="id" value={i.id} />
+                      <input
+                        name="name"
+                        defaultValue={i.name}
+                        required
+                        maxLength={200}
+                        aria-label={t('issuers.name')}
+                        className={`${input} w-64`}
+                      />
+                      <input
+                        name="shortName"
+                        defaultValue={i.shortName ?? ''}
+                        maxLength={40}
+                        placeholder={t('issuers.shortName')}
+                        aria-label={t('issuers.shortName')}
+                        className={`${input} w-28`}
+                      />
+                      {kindSelect(i.kind)}
+                      <button type="submit" className={secondary}>
+                        {t('save')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                  <td className="px-4 py-2 text-slate-600">
+                    {i.documentCount > 0 ? (
+                      <Link href={`/documents?issuer=${i.id}`} className="underline">
+                        {i.documentCount}
+                      </Link>
+                    ) : (
+                      0
+                    )}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <ActionForm action={archiveIssuerAction}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <button type="submit" className={danger}>
+                        {t('archive')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="mt-3 text-xs text-slate-500">{t('issuers.archiveHint')}</p>
       {archived.length ? (

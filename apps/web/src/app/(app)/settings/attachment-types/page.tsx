@@ -80,49 +80,51 @@ export default async function AttachmentTypesPage() {
       {types.length === 0 ? (
         <p className="mt-6 text-sm text-slate-500">{t('attachmentTypes.empty')}</p>
       ) : (
-        <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">
-                {t('attachmentTypes.name')} · {t('attachmentTypes.expectedFor')}
-              </th>
-              <th className="px-4 py-2 font-medium">{t('attachmentTypes.attachments')}</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {types.map((ty) => (
-              <tr key={ty.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-3">
-                  <ActionForm action={updateAttachmentTypeAction} className="space-y-2">
-                    <input type="hidden" name="id" value={ty.id} />
-                    <input
-                      name="name"
-                      defaultValue={ty.name}
-                      required
-                      maxLength={100}
-                      aria-label={t('attachmentTypes.name')}
-                      className={`${input} w-64`}
-                    />
-                    {kindBoxes(ty.expectedFor)}
-                    <button type="submit" className={secondary}>
-                      {t('save')}
-                    </button>
-                  </ActionForm>
-                </td>
-                <td className="px-4 py-3 text-slate-600">{ty.attachmentCount}</td>
-                <td className="px-4 py-3 text-right">
-                  <ActionForm action={archiveAttachmentTypeAction}>
-                    <input type="hidden" name="id" value={ty.id} />
-                    <button type="submit" className={danger}>
-                      {t('archive')}
-                    </button>
-                  </ActionForm>
-                </td>
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-500">
+              <tr>
+                <th className="px-4 py-2 font-medium">
+                  {t('attachmentTypes.name')} · {t('attachmentTypes.expectedFor')}
+                </th>
+                <th className="px-4 py-2 font-medium">{t('attachmentTypes.attachments')}</th>
+                <th className="px-4 py-2" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {types.map((ty) => (
+                <tr key={ty.id} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-3">
+                    <ActionForm action={updateAttachmentTypeAction} className="space-y-2">
+                      <input type="hidden" name="id" value={ty.id} />
+                      <input
+                        name="name"
+                        defaultValue={ty.name}
+                        required
+                        maxLength={100}
+                        aria-label={t('attachmentTypes.name')}
+                        className={`${input} w-64`}
+                      />
+                      {kindBoxes(ty.expectedFor)}
+                      <button type="submit" className={secondary}>
+                        {t('save')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">{ty.attachmentCount}</td>
+                  <td className="px-4 py-3 text-right">
+                    <ActionForm action={archiveAttachmentTypeAction}>
+                      <input type="hidden" name="id" value={ty.id} />
+                      <button type="submit" className={danger}>
+                        {t('archive')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="mt-3 text-xs text-slate-500">{t('attachmentTypes.archiveHint')}</p>
     </>

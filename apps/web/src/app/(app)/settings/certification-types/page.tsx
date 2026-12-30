@@ -103,50 +103,52 @@ export default async function CertificationTypesPage() {
       {active.length === 0 ? (
         <p className="mt-6 text-sm text-slate-500">{t('certificationTypes.empty')}</p>
       ) : (
-        <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">{t('certificationTypes.name')}</th>
-              <th className="px-4 py-2 font-medium">{t('certificationTypes.holders')}</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {active.map((c) => (
-              <tr key={c.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-2">
-                  <ActionForm
-                    action={updateCertificationTypeAction}
-                    className="flex flex-wrap gap-2"
-                  >
-                    <input type="hidden" name="id" value={c.id} />
-                    {fields(c)}
-                    <button type="submit" className={secondary}>
-                      {t('save')}
-                    </button>
-                  </ActionForm>
-                </td>
-                <td className="px-4 py-2 text-slate-600">
-                  {c.licenseCount > 0 ? (
-                    <Link href={`/people?type=${c.id}`} className="underline">
-                      {c.licenseCount}
-                    </Link>
-                  ) : (
-                    0
-                  )}
-                </td>
-                <td className="px-4 py-2 text-right">
-                  <ActionForm action={archiveCertificationTypeAction}>
-                    <input type="hidden" name="id" value={c.id} />
-                    <button type="submit" className={danger}>
-                      {t('archive')}
-                    </button>
-                  </ActionForm>
-                </td>
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-500">
+              <tr>
+                <th className="px-4 py-2 font-medium">{t('certificationTypes.name')}</th>
+                <th className="px-4 py-2 font-medium">{t('certificationTypes.holders')}</th>
+                <th className="px-4 py-2" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {active.map((c) => (
+                <tr key={c.id} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-2">
+                    <ActionForm
+                      action={updateCertificationTypeAction}
+                      className="flex flex-wrap gap-2"
+                    >
+                      <input type="hidden" name="id" value={c.id} />
+                      {fields(c)}
+                      <button type="submit" className={secondary}>
+                        {t('save')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                  <td className="px-4 py-2 text-slate-600">
+                    {c.licenseCount > 0 ? (
+                      <Link href={`/people?type=${c.id}`} className="underline">
+                        {c.licenseCount}
+                      </Link>
+                    ) : (
+                      0
+                    )}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <ActionForm action={archiveCertificationTypeAction}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <button type="submit" className={danger}>
+                        {t('archive')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="mt-3 text-xs text-slate-500">{t('certificationTypes.archiveHint')}</p>
       {archived.length ? (

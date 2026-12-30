@@ -269,153 +269,162 @@ export default async function ObligationPage({
           <p className="mt-2 text-sm text-slate-500">{t('occurrences.empty')}</p>
         ) : (
           <>
-            <table className="mt-3 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
-                <tr>
-                  <th className="px-4 py-2 font-medium">{t('occurrences.due')}</th>
-                  <th className="px-4 py-2 font-medium">{t('occurrences.status')}</th>
-                  <th className="px-4 py-2 font-medium">{t('occurrences.lastChange')}</th>
-                  <th className="px-4 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {occurrences.map((occ) => {
-                  const overdue = isOccurrenceOverdue(occ, today);
-                  const actions = allowedActions(occ);
-                  const files = evidenceByOccurrence.get(occ.id) ?? [];
-                  const editable = canAddEvidence && canChangeEvidence(occ.status);
-                  return (
-                    <Fragment key={occ.id}>
-                      <tr className="border-t border-slate-100 align-top">
-                        <td className="px-4 py-2">
-                          {occ.dueOn ? (
-                            <span className="font-medium">{date(occ.dueOn)}</span>
-                          ) : (
-                            <span className="text-amber-800">
-                              {t('occurrences.pending', { year: occ.nominalOn.slice(0, 4) })}
-                            </span>
-                          )}
-                          {occ.dueOn && occ.dueOn !== occ.nominalOn ? (
-                            <p className="text-xs text-slate-500">
-                              {t('occurrences.moved', { date: date(occ.nominalOn) })}
-                            </p>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-2">
-                          <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium">
-                            {t(`occurrences.statuses.${occ.status}`)}
-                          </span>
-                          {overdue ? (
-                            <span className="ml-2 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">
-                              {t('occurrences.overdue')}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="px-4 py-2 text-xs text-slate-600">
-                          {occ.statusChangedAt ? (
-                            <>
-                              {occ.statusChangedByName ?? t('detail.system')}
-                              {' · '}
-                              {format.dateTime(occ.statusChangedAt, { dateStyle: 'medium' })}
-                              {occ.statusNote ? (
-                                <p className="mt-0.5 whitespace-pre-line">{occ.statusNote}</p>
-                              ) : null}
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="px-4 py-2">
-                          {actions.length ? (
-                            <OccurrenceActions id={occ.id} obligationId={o.id} actions={actions} />
-                          ) : null}
-                          <Link
-                            href={`/deadlines/${occ.id}/pack`}
-                            className="mt-1 block text-xs text-sky-800 underline"
-                          >
-                            {progress.get(occ.id)
-                              ? tp('link', progress.get(occ.id)!)
-                              : tp('linkEmpty')}
-                          </Link>
-                          {occ.status === 'submitted' &&
-                          occ.statusChangedBy === session.user.id &&
-                          can(session.role, 'obligation.approve') ? (
-                            <p className="mt-1 text-xs text-slate-500">
-                              {t('evidence.otherApprover')}
-                            </p>
-                          ) : null}
-                        </td>
-                      </tr>
-                      {files.length || editable ? (
-                        <tr className="text-xs">
-                          <td colSpan={4} className="px-4 pb-3">
-                            <div className="rounded-md bg-slate-50 px-3 py-2">
-                              <p className="font-medium text-slate-600">
-                                {t('evidence.title')}
-                                {canChangeEvidence(occ.status) ? null : (
-                                  <span className="ml-2 font-normal text-slate-500">
-                                    {t(
-                                      occ.status === 'submitted'
-                                        ? 'evidence.fixed'
-                                        : 'evidence.locked',
-                                    )}
-                                  </span>
-                                )}
+            {/* On phones each deadline stacks as a card, so its buttons stay on screen. */}
+            <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+              <table className="w-full text-sm max-sm:block">
+                <thead className="bg-slate-50 text-left text-slate-500 max-sm:hidden">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">{t('occurrences.due')}</th>
+                    <th className="px-4 py-2 font-medium">{t('occurrences.status')}</th>
+                    <th className="px-4 py-2 font-medium">{t('occurrences.lastChange')}</th>
+                    <th className="px-4 py-2" />
+                  </tr>
+                </thead>
+                <tbody className="max-sm:block">
+                  {occurrences.map((occ) => {
+                    const overdue = isOccurrenceOverdue(occ, today);
+                    const actions = allowedActions(occ);
+                    const files = evidenceByOccurrence.get(occ.id) ?? [];
+                    const editable = canAddEvidence && canChangeEvidence(occ.status);
+                    return (
+                      <Fragment key={occ.id}>
+                        <tr className="border-t border-slate-100 align-top max-sm:block max-sm:py-2">
+                          <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                            {occ.dueOn ? (
+                              <span className="font-medium">{date(occ.dueOn)}</span>
+                            ) : (
+                              <span className="text-amber-800">
+                                {t('occurrences.pending', { year: occ.nominalOn.slice(0, 4) })}
+                              </span>
+                            )}
+                            {occ.dueOn && occ.dueOn !== occ.nominalOn ? (
+                              <p className="text-xs text-slate-500">
+                                {t('occurrences.moved', { date: date(occ.nominalOn) })}
                               </p>
-                              {files.length === 0 ? (
-                                <p className="mt-1 text-slate-500">{t('evidence.none')}</p>
-                              ) : (
-                                <ul className="mt-1 space-y-1">
-                                  {files.map((f) => (
-                                    <li key={f.id} className="flex flex-wrap items-center gap-2">
-                                      <a
-                                        href={`/evidence/${f.id}`}
-                                        className="font-medium text-sky-800 underline-offset-2 hover:underline"
-                                      >
-                                        {f.fileName}
-                                      </a>
-                                      {f.description ? (
-                                        <span className="text-slate-600">{f.description}</span>
-                                      ) : null}
-                                      <span className="text-slate-500">
-                                        {f.createdByName ?? t('detail.system')} ·{' '}
-                                        {format.dateTime(f.createdAt, { dateStyle: 'medium' })}
-                                      </span>
-                                      {editable ? (
-                                        <form action={archiveEvidenceAction}>
-                                          <input type="hidden" name="evidenceId" value={f.id} />
-                                          <input type="hidden" name="obligationId" value={o.id} />
-                                          <button
-                                            type="submit"
-                                            className="text-slate-500 underline-offset-2 hover:underline"
-                                          >
-                                            {t('evidence.remove')}
-                                          </button>
-                                        </form>
-                                      ) : null}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                              {editable ? (
-                                <>
-                                  {o.evidenceRequired ? (
-                                    <p className="mt-2 text-slate-600">
-                                      {t('evidence.expected', { what: o.evidenceRequired })}
-                                    </p>
-                                  ) : null}
-                                  <EvidenceForm obligationId={o.id} occurrenceId={occ.id} />
-                                </>
-                              ) : null}
-                            </div>
+                            ) : null}
+                          </td>
+                          <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium">
+                              {t(`occurrences.statuses.${occ.status}`)}
+                            </span>
+                            {overdue ? (
+                              <span className="ml-2 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-800">
+                                {t('occurrences.overdue')}
+                              </span>
+                            ) : null}
+                          </td>
+                          <td
+                            className={`px-4 py-2 text-xs text-slate-600 max-sm:py-1 ${occ.statusChangedAt ? 'max-sm:block' : 'max-sm:hidden'}`}
+                          >
+                            {occ.statusChangedAt ? (
+                              <>
+                                {occ.statusChangedByName ?? t('detail.system')}
+                                {' · '}
+                                {format.dateTime(occ.statusChangedAt, { dateStyle: 'medium' })}
+                                {occ.statusNote ? (
+                                  <p className="mt-0.5 whitespace-pre-line">{occ.statusNote}</p>
+                                ) : null}
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                            {actions.length ? (
+                              <OccurrenceActions
+                                id={occ.id}
+                                obligationId={o.id}
+                                actions={actions}
+                              />
+                            ) : null}
+                            <Link
+                              href={`/deadlines/${occ.id}/pack`}
+                              className="mt-1 block text-xs text-sky-800 underline"
+                            >
+                              {progress.get(occ.id)
+                                ? tp('link', progress.get(occ.id)!)
+                                : tp('linkEmpty')}
+                            </Link>
+                            {occ.status === 'submitted' &&
+                            occ.statusChangedBy === session.user.id &&
+                            can(session.role, 'obligation.approve') ? (
+                              <p className="mt-1 text-xs text-slate-500">
+                                {t('evidence.otherApprover')}
+                              </p>
+                            ) : null}
                           </td>
                         </tr>
-                      ) : null}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+                        {files.length || editable ? (
+                          <tr className="text-xs max-sm:block">
+                            <td colSpan={4} className="px-4 pb-3 max-sm:block">
+                              <div className="rounded-md bg-slate-50 px-3 py-2">
+                                <p className="font-medium text-slate-600">
+                                  {t('evidence.title')}
+                                  {canChangeEvidence(occ.status) ? null : (
+                                    <span className="ml-2 font-normal text-slate-500">
+                                      {t(
+                                        occ.status === 'submitted'
+                                          ? 'evidence.fixed'
+                                          : 'evidence.locked',
+                                      )}
+                                    </span>
+                                  )}
+                                </p>
+                                {files.length === 0 ? (
+                                  <p className="mt-1 text-slate-500">{t('evidence.none')}</p>
+                                ) : (
+                                  <ul className="mt-1 space-y-1">
+                                    {files.map((f) => (
+                                      <li key={f.id} className="flex flex-wrap items-center gap-2">
+                                        <a
+                                          href={`/evidence/${f.id}`}
+                                          className="font-medium text-sky-800 underline-offset-2 hover:underline"
+                                        >
+                                          {f.fileName}
+                                        </a>
+                                        {f.description ? (
+                                          <span className="text-slate-600">{f.description}</span>
+                                        ) : null}
+                                        <span className="text-slate-500">
+                                          {f.createdByName ?? t('detail.system')} ·{' '}
+                                          {format.dateTime(f.createdAt, { dateStyle: 'medium' })}
+                                        </span>
+                                        {editable ? (
+                                          <form action={archiveEvidenceAction}>
+                                            <input type="hidden" name="evidenceId" value={f.id} />
+                                            <input type="hidden" name="obligationId" value={o.id} />
+                                            <button
+                                              type="submit"
+                                              className="text-slate-500 underline-offset-2 hover:underline"
+                                            >
+                                              {t('evidence.remove')}
+                                            </button>
+                                          </form>
+                                        ) : null}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                                {editable ? (
+                                  <>
+                                    {o.evidenceRequired ? (
+                                      <p className="mt-2 text-slate-600">
+                                        {t('evidence.expected', { what: o.evidenceRequired })}
+                                      </p>
+                                    ) : null}
+                                    <EvidenceForm obligationId={o.id} occurrenceId={occ.id} />
+                                  </>
+                                ) : null}
+                              </div>
+                            </td>
+                          </tr>
+                        ) : null}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
             <p className="mt-2 text-xs text-slate-500">{t('occurrences.horizon')}</p>
           </>
         )}

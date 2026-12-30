@@ -91,53 +91,59 @@ export default async function MembersPage() {
         <p className="mt-2 text-xs text-slate-500">{t('members.inviteHint')}</p>
       </section>
 
-      <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-        <thead className="bg-slate-50 text-left text-slate-500">
-          <tr>
-            <th className="px-4 py-2 font-medium">{t('members.name')}</th>
-            <th className="px-4 py-2 font-medium">
-              {t('members.role')} · {t('members.department')}
-            </th>
-            <th className="px-4 py-2" />
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((m) => (
-            <tr key={m.id} className="border-t border-slate-100 align-top">
-              <td className="px-4 py-2">
-                <p className="font-medium">
-                  {m.fullName}
-                  {m.userId === session.user.id ? (
-                    <span className="ml-1 text-xs text-slate-500">({t('members.you')})</span>
-                  ) : null}
-                </p>
-                <p className="text-xs text-slate-500">{m.email}</p>
-                <p className="text-xs text-slate-500">
-                  {m.signedIn ? t('members.signedIn') : t('members.notSignedIn')}
-                </p>
-              </td>
-              <td className="px-4 py-2">
-                <ActionForm action={updateMemberAction} className="flex flex-wrap gap-2">
-                  <input type="hidden" name="id" value={m.id} />
-                  {roleSelect(m.role)}
-                  {departmentSelect(m.departmentId)}
-                  <button type="submit" className={secondary}>
-                    {t('save')}
-                  </button>
-                </ActionForm>
-              </td>
-              <td className="px-4 py-2 text-right">
-                <ActionForm action={removeMemberAction}>
-                  <input type="hidden" name="id" value={m.id} />
-                  <button type="submit" className={danger}>
-                    {t('members.remove')}
-                  </button>
-                </ActionForm>
-              </td>
+      {/* On phones each member stacks as a card, so Remove access stays on screen. */}
+      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table className="w-full text-sm max-sm:block">
+          <thead className="bg-slate-50 text-left text-slate-500 max-sm:hidden">
+            <tr>
+              <th className="px-4 py-2 font-medium">{t('members.name')}</th>
+              <th className="px-4 py-2 font-medium">
+                {t('members.role')} · {t('members.department')}
+              </th>
+              <th className="px-4 py-2" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="max-sm:block">
+            {members.map((m) => (
+              <tr
+                key={m.id}
+                className="border-t border-slate-100 align-top max-sm:block max-sm:py-2"
+              >
+                <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                  <p className="font-medium">
+                    {m.fullName}
+                    {m.userId === session.user.id ? (
+                      <span className="ml-1 text-xs text-slate-500">({t('members.you')})</span>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-slate-500">{m.email}</p>
+                  <p className="text-xs text-slate-500">
+                    {m.signedIn ? t('members.signedIn') : t('members.notSignedIn')}
+                  </p>
+                </td>
+                <td className="px-4 py-2 max-sm:block max-sm:py-1">
+                  <ActionForm action={updateMemberAction} className="flex flex-wrap gap-2">
+                    <input type="hidden" name="id" value={m.id} />
+                    {roleSelect(m.role)}
+                    {departmentSelect(m.departmentId)}
+                    <button type="submit" className={secondary}>
+                      {t('save')}
+                    </button>
+                  </ActionForm>
+                </td>
+                <td className="px-4 py-2 text-right max-sm:block max-sm:py-1 max-sm:text-left">
+                  <ActionForm action={removeMemberAction}>
+                    <input type="hidden" name="id" value={m.id} />
+                    <button type="submit" className={danger}>
+                      {t('members.remove')}
+                    </button>
+                  </ActionForm>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
