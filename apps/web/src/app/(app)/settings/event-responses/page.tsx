@@ -25,54 +25,56 @@ export default async function EventResponseDefaultsPage() {
     <>
       <SettingsHeading icon="eventResponses">{t('eventResponses.title')}</SettingsHeading>
       <p className="mt-1 text-sm text-slate-600">{t('eventResponses.intro')}</p>
-      <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-        <thead className="bg-slate-50 text-left text-slate-500">
-          <tr>
-            <th className="px-4 py-2 font-medium">{t('eventResponses.kind')}</th>
-            <th className="px-4 py-2 font-medium">{t('eventResponses.days')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {EVENT_KINDS.map((kind) => {
-            const days = defaults[kind];
-            return (
-              <tr key={kind} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-3 font-medium">
-                  {tEvents(`kinds.${kind}`)}
-                  {days === undefined ? (
-                    <span className="block text-xs font-normal text-slate-500">
-                      {t('eventResponses.notSet')}
-                    </span>
-                  ) : null}
-                </td>
-                <td className="px-4 py-2">
-                  <ActionForm
-                    action={setEventResponseDefaultAction}
-                    className="flex flex-wrap gap-2"
-                  >
-                    <input type="hidden" name="kind" value={kind} />
-                    <input
-                      name="days"
-                      type="number"
-                      required
-                      min={0}
-                      max={MAX_RESPONSE_DAYS}
-                      step={1}
-                      defaultValue={days ?? ''}
-                      aria-label={t('eventResponses.days')}
-                      placeholder={t('eventResponses.days')}
-                      className={`${input} w-40`}
-                    />
-                    <button type="submit" className={secondary}>
-                      {t('save')}
-                    </button>
-                  </ActionForm>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 text-left text-slate-500">
+            <tr>
+              <th className="px-4 py-2 font-medium">{t('eventResponses.kind')}</th>
+              <th className="px-4 py-2 font-medium">{t('eventResponses.days')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {EVENT_KINDS.map((kind) => {
+              const days = defaults[kind];
+              return (
+                <tr key={kind} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-3 font-medium">
+                    {tEvents(`kinds.${kind}`)}
+                    {days === undefined ? (
+                      <span className="block text-xs font-normal text-slate-500">
+                        {t('eventResponses.notSet')}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-2">
+                    <ActionForm
+                      action={setEventResponseDefaultAction}
+                      className="flex flex-wrap gap-2"
+                    >
+                      <input type="hidden" name="kind" value={kind} />
+                      <input
+                        name="days"
+                        type="number"
+                        required
+                        min={0}
+                        max={MAX_RESPONSE_DAYS}
+                        step={1}
+                        defaultValue={days ?? ''}
+                        aria-label={t('eventResponses.days')}
+                        placeholder={t('eventResponses.days')}
+                        className={`${input} w-40`}
+                      />
+                      <button type="submit" className={secondary}>
+                        {t('save')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

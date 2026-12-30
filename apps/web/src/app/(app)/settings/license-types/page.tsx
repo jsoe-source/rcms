@@ -52,54 +52,56 @@ export default async function LicenseTypesPage() {
       {active.length === 0 ? (
         <p className="mt-6 text-sm text-slate-500">{t('licenseTypes.empty')}</p>
       ) : (
-        <table className="mt-6 w-full overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">{t('licenseTypes.name')}</th>
-              <th className="px-4 py-2 font-medium">{t('licenseTypes.licenses')}</th>
-              <th className="px-4 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {active.map((lt) => (
-              <tr key={lt.id} className="border-t border-slate-100 align-top">
-                <td className="px-4 py-2">
-                  <ActionForm action={renameLicenseTypeAction} className="flex flex-wrap gap-2">
-                    <input type="hidden" name="id" value={lt.id} />
-                    <input
-                      name="name"
-                      defaultValue={lt.name}
-                      required
-                      maxLength={200}
-                      aria-label={t('licenseTypes.name')}
-                      className={`${input} w-72`}
-                    />
-                    <button type="submit" className={secondary}>
-                      {t('save')}
-                    </button>
-                  </ActionForm>
-                </td>
-                <td className="px-4 py-2 text-slate-600">
-                  {lt.licenseCount > 0 ? (
-                    <Link href={`/licenses?type=${lt.id}`} className="underline">
-                      {lt.licenseCount}
-                    </Link>
-                  ) : (
-                    0
-                  )}
-                </td>
-                <td className="px-4 py-2 text-right">
-                  <ActionForm action={archiveLicenseTypeAction}>
-                    <input type="hidden" name="id" value={lt.id} />
-                    <button type="submit" className={danger}>
-                      {t('archive')}
-                    </button>
-                  </ActionForm>
-                </td>
+        <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-slate-500">
+              <tr>
+                <th className="px-4 py-2 font-medium">{t('licenseTypes.name')}</th>
+                <th className="px-4 py-2 font-medium">{t('licenseTypes.licenses')}</th>
+                <th className="px-4 py-2" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {active.map((lt) => (
+                <tr key={lt.id} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-2">
+                    <ActionForm action={renameLicenseTypeAction} className="flex flex-wrap gap-2">
+                      <input type="hidden" name="id" value={lt.id} />
+                      <input
+                        name="name"
+                        defaultValue={lt.name}
+                        required
+                        maxLength={200}
+                        aria-label={t('licenseTypes.name')}
+                        className={`${input} w-72`}
+                      />
+                      <button type="submit" className={secondary}>
+                        {t('save')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                  <td className="px-4 py-2 text-slate-600">
+                    {lt.licenseCount > 0 ? (
+                      <Link href={`/licenses?type=${lt.id}`} className="underline">
+                        {lt.licenseCount}
+                      </Link>
+                    ) : (
+                      0
+                    )}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <ActionForm action={archiveLicenseTypeAction}>
+                      <input type="hidden" name="id" value={lt.id} />
+                      <button type="submit" className={danger}>
+                        {t('archive')}
+                      </button>
+                    </ActionForm>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="mt-3 text-xs text-slate-500">{t('licenseTypes.archiveHint')}</p>
       {archived.length ? (
